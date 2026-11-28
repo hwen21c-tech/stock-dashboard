@@ -1,10 +1,10 @@
 {
  "ok": true,
- "generatedAt": "2026-11-29T08:19:23+09:00",
+ "generatedAt": "2026-11-29T08:51:45+09:00",
  "fx": {
   "usdKrw": 1335.09144,
   "source": "https://open.er-api.com/v6/latest/USD",
-  "at": "2026-11-29T08:19:23+09:00"
+  "at": "2026-11-29T08:51:45+09:00"
  },
  "count": 17,
  "sources": {
@@ -39,7 +39,7 @@
    ],
    "links": {
     "rocket": "",
-    "direct": "https://ko.aliexpress.com/item/3256813282188738.html",
+    "direct": "https://ko.aliexpress.com/item/3256813350847131.html",
     "naver": "https://price.enuri.com/catalog/98796271",
     "coupang": "",
     "naverBrand": "",
@@ -60,21 +60,21 @@
     },
     "overseas": {
      "source": "AliExpress",
-     "title": "Electric Mini Wireless Food Processor, 10.14oz Portable Electric Garlic Chopper, Vegetable Onion Ginger Chili Fruit Meat Grinder Masher, USB Rechargeable Veggie Chopper Blender for Home Kitchen",
-     "usd": 16.65,
-     "usdOrig": 64.05,
-     "krw": 22229,
-     "url": "https://ko.aliexpress.com/item/3256813282188738.html",
-     "image": "https://ae-pic-a1.aliexpress-media.com/kf/S84116373d64a4eaeba544c178f7898d2U.jpg",
+     "title": "Portable Mini Blender Cup USB Rechargeable Personal Fruit Juicer for Smoothie Shake Travel Home Outdoor Juice Mixer",
+     "usd": 17.85,
+     "usdOrig": 0.0,
+     "krw": 23831,
+     "url": "https://ko.aliexpress.com/item/3256813350847131.html",
+     "image": "https://ae-pic-a1.aliexpress-media.com/kf/S077d15c086aa4dd39b43924476f154938.png",
      "rating": null,
-     "sold": "1 sold",
+     "sold": "",
      "matchType": "similar",
      "matchBasis": "브랜드·모델 미확인"
     },
     "fx": 1335.09144,
     "fxSource": "https://open.er-api.com/v6/latest/USD",
-    "diffKrw": 48071,
-    "diffPct": 68,
+    "diffKrw": 46469,
+    "diffPct": 66,
     "cheaper": "overseas",
     "lowConfidence": false
    },
@@ -82,9 +82,9 @@
     "domestic": "에누리 가격비교",
     "overseas": "AliExpress"
    },
-   "measuredAt": "2026-11-29T08:19:23+09:00",
-   "updatedAt": 1795907963000,
-   "createdAt": 1795907963000,
+   "measuredAt": "2026-11-29T08:51:45+09:00",
+   "updatedAt": 1795909905000,
+   "createdAt": 1795909905000,
    "sample": false
   },
   {
@@ -111,7 +111,7 @@
    ],
    "links": {
     "rocket": "",
-    "direct": "https://ko.aliexpress.com/item/3256811400846942.html",
+    "direct": "https://ko.aliexpress.com/item/3256809835157497.html",
     "naver": "https://price.enuri.com/catalog/101912841",
     "coupang": "",
     "naverBrand": "",
@@ -132,21 +132,21 @@
     },
     "overseas": {
      "source": "AliExpress",
-     "title": "26cm Air Fryer Silicone Mold for Moulinex Easy Fry XL Surface Reusable AirFryer Silicone Tray Container Accessorie Easy To Clean",
-     "usd": 3.39,
-     "usdOrig": 15.36,
-     "krw": 4526,
-     "url": "https://ko.aliexpress.com/item/3256811400846942.html",
-     "image": "https://ae-pic-a1.aliexpress-media.com/kf/S259125ac850b40e193b4d6c7a4dc2d258.jpg",
-     "rating": 4.9,
-     "sold": "1,000+ sold",
+     "title": "Air Fryer Silicone Liner Tray 3Pcs Air Fryer Tray Silicone Mold For Ninja Af500 Air Fryer Liner Basket Reusable Oven Baking Tray Non-Stick Pizza Grill Pan",
+     "usd": 5.42,
+     "usdOrig": 0.0,
+     "krw": 7236,
+     "url": "https://ko.aliexpress.com/item/3256809835157497.html",
+     "image": "https://ae-pic-a1.aliexpress-media.com/kf/S896e36b47c5640e197733f028ce184bec.jpg",
+     "rating": 4.7,
+     "sold": "172 sold",
      "matchType": "similar",
      "matchBasis": "브랜드·모델 미확인"
     },
     "fx": 1335.09144,
     "fxSource": "https://open.er-api.com/v6/latest/USD",
-    "diffKrw": 4664,
-    "diffPct": 51,
+    "diffKrw": 1954,
+    "diffPct": 21,
     "cheaper": "overseas",
     "lowConfidence": false
    },
@@ -154,9 +154,9 @@
     "domestic": "에누리 가격비교",
     "overseas": "AliExpress"
    },
-   "measuredAt": "2026-11-29T08:19:23+09:00",
-   "updatedAt": 1795907963000,
-   "createdAt": 1795907963000,
+   "measuredAt": "2026-11-29T08:51:45+09:00",
+   "updatedAt": 1795909905000,
+   "createdAt": 1795909905000,
    "sample": false
   },
   {
@@ -168,7 +168,7 @@
    "hot": true,
    "price": 8900,
    "snsPrice": 0,
-   "store": "G마켓",
+   "store": "옥션",
    "img": "https://photo3.enuri.info/data/images/service/dnw/master/38733000/38733613.jpg",
    "pros": [
     "간편하게 사용하는 키친아트 무선포트!",
@@ -192,21 +192,21 @@
    "compare": {
     "domestic": {
      "price": 8900,
-     "seller": "G마켓",
+     "seller": "옥션",
      "delivery": "무료배송",
      "mallCount": 52,
      "rating": 4.5,
      "reviews": 2540,
      "url": "https://price.enuri.com/catalog/38733613",
-     "buyUrl": "https://www.enuri.com/move/Redirect.jsp?cmd=move_link&vcode=536&modelno=38733613&pl_no=21937937499&cate=06081300&urltype=0&coupon=0&from=detail&showPrice=8900&buycnt=0&referrer=lp",
-     "mallUrl": "https://item.gmarket.co.kr/Item?goodscode=3784764268",
-     "mallName": "G마켓"
+     "buyUrl": "https://www.enuri.com/move/Redirect.jsp?cmd=move_link&vcode=4027&modelno=38733613&pl_no=21938892709&cate=06081300&urltype=0&coupon=0&from=detail&showPrice=8900&buycnt=0&referrer=lp",
+     "mallUrl": "https://link.auction.co.kr/gate/pcs?item-no=E400843037&sub-id=3&service-code=10000002",
+     "mallName": "옥션"
     },
     "overseas": {
      "source": "AliExpress",
      "title": "1.8L Electric Water Kettle - 1000W Fast Boil, Clear Borosilicate Glass, Stainless Steel, Filter Spout, Anti-Scald Handle, LED Blue Light, Large Capacity for Family Use",
      "usd": 7.77,
-     "usdOrig": 41.66,
+     "usdOrig": 0.0,
      "krw": 10374,
      "url": "https://ko.aliexpress.com/item/3256812962059194.html",
      "image": "https://ae-pic-a1.aliexpress-media.com/kf/S80cc5b1c421549bfaaf028bc4f7b2112L.png",
@@ -226,9 +226,9 @@
     "domestic": "에누리 가격비교",
     "overseas": "AliExpress"
    },
-   "measuredAt": "2026-11-29T08:19:23+09:00",
-   "updatedAt": 1795907963000,
-   "createdAt": 1795907963000,
+   "measuredAt": "2026-11-29T08:51:45+09:00",
+   "updatedAt": 1795909905000,
+   "createdAt": 1795909905000,
    "sample": false
   },
   {
@@ -270,16 +270,16 @@
      "rating": 4.6,
      "reviews": 448,
      "url": "https://price.enuri.com/catalog/101720978",
-     "buyUrl": "https://www.enuri.com/move/Redirect.jsp?cmd=move_link&vcode=57&modelno=101720978&pl_no=16895483613&cate=16600810&urltype=0&coupon=0&from=detail&showPrice=15020&buycnt=1&referrer=lp",
+     "buyUrl": "https://www.enuri.com/move/Redirect.jsp?cmd=move_link&vcode=57&modelno=101720978&pl_no=16895483264&cate=16600810&urltype=0&coupon=0&from=detail&showPrice=15020&buycnt=1&referrer=lp",
      "mallUrl": "https://www.hmall.com/md/pda/itemPtc",
      "mallName": "www.hmall.com"
     },
     "overseas": {
      "source": "AliExpress",
      "title": "Stainless Steel Tumbler Vacuum TYESO 600/900/1200ML Travel Coffee Mug Stainless Steel Double Walled Vacuum Water Bottle Tumbler Thermo Bottle Insulated Cup",
-     "usd": 8.54,
+     "usd": 6.78,
      "usdOrig": 37.05,
-     "krw": 11402,
+     "krw": 9052,
      "url": "https://ko.aliexpress.com/item/3256811544241188.html",
      "image": "https://ae-pic-a1.aliexpress-media.com/kf/Saee6aa64a12f422a9c7b359fa93cb65cp.jpg",
      "rating": 4.6,
@@ -289,8 +289,8 @@
     },
     "fx": 1335.09144,
     "fxSource": "https://open.er-api.com/v6/latest/USD",
-    "diffKrw": 3618,
-    "diffPct": 24,
+    "diffKrw": 5968,
+    "diffPct": 40,
     "cheaper": "overseas",
     "lowConfidence": false
    },
@@ -298,9 +298,9 @@
     "domestic": "에누리 가격비교",
     "overseas": "AliExpress"
    },
-   "measuredAt": "2026-11-29T08:19:23+09:00",
-   "updatedAt": 1795907963000,
-   "createdAt": 1795907963000,
+   "measuredAt": "2026-11-29T08:51:45+09:00",
+   "updatedAt": 1795909905000,
+   "createdAt": 1795909905000,
    "sample": false
   },
   {
@@ -327,7 +327,7 @@
    ],
    "links": {
     "rocket": "",
-    "direct": "https://ko.aliexpress.com/item/3256807160878866.html",
+    "direct": "https://ko.aliexpress.com/item/3256810520697382.html",
     "naver": "https://price.enuri.com/catalog/28359795",
     "coupang": "",
     "naverBrand": "",
@@ -348,21 +348,21 @@
     },
     "overseas": {
      "source": "AliExpress",
-     "title": "Portable Camping Tent Light Outdoor Rechargeable USB Candle Flame Camping Lamp Led Lighting Simplicity Camping Lighting Fixtures",
-     "usd": 4.43,
-     "usdOrig": 0.0,
-     "krw": 5914,
-     "url": "https://ko.aliexpress.com/item/3256807160878866.html",
-     "image": "https://ae-pic-a1.aliexpress-media.com/kf/S1ea76454a44449daad0cfc41eb1b23a9q.jpg",
-     "rating": 5,
-     "sold": "11 sold",
+     "title": "1PC USB Rechargeable 60W LED Camping Light Bulb Hanging Hook Emergency Lantern Portable Tent Lamp Outdoor Camping Night Market",
+     "usd": 2.89,
+     "usdOrig": 6.24,
+     "krw": 3858,
+     "url": "https://ko.aliexpress.com/item/3256810520697382.html",
+     "image": "https://ae-pic-a1.aliexpress-media.com/kf/Se457e7d87a77419ab86cefe736eba987W.jpg",
+     "rating": 4.9,
+     "sold": "5,000+ sold",
      "matchType": "similar",
      "matchBasis": "브랜드·모델 미확인"
     },
     "fx": 1335.09144,
     "fxSource": "https://open.er-api.com/v6/latest/USD",
-    "diffKrw": 3501,
-    "diffPct": 37,
+    "diffKrw": 5557,
+    "diffPct": 59,
     "cheaper": "overseas",
     "lowConfidence": false
    },
@@ -370,9 +370,9 @@
     "domestic": "에누리 가격비교",
     "overseas": "AliExpress"
    },
-   "measuredAt": "2026-11-29T08:19:23+09:00",
-   "updatedAt": 1795907963000,
-   "createdAt": 1795907963000,
+   "measuredAt": "2026-11-29T08:51:45+09:00",
+   "updatedAt": 1795909905000,
+   "createdAt": 1795909905000,
    "sample": false
   },
   {
@@ -384,7 +384,7 @@
    "hot": true,
    "price": 51330,
    "snsPrice": 0,
-   "store": "롯데ON",
+   "store": "옥션",
    "img": "https://img.danuri.io/catalog-image/978/581/027/79adebaa73d44121a69e3abec66d4850.jpg",
    "pros": [
     "유아식기/수저",
@@ -408,26 +408,26 @@
    "compare": {
     "domestic": {
      "price": 51330,
-     "seller": "롯데ON",
+     "seller": "옥션",
      "delivery": "무료배송",
      "mallCount": 18,
      "rating": 4.9,
      "reviews": 48,
      "url": "https://price.enuri.com/catalog/109679072",
-     "buyUrl": "https://www.enuri.com/move/Redirect.jsp?cmd=move_link&vcode=49&modelno=109679072&pl_no=15219447345&cate=10230202&urltype=0&coupon=0&from=detail&showPrice=51330&buycnt=0&referrer=lp",
-     "mallUrl": "https://www.lotteon.com/p/product/LO2046473317",
-     "mallName": "롯데ON"
+     "buyUrl": "https://www.enuri.com/move/Redirect.jsp?cmd=move_link&vcode=4027&modelno=109679072&pl_no=22463389606&cate=10230202&urltype=0&coupon=0&from=detail&showPrice=51330&buycnt=0&referrer=lp",
+     "mallUrl": "https://link.auction.co.kr/gate/pcs?item-no=E486615067&sub-id=3&service-code=10000002",
+     "mallName": "옥션"
     },
     "overseas": {
      "source": "AliExpress",
      "title": "7pcs Baby Silicone Tableware Set, Bib, Dining Plate, Bowl with Suction Cup, 2-in-1 Water Cup, Snack Cup, Wooden Spoon and Fork",
      "usd": 13.85,
-     "usdOrig": 0.0,
+     "usdOrig": 29.78,
      "krw": 18491,
      "url": "https://ko.aliexpress.com/item/3256811681369848.html",
      "image": "https://ae-pic-a1.aliexpress-media.com/kf/Sed918bc8b35943138e5c771beea05201m.jpg",
      "rating": 4.9,
-     "sold": "575 sold",
+     "sold": "500+ sold",
      "matchType": "similar",
      "matchBasis": "브랜드·모델 미확인"
     },
@@ -442,9 +442,9 @@
     "domestic": "에누리 가격비교",
     "overseas": "AliExpress"
    },
-   "measuredAt": "2026-11-29T08:19:23+09:00",
-   "updatedAt": 1795907963000,
-   "createdAt": 1795907963000,
+   "measuredAt": "2026-11-29T08:51:45+09:00",
+   "updatedAt": 1795909905000,
+   "createdAt": 1795909905000,
    "sample": false
   },
   {
@@ -494,12 +494,12 @@
      "source": "AliExpress",
      "title": "Toothbrush Holder Punch-Free ﻿MENGNI Toothpaste Dispenser Wall-Mounted Bathroom Toothpaste Squeezer Punch-Free Toothbrush Holder Rack manual operation",
      "usd": 4.39,
-     "usdOrig": 16.93,
+     "usdOrig": 0.0,
      "krw": 5861,
      "url": "https://ko.aliexpress.com/item/3256808125272313.html",
-     "image": "https://ae-pic-a1.aliexpress-media.com/kf/Sc4663d02145c4eab8b2d48455f468a9cr.png",
+     "image": "https://ae-pic-a1.aliexpress-media.com/kf/S209e77d659f04317b48adc75b404f840f.jpg",
      "rating": 4.6,
-     "sold": "5,000+ sold",
+     "sold": "7K+ sold",
      "matchType": "similar",
      "matchBasis": "브랜드·모델 미확인"
     },
@@ -514,9 +514,9 @@
     "domestic": "에누리 가격비교",
     "overseas": "AliExpress"
    },
-   "measuredAt": "2026-11-29T08:19:23+09:00",
-   "updatedAt": 1795907963000,
-   "createdAt": 1795907963000,
+   "measuredAt": "2026-11-29T08:51:45+09:00",
+   "updatedAt": 1795909905000,
+   "createdAt": 1795909905000,
    "sample": false
   },
   {
@@ -586,9 +586,9 @@
     "domestic": "에누리 가격비교",
     "overseas": "AliExpress"
    },
-   "measuredAt": "2026-11-29T08:19:23+09:00",
-   "updatedAt": 1795907963000,
-   "createdAt": 1795907963000,
+   "measuredAt": "2026-11-29T08:51:45+09:00",
+   "updatedAt": 1795909905000,
+   "createdAt": 1795909905000,
    "sample": false
   },
   {
@@ -639,7 +639,7 @@
      "usdOrig": 0.0,
      "krw": 32002,
      "url": "https://ko.aliexpress.com/item/3256810132817072.html",
-     "image": "https://ae-pic-a1.aliexpress-media.com/kf/Sbbb7f8da64494fe3b47b933bba2e794eZ.png",
+     "image": "https://ae-pic-a1.aliexpress-media.com/kf/Scda5d1bc4bf24a119e84352fbb75ab48y.png",
      "rating": 4.5,
      "sold": "4K+ sold",
      "matchType": "similar",
@@ -656,9 +656,9 @@
     "domestic": "에누리 가격비교",
     "overseas": "AliExpress"
    },
-   "measuredAt": "2026-11-29T08:19:23+09:00",
-   "updatedAt": 1795907963000,
-   "createdAt": 1795907963000,
+   "measuredAt": "2026-11-29T08:51:45+09:00",
+   "updatedAt": 1795909905000,
+   "createdAt": 1795909905000,
    "sample": false
   },
   {
@@ -728,9 +728,9 @@
     "domestic": "에누리 가격비교",
     "overseas": "AliExpress"
    },
-   "measuredAt": "2026-11-29T08:19:23+09:00",
-   "updatedAt": 1795907963000,
-   "createdAt": 1795907963000,
+   "measuredAt": "2026-11-29T08:51:45+09:00",
+   "updatedAt": 1795909905000,
+   "createdAt": 1795909905000,
    "sample": false
   },
   {
@@ -771,16 +771,16 @@
      "rating": 4.7,
      "reviews": 867,
      "url": "https://price.enuri.com/catalog/121398619",
-     "buyUrl": "https://www.enuri.com/move/Redirect.jsp?cmd=move_link&vcode=536&modelno=121398619&pl_no=31921365169&cate=22110700&urltype=0&coupon=0&from=detail&showPrice=31990&buycnt=0&referrer=lp",
-     "mallUrl": "https://item.gmarket.co.kr/Item?goodscode=4917322809",
+     "buyUrl": "https://www.enuri.com/move/Redirect.jsp?cmd=move_link&vcode=536&modelno=121398619&pl_no=31921174547&cate=22110700&urltype=0&coupon=0&from=detail&showPrice=31990&buycnt=0&referrer=lp",
+     "mallUrl": "https://item.gmarket.co.kr/Item?goodscode=4917342963",
      "mallName": "G마켓"
     },
     "overseas": {
      "source": "AliExpress",
      "title": "LADAPU 20000mAh 5V2A Fast Charging Multifunctional Solar Panel Power Bank With Ultra-Bright LED Light, Large Capacity Rechargeable Portable Mobile Phone Charger, Dual Flashlights, Dual Usb Port, Outdoor Travel Battery Packs",
-     "usd": 6.09,
-     "usdOrig": 0.0,
-     "krw": 8131,
+     "usd": 13.09,
+     "usdOrig": 28.79,
+     "krw": 17476,
      "url": "https://ko.aliexpress.com/item/3256813456719782.html",
      "image": "https://ae-pic-a1.aliexpress-media.com/kf/S63b4484c9bdc4056b16937fe20ab96efy.jpg",
      "rating": null,
@@ -790,8 +790,8 @@
     },
     "fx": 1335.09144,
     "fxSource": "https://open.er-api.com/v6/latest/USD",
-    "diffKrw": 23859,
-    "diffPct": 75,
+    "diffKrw": 14514,
+    "diffPct": 45,
     "cheaper": "overseas",
     "lowConfidence": false
    },
@@ -799,9 +799,9 @@
     "domestic": "에누리 가격비교",
     "overseas": "AliExpress"
    },
-   "measuredAt": "2026-11-29T08:19:23+09:00",
-   "updatedAt": 1795907963000,
-   "createdAt": 1795907963000,
+   "measuredAt": "2026-11-29T08:51:45+09:00",
+   "updatedAt": 1795909905000,
+   "createdAt": 1795909905000,
    "sample": false
   },
   {
@@ -859,9 +859,9 @@
     "domestic": "에누리 가격비교",
     "overseas": ""
    },
-   "measuredAt": "2026-11-29T08:19:23+09:00",
-   "updatedAt": 1795907963000,
-   "createdAt": 1795907963000,
+   "measuredAt": "2026-11-29T08:51:45+09:00",
+   "updatedAt": 1795909905000,
+   "createdAt": 1795909905000,
    "sample": false
   },
   {
@@ -888,7 +888,7 @@
    ],
    "links": {
     "rocket": "",
-    "direct": "https://ko.aliexpress.com/item/3256812824459869.html",
+    "direct": "https://ko.aliexpress.com/item/3256812685825540.html",
     "naver": "https://price.enuri.com/catalog/11720121",
     "coupang": "",
     "naverBrand": "",
@@ -909,21 +909,21 @@
     },
     "overseas": {
      "source": "AliExpress",
-     "title": "Camping Chair for Adults, Portable Folding Chair, Light Gray",
-     "usd": 30.7,
+     "title": "Naturehike Portable Folding Camping Chair Ultralight Backpacking Chair with Anti-Sinking Feet Folding Hiking Fishing Chair",
+     "usd": 21.82,
      "usdOrig": 0.0,
-     "krw": 40987,
-     "url": "https://ko.aliexpress.com/item/3256812824459869.html",
-     "image": "https://ae-pic-a1.aliexpress-media.com/kf/S5d29918d076e48b6bf983225e6bac303S.jpg",
-     "rating": null,
-     "sold": "2 sold",
+     "krw": 29132,
+     "url": "https://ko.aliexpress.com/item/3256812685825540.html",
+     "image": "https://ae-pic-a1.aliexpress-media.com/kf/S250904a99248439690553423081422edv.jpg",
+     "rating": 5,
+     "sold": "48 sold",
      "matchType": "similar",
      "matchBasis": "브랜드·모델 미확인"
     },
     "fx": 1335.09144,
     "fxSource": "https://open.er-api.com/v6/latest/USD",
-    "diffKrw": -24110,
-    "diffPct": 59,
+    "diffKrw": -12255,
+    "diffPct": 42,
     "cheaper": "domestic",
     "lowConfidence": false
    },
@@ -931,9 +931,9 @@
     "domestic": "에누리 가격비교",
     "overseas": "AliExpress"
    },
-   "measuredAt": "2026-11-29T08:19:23+09:00",
-   "updatedAt": 1795907963000,
-   "createdAt": 1795907963000,
+   "measuredAt": "2026-11-29T08:51:45+09:00",
+   "updatedAt": 1795909905000,
+   "createdAt": 1795909905000,
    "sample": false
   },
   {
@@ -982,9 +982,9 @@
     "overseas": {
      "source": "AliExpress",
      "title": "Foldable Clothes Drying Rack, Suitable For Indoor And Outdoor Use; Foldable Laundry Drying Rack With Adjustable Height; Durable Stainless Steel Clothesline For Hanging Clothes, Blankets, And Bedding.",
-     "usd": 6.15,
-     "usdOrig": 0.0,
-     "krw": 8211,
+     "usd": 4.39,
+     "usdOrig": 42.37,
+     "krw": 5861,
      "url": "https://ko.aliexpress.com/item/3256812773028529.html",
      "image": "https://ae-pic-a1.aliexpress-media.com/kf/Sb6dd48d3dec942469b815617ba1155452.jpg",
      "rating": 4.9,
@@ -994,8 +994,8 @@
     },
     "fx": 1335.09144,
     "fxSource": "https://open.er-api.com/v6/latest/USD",
-    "diffKrw": 13469,
-    "diffPct": 62,
+    "diffKrw": 15819,
+    "diffPct": 73,
     "cheaper": "overseas",
     "lowConfidence": false
    },
@@ -1003,9 +1003,9 @@
     "domestic": "에누리 가격비교",
     "overseas": "AliExpress"
    },
-   "measuredAt": "2026-11-29T08:19:23+09:00",
-   "updatedAt": 1795907963000,
-   "createdAt": 1795907963000,
+   "measuredAt": "2026-11-29T08:51:45+09:00",
+   "updatedAt": 1795909905000,
+   "createdAt": 1795909905000,
    "sample": false
   },
   {
@@ -1055,12 +1055,12 @@
      "source": "AliExpress",
      "title": "Logitech MX Master 3S Wireless Bluetooth Mouse High End Cross Screen Laptop",
      "usd": 90.54,
-     "usdOrig": 0.0,
+     "usdOrig": 213.06,
      "krw": 120879,
      "url": "https://ko.aliexpress.com/item/3256807449058355.html",
      "image": "https://ae-pic-a1.aliexpress-media.com/kf/Se1c410a58e30404ebceafc391ea6f0d0I.jpg",
      "rating": 4.9,
-     "sold": "10K+ sold",
+     "sold": "10,000+ sold",
      "matchType": "exact",
      "matchBasis": "로지텍 · 모델 3S 일치"
     },
@@ -1075,9 +1075,9 @@
     "domestic": "에누리 가격비교",
     "overseas": "AliExpress"
    },
-   "measuredAt": "2026-11-29T08:19:23+09:00",
-   "updatedAt": 1795907963000,
-   "createdAt": 1795907963000,
+   "measuredAt": "2026-11-29T08:51:45+09:00",
+   "updatedAt": 1795909905000,
+   "createdAt": 1795909905000,
    "sample": false
   },
   {
@@ -1119,8 +1119,8 @@
      "rating": 4.9,
      "reviews": 413,
      "url": "https://price.enuri.com/catalog/28073619",
-     "buyUrl": "https://www.enuri.com/move/Redirect.jsp?cmd=move_link&vcode=29297&modelno=28073619&pl_no=29363431192&cate=07102500&urltype=0&coupon=0&from=detail&showPrice=39900&buycnt=0&referrer=lp",
-     "mallUrl": "https://ohou.se/ep/goods/739439",
+     "buyUrl": "https://www.enuri.com/move/Redirect.jsp?cmd=move_link&vcode=29297&modelno=28073619&pl_no=29259063731&cate=07102500&urltype=0&coupon=0&from=detail&showPrice=39900&buycnt=0&referrer=lp",
+     "mallUrl": "https://store.ohou.se/goods/739439",
      "mallName": "오늘의집"
     },
     "overseas": {
@@ -1147,9 +1147,9 @@
     "domestic": "에누리 가격비교",
     "overseas": "AliExpress"
    },
-   "measuredAt": "2026-11-29T08:19:23+09:00",
-   "updatedAt": 1795907963000,
-   "createdAt": 1795907963000,
+   "measuredAt": "2026-11-29T08:51:45+09:00",
+   "updatedAt": 1795909905000,
+   "createdAt": 1795909905000,
    "sample": false
   },
   {
@@ -1219,9 +1219,9 @@
     "domestic": "에누리 가격비교",
     "overseas": "AliExpress"
    },
-   "measuredAt": "2026-11-29T08:19:23+09:00",
-   "updatedAt": 1795907963000,
-   "createdAt": 1795907963000,
+   "measuredAt": "2026-11-29T08:51:45+09:00",
+   "updatedAt": 1795909905000,
+   "createdAt": 1795909905000,
    "sample": false
   }
  ],
