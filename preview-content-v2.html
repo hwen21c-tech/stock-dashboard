@@ -3159,6 +3159,7 @@ html[data-theme="light"] .foxstrip .h{color:#c2410c}
       </div>
       <p class="hint" id="step2Hint">주식 = <b>📥 피클 초안</b>(크레딧 0) · 생활·수익 = <b>🤖 AI 본문 생성</b>(10~25초)</p>
       <div id="aiNoteBlog"></div>
+      <div class="ainote" id="introStyleNote" hidden></div>
       <div class="foxstrip" id="foxStrip" hidden></div>
     </div>
       <div class="card" id="titleCard" hidden>
@@ -5991,6 +5992,7 @@ function catBlock(b){
     `- 구성(이 순서를 뼈대로 쓴다): ${c.structure}`,
     '- 위 구성과 [블로그 양식]의 섹션 순서가 부딪히면 이 카테고리 구성을 우선한다(무엇을 말할지가 먼저다).',
     '- 이 카테고리에 맞지 않는 화제(예: 특가 글이 아닌데 매수·매도 타점)를 섞지 않는다.',
+    '- [참고 자료]가 이 카테고리와 다른 분야(예: 도서 글에 증시 시황, 여행 글에 종목 수급)면 그 자료를 인용하지 않는다. 그럴 땐 주제와 이 카테고리 구성만으로 쓰고, 자료 속 수치·종목·지수를 옮겨 오지 않는다.',
   ].join('\n');
 }
 
@@ -11768,7 +11770,7 @@ var CSVoice = (function () {
       renderSeoAuto((d.tags && d.tags.length) ? d.tags : d.seoKeywords);
       $('#titleCard').hidden = false;
       try { if (window.CS2_LC5) window.CS2_LC5.renderFox(text); } catch(e){}
-      if (d.introStyle){ var ino = $('#aiNoteBlog'); if (ino){ var pp = document.createElement('div'); pp.className = 'ainote'; pp.innerHTML = '🎬 이번 글 도입부 — <b>' + esc(d.introStyle) + '</b> (매 생성마다 바뀝니다)'; ino.appendChild(pp); } }
+      (function(){ var ino = $('#introStyleNote'); if (ino){ if (d.introStyle){ ino.hidden = false; ino.innerHTML = '🎬 이번 글 도입부 — <b>' + esc(d.introStyle) + '</b> (매 생성마다 달라집니다)'; } else { ino.hidden = true; ino.innerHTML = ''; } } })();
       if ((d.gaps || []).length) setAiGaps('blog:' + f.id, d.gaps);
       renderAiNotes(note, j, d);
       $('#titleCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
