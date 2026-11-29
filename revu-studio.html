@@ -2168,6 +2168,8 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
       '</div></details>';
   }
   function icsDate(d) { return String(d || '').replace(/[^0-9]/g, '').slice(0, 8); }
+  /* 파일명·UID는 영문 코드로(한글 파일명은 기기에 따라 깨져 보일 수 있음) */
+  function icsKindCode(k) { return k === '발표' ? 'announce' : k === '등록마감' ? 'register' : 'deadline'; }
   function icsNext(d) {
     var t = Date.parse(String(d).slice(0, 10) + 'T00:00:00+09:00');
     if (!isFinite(t)) return icsDate(d);
@@ -2198,7 +2200,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
       var desc = '체험단 ' + e.kind + '\n' + platOf(e.r).name + '\n' + e.r.title +
         (e.r.offer ? '\n제공: ' + e.r.offer : '') + (e.r.url ? '\n' + e.r.url : '') + '\n리뷰 스튜디오에서 내보냄';
       lines.push('BEGIN:VEVENT');
-      lines.push('UID:revu-' + d + '-' + e.kind + '-' + e.r.id + '@revu-studio');
+      lines.push('UID:revu-' + d + '-' + icsKindCode(e.kind) + '-' + e.r.id + '@revu-studio');
       lines.push('DTSTAMP:' + icsStamp());
       lines.push('DTSTART;VALUE=DATE:' + d);
       lines.push('DTEND;VALUE=DATE:' + icsNext(e.date));
@@ -3680,7 +3682,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     if ((c = closest('[data-ics]'))) {
       var parts = String(c.getAttribute('data-ics')).split('|');
       var ir = byId(parts[0]);
-      if (ir) icsDownload([{ date: parts[2], kind: parts[1], r: ir }], 'revu-' + parts[1] + '-' + String(parts[2]).replace(/[^0-9]/g, '') + '.ics');
+      if (ir) icsDownload([{ date: parts[2], kind: parts[1], r: ir }], 'revu-' + icsKindCode(parts[1]) + '-' + String(parts[2]).replace(/[^0-9]/g, '') + '.ics');
       return;
     }
     if (el.id === 'icsAll') { icsDownload(tlRows()); return; }
