@@ -6367,7 +6367,7 @@ function promptBlog(b) {
     maxTokens: longMode ? 12000 : 3600,
     temperature: 0.95,
     images: photos.map((p) => ({ mimeType: p.mime, data: p.data })),
-    meta: { introStyle: intro.key, category: s(b.category, 12), foxIds },
+    meta: { introStyle: hasStyle ? '' : intro.key, category: s(b.category, 12), foxIds },
   };
 }
 
