@@ -498,6 +498,26 @@ html[data-theme="light"] .chip.save:hover{background:#cdf7dd}
 html[data-theme="light"] .flag.pay{background:#fef3c7;color:#854d0e;border-color:#fcd34d}
 html[data-theme="light"] .flag.free{background:#dcfce7;color:#065f46;border-color:#a7f3d0}
 
+/* ---- 🛍 리뷰 가이드 (카드 안 아코디언) ---- */
+details.guidebox{margin-top:9px;border-radius:12px;border-color:rgba(125,211,252,.22);background:rgba(125,211,252,.045)}
+details.guidebox>summary{font-size:11.8px;padding:8px 10px}
+details.guidebox>summary>span:first-child{white-space:nowrap}
+details.guidebox .foldbody{padding:0 10px 10px}
+.gsec{margin-top:9px}
+.gsec:first-child{margin-top:2px}
+.gsec .gh{font-size:10.8px;font-weight:900;color:var(--mut);letter-spacing:-.01em}
+.gbul{margin:4px 0 0;padding-left:15px;font-size:11.2px;line-height:1.68;color:var(--txt2)}
+.gbul li{margin-top:2px;word-break:keep-all}
+.gbul li::marker{color:var(--cy)}
+.gbul b{color:var(--txt);font-weight:900}
+.gbul.caution li::marker{color:var(--warn)}
+.gbul.caution li{color:#fde68a}
+html[data-theme="light"] details.guidebox{background:#f7fbff;border-color:#bae6fd}
+html[data-theme="light"] .gsec .gh{color:var(--mut)}
+html[data-theme="light"] .gbul{color:var(--txt2)}
+html[data-theme="light"] .gbul.caution li{color:#8a5a06}
+html[data-theme="light"] .gbul.caution li::marker{color:#a16207}
+
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
 }
@@ -865,6 +885,12 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
           <button class="chip" data-type="페이백" type="button">💰 페이백만</button>
           <button class="chip" data-type="기자단" type="button">📰 기자단만</button>
         </div>
+        <div class="chips" id="mediaChips" style="margin-top:7px">
+          <button class="chip on" data-media="all" type="button">🗂️ 매체 전체</button>
+          <button class="chip" data-media="blog" type="button">📝 블로그포함</button>
+          <button class="chip" data-media="pur" type="button">🛒 구매평만</button>
+          <button class="chip" data-media="coupang" type="button">🛍️ 쿠팡구매평만</button>
+        </div>
         <div class="chips wrap" id="priceChips" style="margin-top:7px">
           <button class="chip on" data-pr="all" type="button">💰 가격 전체</button>
           <button class="chip" data-pr="10000" type="button">1만원↑</button>
@@ -1203,6 +1229,50 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     for (var i = 0; i < TYPE_DEF.length; i++) { if (TYPE_DEF[i].k === k) return TYPE_DEF[i].label.replace('만', ''); }
     return k;
   }
+  /* 매체 — 📝 블로그포함 / 🛒 구매평만(블로그 필수 아님) 가르기.
+     미션에 본문 글자수 요건이 있으면 블로그 글을 쓰는 캠페인으로 본다. */
+  var MEDIA_DEF = [
+    { k: 'blog', t: '📝 블로그포함', d: '블로그 글 작성이 포함된 캠페인 (미션에 본문 글자수 요건이 있거나 매체에 블로그 표기)' },
+    { k: 'pur', t: '🛒 구매평만', d: '블로그 없이 스토어·쿠팡 구매평만 쓰는 캠페인' },
+    { k: 'coupang', t: '🛍️ 쿠팡구매평만', d: '제목·미션에 쿠팡이 있고 블로그 필수가 아닌 구매평 캠페인' }
+  ];
+  function mediaBlob(r) {
+    var m = r.missions || {};
+    return [r.media, r.title, r.missionSummary, r.categoryRaw, r.offer, r.note, m.summary || '']
+      .filter(function (v) { return !!v; }).join(' ').toLowerCase();
+  }
+  function isBlogCampaign(r) {
+    if (String(r.media || '').indexOf('블로그') >= 0) return true;
+    var m = r.missions || {};
+    if (m && m.chars) return true;
+    return mediaBlob(r).indexOf('블로그') >= 0;
+  }
+  function isPurchaseOnly(r) {
+    if (isBlogCampaign(r)) return false;
+    return /구매평|구매\s*후기|구매후기|구매리뷰|리뷰만/.test(mediaBlob(r));
+  }
+  function isCoupangPurchase(r) {
+    if (isBlogCampaign(r)) return false;
+    return /쿠팡/.test(mediaBlob(r));
+  }
+  function mediaHit(r, k) {
+    if (k === 'blog') return isBlogCampaign(r);
+    if (k === 'pur') return isPurchaseOnly(r);
+    if (k === 'coupang') return isCoupangPurchase(r);
+    return true;
+  }
+  function renderMediaChips() {
+    var box = $('mediaChips');
+    if (!box) return;
+    var all = countExcept('media');
+    var html = '<button class="chip' + (S.ui.media === 'all' ? ' on' : '') + '" data-media="all" type="button">🗂️ 매체 전체 <span class="c">' + all + '</span></button>';
+    MEDIA_DEF.forEach(function (m) {
+      var n = facetCount('media', m.k), on = S.ui.media === m.k;
+      html += '<button class="chip' + (on ? ' on' : (n ? '' : ' off')) + '" data-media="' + m.k + '" type="button" title="' + esc(m.d) + '">' +
+        m.t + ' <span class="c">' + n + '</span></button>';
+    });
+    box.innerHTML = html;
+  }
   /* 자부담 — 제공내역·제목·미션·주의 문구에 배송비/초과/자부담/본인부담/페이백 */
   function detectCost(r) {
     var bits = [r.title, r.offer, r.missionSummary, r.caution];
@@ -1290,7 +1360,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     cart: [], status: {}, checks: {}, picked: {}, msgs: {}, reviews: {},
     concepts: {}, presets: [],
     photos: {}, photoBusy: {}, capBusy: {},
-    ui: { tab: 'main', sorts: { popular: true, rate: true, value: true, benefit: true }, cat: 'all', plat: 'all', type: 'all', region: 'all',
+    ui: { tab: 'main', sorts: { popular: true, rate: true, value: true, benefit: true }, cat: 'all', plat: 'all', type: 'all', media: 'all', region: 'all',
           price: 'all', flags: { cost: true, payback: true, jigan: true, face: true }, q: '', exclude: [] },
     savings: { manual: 0 }, prices: {},
     blogSpec: { posts: null, visitors: null, last: null },
@@ -1473,6 +1543,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
         if (o.ui.cat) S.ui.cat = o.ui.cat;
         if (o.ui.plat) S.ui.plat = o.ui.plat;
         if (o.ui.type) S.ui.type = o.ui.type;
+        if (o.ui.media === 'all' || o.ui.media === 'blog' || o.ui.media === 'pur' || o.ui.media === 'coupang') S.ui.media = o.ui.media;
         if (o.ui.price) S.ui.price = String(o.ui.price);
         if (o.ui.region && (o.ui.region === 'all' || REGION_ORDER.indexOf(o.ui.region) >= 0)) S.ui.region = o.ui.region;
         if (Array.isArray(o.ui.exclude)) S.ui.exclude = o.ui.exclude.filter(function (v) {
@@ -1503,7 +1574,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
         msgs: S.msgs, concepts: S.concepts, presets: S.presets,
         savings: { manual: S.savings.manual }, prices: S.prices,
         blogSpec: S.blogSpec, due: S.due,
-        ui: { sorts: S.ui.sorts, cat: S.ui.cat, plat: S.ui.plat, type: S.ui.type, region: S.ui.region,
+        ui: { sorts: S.ui.sorts, cat: S.ui.cat, plat: S.ui.plat, type: S.ui.type, media: S.ui.media, region: S.ui.region,
               price: S.ui.price, flags: S.ui.flags, exclude: S.ui.exclude || [], tab: S.ui.tab, schema: UI_SCHEMA }
       }));
     } catch (e) {}
@@ -1752,6 +1823,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     if (!browseable(r)) return false;
     if (skip !== 'plat' && u.plat !== 'all' && r.platform !== u.plat) return false;
     if (skip !== 'type' && u.type !== 'all' && r.type !== u.type) return false;
+    if (skip !== 'media' && u.media && u.media !== 'all' && !mediaHit(r, u.media)) return false;
     if (skip !== 'region' && u.region !== 'all' && r.region !== u.region) return false;
     if (skip !== 'cat' && u.cat !== 'all' && (r.category || '기타') !== u.cat) return false;
     if (skip !== 'price' && u.price && u.price !== 'all' && !priceHit(r, u.price)) return false;
@@ -1817,6 +1889,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     for (var i = 0; i < S.rows.length; i++) {
       var r = S.rows[i];
       if (kind === 'type' && r.type !== val) continue;
+      if (kind === 'media' && !mediaHit(r, val)) continue;
       if (kind === 'region' && r.region !== val) continue;
       if (kind === 'price' && !priceHit(r, val)) continue;
       if (passRow(r, kind)) n++;
@@ -1992,14 +2065,14 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
   function presetState() {
     return {
       sorts: { popular: !!S.ui.sorts.popular, rate: !!S.ui.sorts.rate, value: !!S.ui.sorts.value, benefit: !!S.ui.sorts.benefit },
-      cat: S.ui.cat, plat: S.ui.plat, type: S.ui.type, region: S.ui.region, price: String(S.ui.price),
+      cat: S.ui.cat, plat: S.ui.plat, type: S.ui.type, media: S.ui.media, region: S.ui.region, price: String(S.ui.price),
       flags: flagSnapshot(S.ui.flags)
     };
   }
   function presetMatch(st) {
     if (!st) return false;
-    var a = JSON.stringify({ s: st.sorts || {}, c: st.cat || 'all', p: st.plat || 'all', t: st.type || 'all', r: st.region || 'all', pr: String(st.price || 'all'), f: flagSnapshot(st.flags) });
-    var b = JSON.stringify({ s: S.ui.sorts, c: S.ui.cat, p: S.ui.plat, t: S.ui.type, r: S.ui.region, pr: String(S.ui.price), f: flagSnapshot(S.ui.flags) });
+    var a = JSON.stringify({ s: st.sorts || {}, c: st.cat || 'all', p: st.plat || 'all', t: st.type || 'all', m: st.media || 'all', r: st.region || 'all', pr: String(st.price || 'all'), f: flagSnapshot(st.flags) });
+    var b = JSON.stringify({ s: S.ui.sorts, c: S.ui.cat, p: S.ui.plat, t: S.ui.type, m: S.ui.media || 'all', r: S.ui.region, pr: String(S.ui.price), f: flagSnapshot(S.ui.flags) });
     return a === b;
   }
   function presetAutoLabel() {
@@ -2042,6 +2115,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     S.ui.cat = st.cat || 'all';
     S.ui.plat = st.plat || 'all';
     S.ui.type = st.type || 'all';
+    S.ui.media = st.media || S.ui.media || 'all';
     S.ui.region = st.region || 'all';
     S.ui.price = String(st.price || 'all');
     S.ui.flags = flagSnapshot(st.flags);
@@ -2571,7 +2645,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     $('sortHint').textContent = active.length
       ? (active.length > 1 ? active.length + '개 정렬을 함께 보는 중 — 같은 캠페인이 여러 묶음에 나올 수 있어요.' : '한 가지 정렬로 보고 있어요.')
       : '정렬을 모두 끄면 마감 임박 순 전체 목록으로 보여요.';
-    renderTypeChips(); renderRegionChips(); renderPriceChips(); renderFlagChips();
+    renderTypeChips(); renderMediaChips(); renderRegionChips(); renderPriceChips(); renderFlagChips();
     renderPresetChips(); renderExcludeChips();
   }
 
@@ -2678,6 +2752,76 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     if (m.guideLink) out.push('가이드 링크');
     if (Array.isArray(m.keywords) && m.keywords.length) out.push('키워드 ' + m.keywords.length + '개');
     return out.length ? out.join(' · ') : '상세 미션은 ' + platOf(r).name + ' 원문에서 확인';
+  }
+
+  /* ------------------------------------------------------------------ 🛍 리뷰 가이드(카드 아코디언)
+     필수 키워드 · 작성 기준 · 주의사항 3단. 수집된 미션 필드에 있는 항목만 보여 준다. */
+  function keywordListOf(r) {
+    var out = [];
+    function add(k) {
+      var v = String(k == null ? '' : k).trim();
+      if (v && out.indexOf(v) < 0) out.push(v);
+    }
+    var m = r.missions || {};
+    if (Array.isArray(m.keywords)) m.keywords.forEach(add);
+    (r.keywords || []).forEach(add);
+    return out;
+  }
+  function kwCopyBtn(r, cls) {
+    if (!keywordListOf(r).length) return '';
+    return '<button class="btn ' + (cls || 'xs ghost') + '" data-kwcopyall="' + esc(r.id) + '" type="button">📋 필수 키워드 복사</button>';
+  }
+  function reviewGuideHtml(r) {
+    var kws = keywordListOf(r);
+    var m = r.missions || {};
+    var basis = [];
+    if (m.posts) basis.push('포스팅 <b>' + m.posts + '건</b>');
+    if (m.chars) basis.push('본문 <b>' + Number(m.chars).toLocaleString('ko-KR') + '자 이상</b>');
+    if (m.photos) basis.push('사진 <b>' + m.photos + '장 이상</b>');
+    if (m.video) basis.push('<b>동영상</b> 첨부');
+    if (m.map) basis.push('지도 <b>삽입</b>');
+    if (m.reserve) basis.push('<b>방문 예약</b> 필요');
+    if (m.storeWish) basis.push('스토어 <b>알림·찜</b>');
+    if (m.guideLink) basis.push('<b>가이드·링크</b> 삽입');
+    if (kws.length) basis.push('필수 키워드 <b>' + kws.length + '개</b> — 제목·본문에 자연스럽게');
+
+    var warn = [], seen = {};
+    function pushW(t) {
+      var s = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+      if (!s || seen[s]) return;
+      seen[s] = 1; warn.push(s);
+    }
+    if (r.flags && r.flags.aiBanned === true) pushW('생성형 AI로 쓴 글·이미지·영상 <b>제출 금지</b> — 적발 시 수정 요청·페널티');
+    if (r.flags && r.flags.extraCost) pushW('배송비·자부담 등 <b>내가 내는 돈</b>이 있는 캠페인');
+    if (r.flags && r.flags.faceRequired) pushW('얼굴(또는 전신)이 나오는 사진이 필요한 캠페인');
+    if (r.flags && r.flags.visitRequired) pushW('매장·시설 <b>방문</b> 필요');
+    if (r.caution) String(r.caution).split(/[\n★]+|-->\s*/).forEach(function (t) { pushW(esc(t)); });
+    if (r.note && !/목록 실측|상세 페이지에서 직접 확인|수집$/.test(r.note)) pushW(esc(r.note));
+    var rb = regBy(r);
+    if (rb) pushW('콘텐츠 등록 기한 <b>' + esc(rb) + '</b> — 기한을 넘기면 페널티·페이백 불가');
+    pushW('취소·변경 규정과 세부 조건은 <b>' + esc(platOf(r).name) + ' 상세 공고</b>에서 한 번 더 확인하세요.');
+
+    var head = '';
+    if (kws.length) {
+      head += '<div class="gsec"><div class="gh">🔑 필수 키워드 <span style="color:var(--mut2)">(' + kws.length + ')</span></div>' +
+        '<div class="kwlist" style="margin-top:5px">' + kws.map(function (k) {
+          return '<button class="kwtag must" data-kwcopy="' + esc(k) + '" type="button">' + esc(k) + '<span class="cp">복사</span></button>';
+        }).join('') + '</div>' +
+        '<div class="toolrow" style="margin-top:6px"><button class="btn xs" data-kwcopyall="' + esc(r.id) + '" type="button">📋 필수 키워드 복사</button>' +
+        '<span class="srcnote">쉼표로 구분해 복사됩니다</span></div></div>';
+    }
+    var body = head;
+    body += '<div class="gsec"><div class="gh">📐 작성 기준</div>' +
+      (basis.length
+        ? '<ul class="gbul">' + basis.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>'
+        : '<div class="srcnote" style="margin-top:4px">수집된 미션 정보가 없습니다 — 상세 공고에서 글자수·사진 장수를 확인하세요.</div>') +
+      '</div>';
+    body += '<div class="gsec"><div class="gh">⚠️ 주의사항</div><ul class="gbul caution">' +
+      warn.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul></div>';
+
+    return '<details class="foldbox guidebox"><summary>🛍 리뷰 가이드 펼치기' +
+      (kws.length ? '<span class="n">키워드 ' + kws.length + '</span>' : '') +
+      '<span class="arw">▾</span></summary><div class="foldbody">' + body + '</div></details>';
   }
 
   /* ------------------------------------------------------------------ templates: 신청 멘트 */
@@ -2868,10 +3012,12 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
         '<span class="done">✓ 신청완료</span></div>' +
       '<div class="meta">' + esc(r.category || '기타') + ' · 신청 ' + (r.applicants || '–') + '/' + (r.capacity || '–') +
         ' · 경쟁 ' + rateText(r.rate) + (r.offer ? ' · 제공 ' + esc(slice(r.offer, 34)) : '') + '</div>' +
+      reviewGuideHtml(r) +
       conceptField(r) +
       '<div class="toolrow" style="margin-top:9px">' +
         '<button class="btn sm pri" data-gen="' + esc(r.id) + '" type="button">' + genBtnLabel(r.id) + '</button>' +
         '<button class="btn sm ghost" data-copyopen="' + esc(r.id) + '" type="button">📋 멘트 복사 &amp; 지원창 열기</button>' +
+        kwCopyBtn(r, 'sm ghost') +
         '<button class="btn sm ok" data-mark="' + esc(r.id) + '" data-markto="selected" type="button">🎉 선정됨 → 리뷰 탭</button>' +
         '<button class="btn sm ghost" data-mark="' + esc(r.id) + '" data-markto="dropped" type="button">😢 미선정</button>' +
         '<button class="btn sm ghost" data-mark="' + esc(r.id) + '" data-markto="" type="button">대기에서 빼기</button>' +
@@ -2946,11 +3092,13 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
         ' · 경쟁 ' + rateText(r.rate) + (r.announce ? ' · 발표 ' + mdLabel(r.announce) : '') + '</div>' +
       '<div class="meta" style="color:var(--mut)">📌 ' + esc(missionLine(r)) +
         (r.deadline ? ' · 마감 ' + esc(mdLabel(r.deadline)) : '') + '</div>' +
+      reviewGuideHtml(r) +
       '<div class="missionbox"><div class="ttl">📌 신청 전 미션 체크</div>' + checksHtml(r) + '</div>' +
       conceptField(r) +
       '<div class="toolrow">' +
         '<button class="btn sm pri" data-gen="' + esc(r.id) + '" type="button">' + genBtnLabel(r.id) + '</button>' +
         '<button class="btn sm" data-copyopen="' + esc(r.id) + '" type="button">📋 멘트 복사 &amp; 지원창 열기</button>' +
+        kwCopyBtn(r, 'sm ghost') +
         '<button class="btn sm ghost danger" data-cartdel="' + esc(r.id) + '" type="button" title="지원함에서 바로 빠집니다">🗑️ 담기 취소</button>' +
         (st ? '<button class="btn sm ok" data-mark="' + esc(r.id) + '" data-markto="" type="button">✓ 신청완료 (해제)</button>'
             : '<button class="btn sm ghost" data-mark="' + esc(r.id) + '" data-markto="applied" type="button">신청완료로 표시</button>') +
@@ -3144,6 +3292,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
         (r.announce ? '<span class="flag plain">발표 ' + mdLabel(r.announce) + '</span>' : '') +
         '<span class="duetag ' + due.cls + '">' + due.label + '</span></div>' +
       '<div class="meta">' + esc(r.category || '기타') + ' · ' + missionLine(r) + '</div>' +
+      reviewGuideHtml(r) +
       '<div class="duerow">' +
         '<span>⏰ 리뷰 등록 마감</span>' +
         '<input type="date" data-due="' + esc(r.id) + '" value="' + esc(regBy(r) || '') + '">' +
@@ -3163,6 +3312,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
         '<button class="btn sm pri" data-rvgen="' + esc(r.id) + '" type="button">' +
           (aiBanned ? '📝 개요·문단 가이드 만들기' : (rv ? '🔄 리뷰 3종 다시 생성' : '✨ 리뷰 3종 생성')) + '</button>' +
         '<button class="btn sm" data-rvcopy="' + esc(r.id) + '" type="button">📋 리뷰 전체 복사 &amp; 등록 이동</button>' +
+        kwCopyBtn(r, 'sm ghost') +
         '<a class="btn sm ghost" href="' + esc(r.applyUrl || r.url) + '" target="_blank" rel="noopener">' + esc(platOf(r).name) + '에서 보기 ↗</a>' +
       '</div>' +
       out +
@@ -3783,6 +3933,10 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
       S.ui.type = c.getAttribute('data-type');
       save(); renderMain(); return;
     }
+    if ((c = closest('[data-media]'))) {
+      S.ui.media = c.getAttribute('data-media');
+      save(); renderMain(); return;
+    }
     if ((c = closest('[data-pr]'))) {
       S.ui.price = c.getAttribute('data-pr');
       save(); renderMain(); return;
@@ -3796,6 +3950,16 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     if ((c = closest('[data-kwcopy]'))) {
       var kw = c.getAttribute('data-kwcopy');
       copyText(kw).then(function (ok) { toast(ok ? '키워드 복사: ' + kw : '복사 실패 — 길게 눌러 주세요', ok ? 'ok' : 'bad'); });
+      return;
+    }
+    /* 🛍 리뷰 가이드 — 필수 키워드 원클릭 복사(쉼표 구분) */
+    if ((c = closest('[data-kwcopyall]'))) {
+      var kfr = byId(c.getAttribute('data-kwcopyall'));
+      var kfl = kfr ? keywordListOf(kfr) : [];
+      if (!kfl.length) { toast('수집된 필수 키워드가 없어요 — 상세 공고를 확인해 주세요', 'bad'); return; }
+      copyText(kfl.join(', ')).then(function (ok) {
+        toast(ok ? '필수 키워드 ' + kfl.length + '개 복사 — 제목·본문에 넣으세요' : '복사 실패 — 길게 눌러 주세요', ok ? 'ok' : 'bad');
+      });
       return;
     }
     if ((c = closest('[data-kwall]'))) {
@@ -3866,7 +4030,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     }
     if (el.id === 'resetBtn') {
       S.ui = { tab: S.ui.tab, sorts: { popular: true, rate: true, value: true, benefit: true }, cat: 'all', plat: 'all', type: 'all', region: 'all',
-               price: 'all', flags: { cost: true, payback: true, jigan: true, face: true }, q: '', exclude: S.ui.exclude || [] };
+               price: 'all', flags: { cost: true, payback: true, jigan: true, face: true }, q: '', exclude: S.ui.exclude || [], media: 'all' };
       $('q').value = '';
       document.querySelectorAll('#sortChips .chip').forEach(function (b) { b.classList.add('on'); });
       regionOpen(false);
