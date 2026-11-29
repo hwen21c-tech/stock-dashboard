@@ -2015,8 +2015,31 @@ def scan_reviewwave():
 SC_API = 'https://api2.stylec.co.kr:6439/v1'
 SC_HEADERS = {'Origin': 'https://www.stylec.co.kr', 'Referer': 'https://www.stylec.co.kr/',
               'Accept': 'application/json, text/plain, */*'}
-SC_TYPE = {'구매평': '페이백', '페이백': '페이백', '방문': '방문형', '배달': '방문형',
-           '배송': '배송형', '제공형': '배송형', '기자단': '기자단'}
+# wr_type 표기 → 앱 유형. 방문/배달이 붙은 캠페인은 지역이 중요하므로 방문형을 먼저 본다.
+SC_TYPE = {'기자단': '기자단', '방문': '방문형', '배달': '방문형', '페이백': '페이백',
+           '구매평': '페이백', '제공': '배송형', '배송': '배송형'}
+# tr_it_cate_id → 카테고리·지역 이름 (사이트 it_cate_id_to_name 과 같은 표)
+SC_CATE = {
+    101000: '패션의류/잡화', 102000: '뷰티', 103000: '반려동물용품', 104000: '가전디지털', 105000: '출산/유아동',
+    106000: '식품', 107000: '티켓', 108000: '여행', 109000: '홈인테리어', 110000: '도서/음반/DVD',
+    111000: '헬스/건강식품', 112000: '주방용품', 113000: '생활용품', 114000: '스포츠/레저', 115000: '자동차용품',
+    116000: '완구/취미', 117000: '문구/오피스', 199000: '기타', 101000000: '가구/인테리어', 102000000: '도서',
+    103000000: '디지털/가전', 104000000: '생활/건강', 105000000: '스포츠/레저', 106000000: '식품', 107000000: '여가/생활편의',
+    108000000: '출산/육아', 109000000: '패션의류', 110000000: '패션잡화', 111000000: '화장품/미용', 201100000: '강남/논현',
+    201110000: '강동/천호', 201120000: '강서/목동', 201130000: '건대/왕십리', 201140000: '관악/신림/동작', 201150000: '교대/사당',
+    201160000: '강북/노원/성북', 201170000: '명동/이태원/용산', 201180000: '삼성/선릉', 201190000: '송파/잠실', 201200000: '수유/동대문',
+    201210000: '신촌/이대', 201220000: '압구정/신사', 201230000: '여의도/영등포', 201240000: '종로/대학로', 201250000: '홍대/마포',
+    201260000: '은평/서대문', 202010000: '수원시', 202020000: '성남시', 202030000: '의정부시', 202040000: '안양시',
+    202050000: '부천시', 202060000: '광명시', 202070000: '평택시', 202080000: '동두천시', 202090000: '안산시',
+    202100000: '고양시', 202110000: '과천시', 202120000: '의왕시', 202130000: '구리시', 202140000: '남양주시',
+    202150000: '오산시', 202160000: '시흥시', 202170000: '군포시', 202180000: '하남시', 202190000: '용인시',
+    202200000: '파주시', 202210000: '이천시', 202220000: '안성시', 202230000: '김포시', 202240000: '화성시',
+    202250000: '광주시', 202260000: '양주시', 202270000: '포천시', 202280000: '여주시', 202290000: '연천군',
+    202300000: '가평군', 202310000: '양평군', 203000000: '인천광역시', 204000000: '광주광역시', 205000000: '대전광역시',
+    206000000: '울산광역시', 207000000: '세종특별자치시', 208000000: '강원특별자치도', 209000000: '충청북도', 211000000: '충청남도',
+    212000000: '전북특별자치도', 213000000: '전라남도', 214000000: '경상북도', 215000000: '경상남도', 216000000: '대구광역시',
+    217000000: '부산광역시', 218000000: '제주특별자치도', 291000000: '전국', 292000000: '기타지역', 293000000: '해외',
+}
 
 
 def scan_stylec():
@@ -2043,7 +2066,9 @@ def scan_stylec():
         data = (d.get('data') or {})
         items = data.get('data') if isinstance(data, dict) else data
         items = items or []
-        total = to_int((data or {}).get('total') if isinstance(data, dict) else None) or total
+        if isinstance(data, dict):
+            total = (to_int(data.get('total')) or to_int(data.get('total_count'))
+                     or to_int(data.get('totalCount')) or total)
         for it in items:
             cid = it.get('tr_id') or it.get('wr_id') or it.get('id')
             title = clean(it.get('wr_subject'))
@@ -2057,6 +2082,16 @@ def scan_stylec():
                 if k in wtype:
                     ctype = v
                     break
+            # tr_it_cate_id 는 카테고리 또는 방문 지역(수원시·성남시…) 코드다
+            cname = None
+            try:
+                cname = SC_CATE.get(int(it.get('tr_it_cate_id') or 0))
+            except (TypeError, ValueError):
+                cname = None
+            if cname and find_region(cname):
+                city, cate_raw = cname, None
+            else:
+                city, cate_raw = None, cname
             dday = it.get('dday')
             dday_num = int(dday) if isinstance(dday, (int, float)) else None
             cash = to_int(it.get('tr_cashback_amt')) or 0
@@ -2070,9 +2105,9 @@ def scan_stylec():
                                               format(cash, ','), 'C' if cur == 'C' else '원'))
             rows.append(base_row(
                 id=str(cid), title=title, brand=None,
-                category=cat_group(it.get('it_cate_name'), title),
-                categoryRaw=clean(it.get('it_cate_name')),
-                city=clean(it.get('region') or it.get('tr_region')),
+                category=cat_group(cate_raw, title),
+                categoryRaw=cate_raw,
+                city=city or clean(it.get('region') or it.get('tr_region')),
                 media=clean(it.get('sns_name')) or ('인스타그램' if 'insta' in str(it.get('sns_type')) else '블로그'),
                 type=ctype,
                 offer=' · '.join(offer_bits) or None,
@@ -2097,7 +2132,8 @@ def scan_stylec():
     if not rows:
         raise RuntimeError('스타일씨 API 0건')
     note = ('공개 API(/v1/trial)에서 모집 중 %s건 중 %d건 수집. 마감일은 API 의 dday 역산. '
-            '상세 페이지는 로그인 없이 열리지만 목록·혜택 정보는 API 에서만 제공.' % (total or '?', len(rows)))
+            '상세 페이지는 로그인 없이 열리지만 목록·혜택 정보는 API 에서만 제공.'
+            % (total or '?', len(rows)))
     return rows, note
 
 
