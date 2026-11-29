@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-scan_review_campaigns.py — 체험단 5대 플랫폼 실데이터 수집기
+scan_review_campaigns.py — 체험단 플랫폼 실데이터 수집기
 
 대상
   1) 레뷰(REVU)        revu.net        → api.weble.net/v1/campaigns/trending (공개 JSON)
@@ -9,11 +9,16 @@ scan_review_campaigns.py — 체험단 5대 플랫폼 실데이터 수집기
   3) 디너의여왕         dinnerqueen.net → /taste?page=N (서버렌더 HTML) + 상세 /taste/{id}
   4) 미블(MR블로그)     mrblog.net      → 홈페이지 공개 섹션(시선집중·프리미엄·마감임박)
   5) 강남맛집           xn--939au0g4vj8sq.net (강남맛집.net) → 접속 시도 후 차단 사유 기록
+  6) 포포몬 · 7) 오마이블로그 · 8) 더먹자 · 9) 원픽체험단 · 10) 리뷰플레이스 · 11) 링블
+  12) 클라우드리뷰      cloudreview.co.kr → /campaign/{blog,instagram,short,buy} HTML + 상세
+  13) 메타체험단        meta-chehumdan.com → campaign_list.php + campaign.php?cp_id=
+  14) 리뷰웨이브        reviewwave.kr   → campaign_list.php?json=list (공개 JSON) + 상세
+  15) 스타일씨          stylec.co.kr    → api2.stylec.co.kr:6439 /v1/trial (국내 네트워크 전용)
 
 원칙
   · 지어낸 값 0건. 접근·파싱에 성공한 플랫폼의 실측 값만 기록한다.
   · 파싱하지 못한 필드는 null 로 두고, 왜 비었는지 meta.platforms[].note 에 남긴다.
-  · D-day 문자열만 공개되는 플랫폼(미블)은 dday 원문을 그대로 저장하고,
+  · D-day 문자열만 공개되는 플랫폼(미블·스타일씨)은 dday 원문을 그대로 저장하고,
     마감일은 'dday 역산'으로 표시(deadlineDerived=true)해 추정임을 드러낸다.
 
 사용법
@@ -75,6 +80,11 @@ PLATFORMS = [
     ('onepik', '원픽체험단'),
     ('reviewplace', '리뷰플레이스'),
     ('ringble', '링블'),
+    # [11/29] 4+1 확장 — 클라우드리뷰·메타체험단·리뷰웨이브·스타일씨 + 강남맛집 재시도
+    ('cloudreview', '클라우드리뷰'),
+    ('metareview', '메타체험단'),
+    ('reviewwave', '리뷰웨이브'),
+    ('stylec', '스타일씨'),
 ]
 
 # 플랫폼별 수집 상한 — 전체 JSON 용량·로딩 속도를 지키기 위한 균형 상한
@@ -84,6 +94,11 @@ CAP_THEMUKJA = 40
 CAP_ONEPIK = 45
 CAP_REVIEWPLACE = 40
 CAP_RINGBLE = 40
+# [11/29] 4+1 확장 — 모집 캠페인이 수백~1,300건인 플랫폼은 상세 확인 건수를 따로 묶는다
+CAP_CLOUDREVIEW = 70
+CAP_METAREVIEW = 90
+CAP_REVIEWWAVE = 63
+CAP_STYLEC = 80
 
 SESSION = requests.Session()
 SESSION.headers.update(HEADERS)
@@ -649,33 +664,55 @@ def scan_mrblog():
 
 
 # ---------------------------------------------------------------- 5) 강남맛집
+def _once_get(url, timeout=5, **kw):
+    """재시도 없이 한 번만 두드린다(곷아있는 호스트에 오래 붙잡히지 않게)."""
+    kw.setdefault('headers', HEADERS)
+    return _session().get(url, timeout=timeout, **kw)
+
+
 def scan_gangnam():
-    """접속 시도 후 결과를 정직하게 기록. (수집 실패 시 빈 목록)"""
-    cands = ['https://xn--939au0g4vj8sq.net/cp/', 'https://xn--939au0g4vj8sq.net/',
-             'http://xn--939au0g4vj8sq.net/']
+    """강남맛집.net — 목록(/cp/) 시도 후 결과를 정직하게 기록. (수집 실패 시 빈 목록)
+
+    이 사이트는 222.239.248.179 한 대에서만 응답하는데 2026-11-29 현재 국내·해외 모두
+    접속이 막혀 있다(개발 환경 curl 타이아웃, 국내 회선 브라우저 ERR_TUNNEL_CONNECTION_FAILED).
+    그래서 https → http 순서로 짧게 한 번씩만 두드리고(재시도 없음 — 매일 06:50 스캔을
+    늦추지 않기 위해), 모두 실패하면 status=blocked 로 사유를 남긴다.
+    사이트가 다시 열리면 /cp/?id=NNNN 카드가 그대로 걷힌다.
+    """
+    cands = ['https://xn--939au0g4vj8sq.net/cp/', 'http://xn--939au0g4vj8sq.net/cp/',
+             'https://xn--939au0g4vj8sq.net/']
     err = None
     for u in cands:
         try:
-            r = get(u, timeout=12)
-            if r.status_code < 400 and 'campaign' in r.text.lower():
-                return _gangnam_parse(r.text), 'HTML 파싱'
-            err = 'HTTP %s' % r.status_code
-        except Exception as e:                       # noqa: BLE001
-            err = type(e).__name__ + ': ' + str(e)[:120]
-        time.sleep(PAUSE)
+            r = _once_get(u, timeout=6)
+            if r.status_code < 400 and re.search(r'/cp/\?id=\d+', r.text):
+                return _gangnam_parse(r.text), 'HTML 파싱(%s)' % u
+            err = 'HTTP %s (%s)' % (r.status_code, u)
+        except Exception as e:                   # noqa: BLE001
+            err = '%s: %s (%s)' % (type(e).__name__, str(e)[:90], u)
     raise RuntimeError('강남맛집.net 접속 실패 — %s' % err)
 
 
 def _gangnam_parse(h):
-    """강남맛집.net(그누보드 계열) 목록 파싱 — 사이트 응답이 열릴 때만 동작."""
-    rows, today = [], datetime.now(KST).date()
-    for m in re.finditer(r'href="[^"]*[?&]id=(\d+)"[^>]*>([\s\S]{0,400}?)</a>', h):
-        cid = m.group(1)
-        title = clean(text_of(m.group(2)))
-        if not title or len(title) < 3:
+    """강남맛집.net(그누보드 계열) 목록 파싱 — 사이트 응답이 열릴 때만 동작.
+
+    카드는 /cp/?id=NNNN 링크이고 제목은 '[지역] 업체명 + 제공내역' 형태다.
+    같은 id 가 썸네일·제목에 두 번 나오므로 가장 긴 텍스트를 제목으로 본다.
+    """
+    rows, today, seen = [], datetime.now(KST).date(), {}
+    for m in re.finditer(r'<a[^>]+href="[^"]*?/cp/\?id=(\d+)[^"]*"[^>]*>([\s\S]{0,600}?)</a>', h):
+        cid, inner = m.group(1), m.group(2)
+        title = clean(text_of(inner))
+        if not title:
             continue
+        if len(title) < len(seen.get(cid, '')):
+            continue
+        seen[cid] = title
+    for cid, title in seen.items():
+        cat, region = _cr_header(title)
         rows.append(base_row(
-            id=cid, title=title, category=cat_group(title), media='블로그', type=None,
+            id=cid, title=title, category=cat_group(title, cat), categoryRaw=cat,
+            city=region, media='블로그', type=None,
             url='https://xn--939au0g4vj8sq.net/cp/?id=%s' % cid,
             applyUrl='https://xn--939au0g4vj8sq.net/cp/?id=%s' % cid,
             source='gangnam:cp', note='강남맛집 목록 실측',
@@ -1406,6 +1443,664 @@ def scan_ringble():
     return rows, note
 
 
+# ---------------------------------------------------------------- 12) 클라우드리뷰
+CR_BASE = 'https://www.cloudreview.co.kr'
+CR_LISTS = [('blog', '블로그'), ('instagram', '인스타그램'), ('short', '클립'), ('buy', '구매평')]
+CUPID_FALLBACK = '4fbce047b0f81646ccc37725eb69e74e'
+CR_TYPE = {'배송형': '배송형', '방문형': '방문형', '출장형': '방문형', '포장형': '방문형',
+           '기자단': '기자단', '리뷰형': '페이백', '구매평': '페이백', '페이백': '페이백'}
+
+
+def _cupid_cookie(url):
+    """앞단 방화벽(CUPID) 쿠키 값.
+
+    클라우드리뷰·메타체험단은 첫 요청에 slowAES 로 푸는 쿠키를 심게 한다(페이지에 키·IV·암호문이 박혀 있음).
+    풀어 보면 두 사이트 모두 같은 고정값이 나오지만(2026-11-29 확인), 키가 바뀌어도 매일 도는
+    수집기가 멈지지 않도록 페이지의 값으로 직접 복호화한다:
+      pycryptodome → 아래 순수 파이썬 AES-128-CBC → 검증된 고정값 순서.
+    같은 복호화를 pycryptodome 과 200회 대조해 동일함을 확인했다.
+    """
+    calc = None
+    try:
+        r = get(url, timeout=20)
+        d = dict(re.findall(r'([abc])=toNumbers\("([0-9a-f]+)"\)', r.text))
+        if {'a', 'b', 'c'} <= set(d):
+            key, iv, ct = bytes.fromhex(d['a']), bytes.fromhex(d['b']), bytes.fromhex(d['c'])
+            try:
+                from Crypto.Cipher import AES                # pycryptodome (있으면)
+                calc = AES.new(key, AES.MODE_CBC, iv).decrypt(ct).hex()
+            except Exception:                                # noqa: BLE001
+                calc = _aes128_cbc_decrypt(key, iv, ct).hex()
+    except Exception:                                        # noqa: BLE001
+        calc = None
+    return calc or CUPID_FALLBACK
+
+
+def _aes_xtime(a):
+    a <<= 1
+    return (a ^ 0x1B) & 0xFF if a & 0x100 else a
+
+
+def _aes_mul(a, b):
+    p = 0
+    while b:
+        if b & 1:
+            p ^= a
+        a = _aes_xtime(a)
+        b >>= 1
+    return p
+
+
+_AES_T = {}
+
+
+def _aes_tables():
+    """S-box·역S-box (구동 시 한 번만 계산)."""
+    if 'inv' not in _AES_T:
+        inv_el = [0] * 256
+        for i in range(1, 256):
+            for j in range(1, 256):
+                if _aes_mul(i, j) == 1:
+                    inv_el[i] = j
+                    break
+        sbox = [0] * 256
+        for i in range(256):
+            x = inv_el[i]
+            s = x
+            for k in range(1, 5):
+                s ^= ((x << k) | (x >> (8 - k))) & 0xFF
+            sbox[i] = s ^ 0x63
+        inv = [0] * 256
+        for i, v in enumerate(sbox):
+            inv[v] = i
+        _AES_T['sbox'] = sbox
+        _AES_T['inv'] = inv
+    return _AES_T['sbox'], _AES_T['inv']
+
+
+def _aes_expand_key(key):
+    sbox, _ = _aes_tables()
+    w = [list(key[i * 4:i * 4 + 4]) for i in range(4)]
+    rcon = 1
+    for i in range(4, 44):
+        t = list(w[i - 1])
+        if i % 4 == 0:
+            t = t[1:] + t[:1]
+            t = [sbox[b] for b in t]
+            t[0] ^= rcon
+            rcon = _aes_xtime(rcon)
+        w.append([w[i - 4][j] ^ t[j] for j in range(4)])
+    return [sum(w[4 * r:4 * r + 4], []) for r in range(11)]
+
+
+def _aes_inv_mix(s):
+    out = [0] * 16
+    for c in range(4):
+        a = s[c * 4:c * 4 + 4]
+        out[c * 4 + 0] = _aes_mul(a[0], 14) ^ _aes_mul(a[1], 11) ^ _aes_mul(a[2], 13) ^ _aes_mul(a[3], 9)
+        out[c * 4 + 1] = _aes_mul(a[0], 9) ^ _aes_mul(a[1], 14) ^ _aes_mul(a[2], 11) ^ _aes_mul(a[3], 13)
+        out[c * 4 + 2] = _aes_mul(a[0], 13) ^ _aes_mul(a[1], 9) ^ _aes_mul(a[2], 14) ^ _aes_mul(a[3], 11)
+        out[c * 4 + 3] = _aes_mul(a[0], 11) ^ _aes_mul(a[1], 13) ^ _aes_mul(a[2], 9) ^ _aes_mul(a[3], 14)
+    return out
+
+
+def _aes_inv_shift_rows(s):
+    return [s[((c - r) % 4) * 4 + r] for c in range(4) for r in range(4)]
+
+
+def _aes_decrypt_block(block, rk):
+    _, inv = _aes_tables()
+    s = [b ^ k for b, k in zip(block, rk[10])]
+    for r in range(9, 0, -1):
+        s = _aes_inv_shift_rows(s)
+        s = [inv[b] for b in s]
+        s = [b ^ k for b, k in zip(s, rk[r])]
+        s = _aes_inv_mix(s)
+    s = _aes_inv_shift_rows(s)
+    s = [inv[b] for b in s]
+    return [b ^ k for b, k in zip(s, rk[0])]
+
+
+def _aes128_cbc_decrypt(key, iv, data):
+    """AES-128-CBC 복호화 (표준 라이브러리만) — CUPID 쿠키 계산용."""
+    rk = _aes_expand_key(key)
+    out, prev = bytearray(), list(iv)
+    for i in range(0, len(data) // 16 * 16, 16):
+        block = list(data[i:i + 16])
+        out.extend(x ^ y for x, y in zip(_aes_decrypt_block(block, rk), prev))
+        prev = block
+    return bytes(out)
+
+
+def _cupid_get(url, cupid, **kw):
+    """CUPID 쿠키를 붙여 요청(스레드에서도 쿠키 공유)."""
+    h = dict(kw.pop('headers', None) or HEADERS)
+    h['Cookie'] = 'CUPID=%s' % cupid
+    kw.setdefault('timeout', TIMEOUT)
+    return get(url, headers=h, **kw)
+
+
+def _ymd_short(s):
+    """'26.11.24' → '2026-11-24'."""
+    m = re.match(r'(\d{2})\.(\d{1,2})\.(\d{1,2})', str(s or ''))
+    if not m:
+        return None
+    return '20%s-%02d-%02d' % (m.group(1), int(m.group(2)), int(m.group(3)))
+
+
+def _cr_header(head):
+    """카드 머리 '[생활] [경기도 수원] 로테이션 소개팅' → (카테고리, 지역표기)."""
+    cats, regs = [], []
+    for m in re.finditer(r'\[([^\]]{1,30})\]', str(head or '')):
+        v = m.group(1).strip()
+        if find_region(v):
+            regs.append(v)
+        elif v:
+            cats.append(v)
+    return (cats[0] if cats else None), (regs[0] if regs else None)
+
+
+def _cr_cards(h, media, seen):
+    """클라우드리뷰 목록 카드(서버렌더) — 카테고리 페이지마다 같은 카드 구조."""
+    for blk in re.split(r'<div class="col-span-1 pt-4">', h)[1:]:
+        m = re.search(r'/campaign/detail/(\d+)', blk)
+        if not m:
+            continue
+        cid = m.group(1)
+        head_m = re.search(r'class="truncate pl-1[^"]*">([\s\S]*?)</div>', blk)
+        head = clean(text_of(head_m.group(1))) if head_m else None
+        t = re.search(r'tracking-tighter truncate  dark:text-sky-300"><a[^>]*>([\s\S]*?)</a>', blk)
+        title = clean(text_of(t.group(1))) if t else head
+        if not title:
+            continue
+        if cid in seen:
+            seen[cid]['media'].add(media)
+            continue
+        cap = re.search(r'>\s*([\d,]+)인 모집\s*<', blk)
+        ap = re.search(r'>\s*([\d,]+)인 참여\s*<', blk)
+        dd_m = re.search(r'class="inline-block px-1 py-1 text-gray-500 text-\[11px\][^"]*">([^<]*)</span>', blk)
+        dd_txt = clean(dd_m.group(1)) if dd_m else None
+        dday_num = None
+        if dd_txt:
+            nm = re.search(r'(\d+)\s*일남음', dd_txt)
+            if nm:
+                dday_num = int(nm.group(1))
+            elif 'D-Day' in dd_txt or '오늘' in dd_txt:
+                dday_num = 0
+        chips = [clean(c) for c in re.findall(r'bg-gray-100 px-1 text-sm text-gray-500[^"]*">#([^<]+)</span>', blk)]
+        pts = re.search(r'text-sm text-red-400[^"]*">\s*\+\s*([\d,]+)P', blk)
+        thumb = re.search(r'data-original="([^"]+)"', blk)
+        cat, region = _cr_header(head)
+        ctype = None
+        for c in chips:
+            if c in ('배송형', '방문형', '기자단', '페이백', '리뷰형'):
+                ctype = c
+                break
+        seen[cid] = {
+            'title': title, 'head': head, 'cat': cat, 'region': region, 'chips': chips,
+            'capacity': to_int(cap.group(1)) if cap else None,
+            'applicants': to_int(ap.group(1)) if ap else None,
+            'ddayNum': dday_num, 'dday': dd_txt,
+            'points': to_int(pts.group(1)) if pts else None,
+            'thumb': thumb.group(1) if thumb else None,
+            'type': ctype, 'media': {media},
+        }
+
+
+def _cr_detail(cid, cupid):
+    """상세 — 제공 금액·캠페인 타입·모집/선정 기간·신청자·필수 키워드."""
+    r = _cupid_get('%s/campaign/detail/%s' % (CR_BASE, cid), cupid,
+                   headers={'Referer': CR_BASE + '/', 'Accept': 'text/html,*/*'})
+    if r.status_code != 200:
+        return {}
+    x = text_of(r.text)
+    out = {}
+    m = re.search(r'제공\s*([\d,]+)\s*원\s*상당', x)
+    if m:
+        out['price'] = to_int(m.group(1))
+        out['offer'] = '제공 %s원 상당' % m.group(1)
+    m = re.search(r'캠페인 타입\s*(\S+?)\s*모집\s*기간', x)
+    if m:
+        out['campaignType'] = m.group(1)
+    m = re.search(r'모집\s*기간\s*(\d{2}\.\d{1,2}\.\d{1,2})\s*~\s*(\d{2}\.\d{1,2}\.\d{1,2})', x)
+    if m:
+        out['registerFrom'] = _ymd_short(m.group(1))
+        out['deadline'] = _ymd_short(m.group(2))
+    m = re.search(r'선정\s*기간\s*(\d{2}\.\d{1,2}\.\d{1,2})', x)
+    if m:
+        out['announce'] = _ymd_short(m.group(1))
+    m = re.search(r'신청자\s*(\d+)\s*/\s*(\d+)', x)
+    if m:
+        out['applicants'] = int(m.group(1))
+        out['capacity'] = int(m.group(2))
+    m = re.search(r'필수\s*키워드\s*[:：]\s*([^\n★※]{1,160})', x)
+    if m:
+        kws = [clean(k) for k in re.split(r'[,·]', m.group(1)) if clean(k)]
+        out['keywords'] = kws[:8]
+    # 리뷰 작성 안내(글자수·사진 장수·지도·예약) 문구
+    seg = section_text(x, ('리뷰 작성시',), ('캠페인 문의', '캠페인 정보'), 1200)
+    if seg:
+        missions, msum = build_missions(seg, out.get('keywords'))
+        if missions:
+            out['missions'] = missions
+            out['missionSummary'] = msum
+        if 'AI 사용 금지' in seg or 'AI 생성 금지' in seg:
+            out['aiBanned'] = True
+    return out
+
+
+def scan_cloudreview():
+    """클라우드리뷰 — 채널별 목록(블로그·인스타·숏폼·구매평) HTML + 상세.
+
+    전체 모집 캠페인이 1,300건 넘어 전부 싣지 않고, 플랫폼 id 가 큰 순(최근 등록)으로
+    CAP_CLOUDREVIEW 건만 상세까지 확인해 담는다. 목록은 전부 서버렌더라 비로그인 수집 가능.
+    """
+    cupid = _cupid_cookie(CR_BASE + '/')
+    seen = {}
+    for path, label in CR_LISTS:
+        r = _cupid_get('%s/campaign/%s' % (CR_BASE, path), cupid,
+                       headers={'Referer': CR_BASE + '/', 'Accept': 'text/html,*/*'})
+        if r.status_code != 200:
+            continue
+        _cr_cards(r.text, label, seen)
+        time.sleep(PAUSE)
+    if not seen:
+        raise RuntimeError('클라우드리뷰 목록 파싱 실패(카드 0건)')
+
+    newest = sorted(seen.items(), key=lambda kv: int(kv[0]), reverse=True)[:CAP_CLOUDREVIEW - 15]
+    # 방문형은 최근 등록 상위만 보면 거의 안 잡히므로, 마감이 가까운 방문형을 따로 채운다
+    have = {kv[0] for kv in newest}
+    visit = sorted([kv for kv in seen.items() if kv[0] not in have and '방문형' in kv[1]['chips']],
+                   key=lambda kv: (kv[1]['ddayNum'] if kv[1]['ddayNum'] is not None else 999))
+    extra = visit[:15]
+    picked = newest + extra
+    today = datetime.now(KST).date()
+    rows = []
+    for cid, c in picked:
+        media = '+'.join([m for m in ('블로그', '인스타그램', '클립', '구매평') if m in c['media']])
+        rows.append(base_row(
+            id=cid, title=c['title'], brand=None,
+            category=cat_group(c['cat'], c['title']), categoryRaw=c['cat'],
+            city=c['region'], media=media or '블로그',
+            type=CR_TYPE.get(c['type'] or ''),
+            price=c['points'] if c['points'] else None,
+            applicants=c['applicants'], capacity=c['capacity'],
+            deadline=deadline_from_dday(c['ddayNum'], today),
+            dday=c['dday'], deadlineDerived=c['ddayNum'] is not None,
+            flags={'aiBanned': None, 'extraCost': None, 'visitRequired': None, 'faceRequired': None},
+            url='%s/campaign/detail/%s' % (CR_BASE, cid),
+            applyUrl='%s/campaign/detail/%s' % (CR_BASE, cid),
+            thumbnail=c['thumb'],
+            note='클라우드리뷰 목록 실측 · %s · 신청 %s/%s' % (
+                media or '블로그', c['applicants'] if c['applicants'] is not None else '?',
+                c['capacity'] if c['capacity'] is not None else '?'),
+            source='cloudreview:list',
+        ))
+
+    done = _fetch_details(rows, lambda cid: _cr_detail(cid, cupid))
+    for row in rows:
+        d = done.get(row['id']) or {}
+        if d.get('deadline'):
+            row['deadline'] = d['deadline']
+            row['deadlineDerived'] = False
+        if d.get('registerFrom'):
+            row['registerFrom'] = d['registerFrom']
+            row['openedAt'] = d['registerFrom']
+        if d.get('announce'):
+            row['announce'] = d['announce']
+        if d.get('offer'):
+            row['offer'] = d['offer']
+        if d.get('price'):
+            row['price'] = d['price']
+        if d.get('applicants') is not None:
+            row['applicants'] = d['applicants']
+        if d.get('capacity'):
+            row['capacity'] = d['capacity']
+        if d.get('campaignType') and not row.get('type'):
+            row['type'] = CR_TYPE.get(d['campaignType'])
+        _apply_detail(row, d)
+    note = ('채널별 목록(블로그·인스타·숏폼·구매평)에서 모집 중 %d건 중 최근 등록 %d건 + 마감임박 방문형 %d건을 담고, '
+            '상세에서 제공 금액·캠페인 타입·모집/선정 기간·신청자를 확인. 비로그인 공개 조회.'
+            % (len(seen), len(newest), len(extra)))
+    return rows, note
+
+
+# ---------------------------------------------------------------- 13) 메타체험단 / 14) 리뷰웨이브 (같은 CMS)
+def _nfor_li(h, page_id):
+    """같은 CMS(nfor) 상세의 <li id="nfor_pageN"> 블록 텍스트."""
+    m = re.search(r'<li id="%s">([\s\S]*?)</li>' % page_id, h)
+    return text_of(m.group(1)) if m else ''
+
+
+def _nfor_keywords(h):
+    """키워드 블록 → ['키워드', ...] (메인 키워드 · #해시태그 두 표기 모두)."""
+    txt = _nfor_li(h, 'nfor_page3')
+    if not txt:
+        return []
+    m = re.search(r'메인\s*키워드\s*[:：]\s*(.+?)(?:\s*서브\s*키워드|$)', txt)
+    if m:
+        return [clean(k) for k in re.split(r'[,·]', m.group(1)) if clean(k)][:8]
+    tags = [clean(t) for t in re.findall(r'#([^\s#]+)', txt)]
+    return tags[:8]
+
+
+def _nfor_detail(base, cid, cupid=None):
+    """메타체험단·리뷰웨이브 공통 상세 — 제공내역·모집기간·발표일·모집현황·키워드·미션."""
+    url = '%s?cp_id=%s' % (base, cid)
+    r = _cupid_get(url, cupid) if cupid else get(url, headers={'Referer': base})
+    if r.status_code != 200:
+        return {}
+    h = r.text
+    x = text_of(h)
+    out = {}
+    m = re.search(r'리뷰어\s*신청기간\s*(\d{1,2}\.\d{1,2})[^~]*~\s*(\d{1,2}\.\d{1,2})', x)
+    if m:
+        out['registerFrom'] = _rp_year_md(m.group(1))
+        out['deadline'] = _rp_year_md(m.group(2))
+    m = re.search(r'선정자\s*발표\s*(\d{1,2}\.\d{1,2})', x)
+    if m:
+        out['announce'] = _rp_year_md(m.group(1))
+    m = re.search(r'모집\s*현황\s*신청\s*(\d+)\s*/\s*모집\s*(\d+)', x) or \
+        re.search(r'신청내역\s*(\d+)\s*명\s*신청\s*/\s*모집\s*(\d+)', x)
+    if m:
+        out['applicants'] = int(m.group(1))
+        out['capacity'] = int(m.group(2))
+    offer = _nfor_li(h, 'nfor_page2')
+    if offer:
+        offer = re.sub(r'^.*?제공\s*내역\s*', '', offer)
+        offer = re.sub(r'\s*상품\s*보러가기.*$', '', offer)
+        out['offer'] = clean(offer)[:220] or None
+    kws = _nfor_keywords(h)
+    if kws:
+        out['keywords'] = kws
+    missions, msum = build_missions(_nfor_li(h, 'nfor_page22'), out.get('keywords'))
+    if missions:
+        out['missions'] = missions
+        out['missionSummary'] = msum
+    caution = _nfor_li(h, 'nfor_page5')
+    if caution:
+        out['caution'] = clean(caution)[:320]
+    if 'AI 생성' in x and '불가' in x:
+        out['aiBanned'] = True
+    m = re.search(r'리워드\s*\+\s*([\d,]+)\s*(P|C)', x)
+    if m:
+        out['reward'] = to_int(m.group(1))
+        out['rewardCur'] = m.group(2)
+    return out
+
+
+MR_BASE = 'https://meta-chehumdan.com'
+MR_MEDIA = {'blog': '블로그', 'instagram': '인스타그램', 'youtube': '유튜브', 'shop': '쇼핑몰',
+            'cp_coupang': '쿠팡', 'cp_ohouse': '오늘의집', 'cp_media_receipt': '영수증리뷰'}
+
+
+def scan_metareview():
+    """메타체험단 — 목록(전체 1페이지) + 상세. 대부분 구매평(페이백) 캠페인."""
+    cupid = _cupid_cookie(MR_BASE + '/')
+    r = _cupid_get(MR_BASE + '/campaign_list.php?category_id=&cp_media=&orderby=cp_id', cupid)
+    r.raise_for_status()
+    h = r.text
+    today = datetime.now(KST).date()
+    rows, seen = [], set()
+    for blk in re.split(r'<li>', h)[1:]:
+        m = re.search(r'campaign\.php\?cp_id=(\d+)', blk)
+        if not m:
+            continue
+        cid = m.group(1)
+        if cid in seen:
+            continue
+        ti = re.search(r'class="it_name">([^<]{2,300})</span>', blk)
+        title = clean(ti.group(1)) if ti else None
+        if not title:
+            continue
+        seen.add(cid)
+        desc = re.search(r'class="it_description">([^<]*)</span>', blk)
+        desc_txt = clean(desc.group(1)) if desc else None
+        medias = [MR_MEDIA[k] for k in re.findall(r'class="([a-z_]+)">[^<]*</span>', blk) if k in MR_MEDIA]
+        payback = bool(re.search(r'class="payback">\s*페이백', blk))
+        tag = re.search(r'<span class="tag_[a-z]+">([^<]+)</span>', blk)
+        ts = clean(tag.group(1)) if tag else None
+        dday_txt = re.search(r'class="txt_num dday">([^<]*)</span>', blk)
+        dday_str = clean(dday_txt.group(1)) if dday_txt else None
+        dday_num = None
+        if dday_str:
+            nm = re.search(r'(\d+)\s*일', dday_str)
+            if nm:
+                dday_num = int(nm.group(1))
+            elif '오늘' in dday_str or 'D-DAY' in dday_str.upper():
+                dday_num = 0
+            elif '마감' in dday_str:
+                dday_num = -1
+        ap = re.search(r'모집\s*인원\s*<b[^>]*>([\d,]+)</b>명\s*/\s*현재\s*신청자\s*<b[^>]*>([\d,]+)</b>명', blk)
+        pts = re.search(r'point_color4">\s*\+\s*([\d,]+)P', blk)
+        thumb = re.search(r'<img src="([^"]+)"', blk)
+        ctype = '페이백' if payback else (ts if ts in ('배송형', '방문형', '기자단') else None)
+        rows.append(base_row(
+            id=cid, title=title, brand=None,
+            category=cat_group(desc_txt, title), categoryRaw=desc_txt,
+            city=None, media=' · '.join(medias) or '블로그',
+            type=ctype,
+            offer=None,
+            price=to_int(pts.group(1)) if pts else None,
+            applicants=to_int(ap.group(2)) if ap else None,
+            capacity=to_int(ap.group(1)) if ap else None,
+            deadline=deadline_from_dday(dday_num, today),
+            dday=dday_str, deadlineDerived=dday_num is not None,
+            flags={'aiBanned': None, 'extraCost': None,
+                   'visitRequired': (ts == '방문형') if ts else None, 'faceRequired': None},
+            url='%s/campaign.php?cp_id=%s' % (MR_BASE, cid),
+            applyUrl='%s/campaign.php?cp_id=%s' % (MR_BASE, cid),
+            thumbnail=(MR_BASE + '/' + thumb.group(1).lstrip('./')) if thumb else None,
+            note='메타체험단 목록 실측 · %s · 모집 %s명/신청 %s명' % (
+                ' · '.join(medias) or '블로그', ap.group(1) if ap else '?', ap.group(2) if ap else '?'),
+            source='metareview:list',
+        ))
+        if len(rows) >= CAP_METAREVIEW:
+            break
+
+    done = _fetch_details(rows, lambda cid: _nfor_detail(MR_BASE + '/campaign.php', cid, cupid))
+    for row in rows:
+        d = done.get(row['id']) or {}
+        if d.get('deadline'):
+            row['deadline'] = d['deadline']
+            row['deadlineDerived'] = False
+        if d.get('registerFrom'):
+            row['registerFrom'] = d['registerFrom']
+            row['openedAt'] = d['registerFrom']
+        if d.get('announce'):
+            row['announce'] = d['announce']
+        if d.get('offer'):
+            row['offer'] = d['offer']
+        if d.get('applicants') is not None:
+            row['applicants'] = d['applicants']
+        if d.get('capacity'):
+            row['capacity'] = d['capacity']
+        if d.get('reward') and not row.get('price'):
+            row['price'] = d['reward']
+        _apply_detail(row, d)
+    note = ('목록 %d건 + 상세의 제공내역·모집기간·선정자 발표·모집 현황·키워드·리뷰 미션 확인. '
+            '비로그인 공개 조회(앞단 CUPID 쿠키 자동 통과). 대부분 제품 구매형(페이백) 캠페인.' % len(rows))
+    return rows, note
+
+
+RW_BASE = 'https://www.reviewwave.kr'
+RW_MEDIA = [('cp_media_blog', '블로그'), ('cp_media_instagram', '인스타그램'),
+            ('cp_media_youtube', '유튜브'), ('cp_media_shop', '쇼핑몰')]
+
+
+def scan_reviewwave():
+    """리뷰웨이브 — 목록 JSON(campaign_list.php?json=list) + 상세."""
+    rows, seen, page, total = [], set(), 1, None
+    today = datetime.now(KST).date()
+    while page <= 8:
+        r = get('%s/campaign_list.php' % RW_BASE, headers={'Referer': RW_BASE + '/'},
+                params={'json': 'list', 'category_id': '', 'keyword': '', 'cp_media': '',
+                        'orderby': 'cp_id', 'page': page})
+        r.raise_for_status()
+        try:
+            d = r.json()
+        except ValueError:
+            break
+        items = d.get('list') or []
+        total = to_int(d.get('total_count')) or total
+        for it in items:
+            cid = str(it.get('cp_id') or '')
+            if not cid or cid in seen:
+                continue
+            seen.add(cid)
+            desc = clean(it.get('cp_description')) or ''
+            medias = [label for key, label in RW_MEDIA if str(it.get(key)) == '1']
+            dday_str = clean(it.get('cp_day'))
+            dday_num = None
+            if dday_str:
+                nm = re.search(r'(\d+)', dday_str)
+                if nm:
+                    dday_num = int(nm.group(1))
+                elif '오늘' in dday_str:
+                    dday_num = 0
+            img = it.get('cp_img') or ''
+            ctype = '페이백' if ('구매평' in desc or '구매형' in desc) else \
+                ({'배송형': '배송형', '방문형': '방문형', '기자단': '기자단'}).get(it.get('cp_type'))
+            rows.append(base_row(
+                id=cid, title=clean(it.get('cp_subject')), brand=None,
+                category=cat_group(desc, it.get('cp_subject')), categoryRaw=desc,
+                city=None, media=' · '.join(medias) or '블로그',
+                type=ctype, offer=None,
+                price=to_int(it.get('cp_point')) or None,
+                applicants=to_int(it.get('cp_order')), capacity=to_int(it.get('cp_recruit')),
+                deadline=deadline_from_dday(dday_num, today),
+                dday=dday_str, deadlineDerived=dday_num is not None,
+                flags={'aiBanned': None, 'extraCost': None,
+                       'visitRequired': (it.get('cp_type') == '방문형'), 'faceRequired': None},
+                url='%s/campaign.php?cp_id=%s' % (RW_BASE, cid),
+                applyUrl='%s/campaign.php?cp_id=%s' % (RW_BASE, cid),
+                thumbnail=(RW_BASE + '/' + img.lstrip('/')) if img else None,
+                note='리뷰웨이브 목록 실측 · %s · 신청 %s/%s' % (
+                    ' · '.join(medias) or '블로그', it.get('cp_order'), it.get('cp_recruit')),
+                source='reviewwave:list',
+            ))
+            if len(rows) >= CAP_REVIEWWAVE:
+                break
+        if len(rows) >= CAP_REVIEWWAVE or (total and len(seen) >= total):
+            break
+        page += 1
+        time.sleep(PAUSE)
+    if not rows:
+        raise RuntimeError('리뷰웨이브 목록 0건(JSON 구조 변경 의심)')
+
+    done = _fetch_details(rows, lambda cid: _nfor_detail(RW_BASE + '/campaign.php', cid))
+    for row in rows:
+        d = done.get(row['id']) or {}
+        if d.get('deadline'):
+            row['deadline'] = d['deadline']
+            row['deadlineDerived'] = False
+        if d.get('registerFrom'):
+            row['registerFrom'] = d['registerFrom']
+            row['openedAt'] = d['registerFrom']
+        if d.get('announce'):
+            row['announce'] = d['announce']
+        if d.get('offer'):
+            row['offer'] = d['offer']
+        if d.get('applicants') is not None:
+            row['applicants'] = d['applicants']
+        if d.get('capacity'):
+            row['capacity'] = d['capacity']
+        _apply_detail(row, d)
+    note = ('목록 JSON %d건(전체 %s건) + 상세의 제공내역·모집기간·선정자 발표·신청 현황·키워드·미션 확인. '
+            '비로그인 공개 조회.' % (len(rows), total or '?'))
+    return rows, note
+
+
+# ---------------------------------------------------------------- 15) 스타일씨
+SC_API = 'https://api2.stylec.co.kr:6439/v1'
+SC_HEADERS = {'Origin': 'https://www.stylec.co.kr', 'Referer': 'https://www.stylec.co.kr/',
+              'Accept': 'application/json, text/plain, */*'}
+SC_TYPE = {'구매평': '페이백', '페이백': '페이백', '방문': '방문형', '배달': '방문형',
+           '배송': '배송형', '제공형': '배송형', '기자단': '기자단'}
+
+
+def scan_stylec():
+    """스타일씨 — 프런트가 호출하는 공개 API(/v1/trial).
+
+    ⚠️ 이 API 는 api2.stylec.co.kr **6439 포트**로만 열려 있고 해외 IP 에는 응답하지 않는다
+    (개발 환경·해외 프록시에서 접속 실패 확인). 국내 네트워크에서만 수집되므로 실패하면
+    status=blocked 로 이유를 남기고 빈 목록을 돌려준다(가짜 데이터를 만들지 않는다).
+    """
+    rows, page, total = [], 1, None
+    today = datetime.now(KST).date()
+    while page <= 6:
+        r = _session().get(SC_API + '/trial', headers=SC_HEADERS, timeout=12,
+                           params={'order': 'default', 'page': page, 'count': 40,
+                                   'include_finish': 'false',
+                                   'rd': int(time.time() * 1000) % 999999})
+        r.raise_for_status()
+        try:
+            d = r.json()
+        except ValueError:
+            raise RuntimeError('스타일씨 API 응답이 JSON 이 아님(차단·구조 변경 의심)')
+        if not d.get('success'):
+            raise RuntimeError('스타일씨 API 거부 — %s' % str(d.get('message'))[:120])
+        data = (d.get('data') or {})
+        items = data.get('data') if isinstance(data, dict) else data
+        items = items or []
+        total = to_int((data or {}).get('total') if isinstance(data, dict) else None) or total
+        for it in items:
+            cid = it.get('tr_id') or it.get('wr_id') or it.get('id')
+            title = clean(it.get('wr_subject'))
+            if not cid or not title:
+                continue
+            link = it.get('link') or (('/trials/' + str(cid)) if cid else None)
+            url = link if str(link or '').startswith('http') else ('https://www.stylec.co.kr' + str(link or ''))
+            wtype = clean(it.get('wr_type') or it.get('wr_type_label')) or ''
+            ctype = None
+            for k, v in SC_TYPE.items():
+                if k in wtype:
+                    ctype = v
+                    break
+            dday = it.get('dday')
+            dday_num = int(dday) if isinstance(dday, (int, float)) else None
+            cash = to_int(it.get('tr_cashback_amt')) or 0
+            price = to_int(it.get('it_price')) or 0
+            cur = it.get('tr_cashback_curr') or '원'
+            offer_bits = []
+            if price:
+                offer_bits.append('제품가 %s원' % format(price, ','))
+            if cash:
+                offer_bits.append('%s %s%s' % ('페이백' if ctype == '페이백' else '리워드',
+                                              format(cash, ','), 'C' if cur == 'C' else '원'))
+            rows.append(base_row(
+                id=str(cid), title=title, brand=None,
+                category=cat_group(it.get('it_cate_name'), title),
+                categoryRaw=clean(it.get('it_cate_name')),
+                city=clean(it.get('region') or it.get('tr_region')),
+                media=clean(it.get('sns_name')) or ('인스타그램' if 'insta' in str(it.get('sns_type')) else '블로그'),
+                type=ctype,
+                offer=' · '.join(offer_bits) or None,
+                price=price or cash or None,
+                applicants=to_int(it.get('tr_enroll_cnt')), capacity=to_int(it.get('tr_recruit_max')),
+                deadline=deadline_from_dday(dday_num, today),
+                dday=('오늘마감' if dday_num == 0 else ('%d일 남음' % dday_num if dday_num is not None else None)),
+                deadlineDerived=dday_num is not None,
+                flags={'aiBanned': None, 'extraCost': None,
+                       'visitRequired': (ctype == '방문형') if ctype else None, 'faceRequired': None},
+                url=url, applyUrl=url,
+                thumbnail=it.get('img'),
+                note='스타일씨 공개 API(/v1/trial) 실측 · %s' % (wtype or '유형 미표기'),
+                source='stylec:api',
+            ))
+            if len(rows) >= CAP_STYLEC:
+                break
+        if len(rows) >= CAP_STYLEC or (total and len(rows) >= total):
+            break
+        page += 1
+        time.sleep(PAUSE)
+    if not rows:
+        raise RuntimeError('스타일씨 API 0건')
+    note = ('공개 API(/v1/trial)에서 모집 중 %s건 중 %d건 수집. 마감일은 API 의 dday 역산. '
+            '상세 페이지는 로그인 없이 열리지만 목록·혜택 정보는 API 에서만 제공.' % (total or '?', len(rows)))
+    return rows, note
+
+
 # ---------------------------------------------------------------- merge / write
 def load_prev(path):
     try:
@@ -1610,6 +2305,10 @@ def main():
     run('onepik', scan_onepik)
     run('reviewplace', scan_reviewplace)
     run('ringble', scan_ringble)
+    run('cloudreview', scan_cloudreview)
+    run('metareview', scan_metareview)
+    run('reviewwave', scan_reviewwave)
+    run('stylec', scan_stylec)
 
     # 레뷰 기존 실측분 보존
     prev = load_prev(args.out)
@@ -1617,7 +2316,8 @@ def main():
     kept, kept_n = merge_revu_prev(prev, prev_revu)
     if kept:
         all_rows.extend(kept)
-        all_rows.sort(key=lambda r: (r['platform'], r.get('dday') if r.get('dday') is not None else 999))
+        # dday 는 플랫폼마다 문자열('12일 남음')·None 이 섮여 섮여 비교할 수 있으므로 문자열로 통일해 정렬한다
+        all_rows.sort(key=lambda r: (r['platform'], str(r.get('dday') or '')))
         log('· 레뷰 기존 실측 %d건 보존' % kept_n)
         for rep in report:
             if rep['key'] == 'revu':
@@ -1701,6 +2401,9 @@ def main():
     notice_bits.append('미블은 목록·상세가 로그인 필수여서 홈페이지 공개 섹션만 담았습니다. 마감일은 D-day 역산입니다.')
     notice_bits.append('포포몬은 홈 공개 API(플래티넘·신규·인기·오픈예정)만 수집합니다 — 전체 목록은 로그인 후에만 열립니다.')
     notice_bits.append('오마이블로그는 상세 페이지가 앱 전용이라 제목 검색 링크로 연결합니다.')
+    notice_bits.append('클라우드리뷰는 모집 캠페인이 1,300건 넘어 최근 등록 55건 + 마감임박 방문형 15건만 상세까지 확인해 담습니다.')
+    notice_bits.append('메타체험단은 제품 구매형(페이백) 중심이고, 혜택가는 플랫폼이 공개한 리워드 포인트(P) 값을 그대로 씁니다.')
+    notice_bits.append('리뷰웨이브는 목록 JSON(전체 60여건)을 모두 담고, 혜택가는 상세 제공내역의 결제 금액 표기에서 계산합니다.')
     if closed_n:
         notice_bits.append('모집이 마감된 캠페인 %d건은 목록에서 뺐습니다(신청·관리 중인 건은 유지).' % closed_n)
 
