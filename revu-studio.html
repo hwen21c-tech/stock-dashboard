@@ -3871,9 +3871,10 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     } catch (e) {
       var msg = String((e && e.message) || e || '알 수 없는 오류');
       if (e && (e.name === 'AbortError' || /abort/i.test(msg))) msg = '응답이 늦어 중단했어요 — 잠시 뒤 다시 눌러 주세요';
+      else if (/Failed to fetch|NetworkError|Load failed|fetch/i.test(msg)) msg = '서버 AI에 닿지 못했어요 — 인터넷 연결이나 광고 차단 설정을 확인해 주세요';
       var hint = (e && e.code === 'missing_gemini_key')
         ? '서버 AI가 꺼져 있어요. 🔑 버튼으로 내 Gemini 키를 넣으면 바로 됩니다.'
-        : '아래 [🔄 다른 소재로 다시]를 누르면 미리 써 둔 소재 6가지로 바로 나옵니다.';
+        : '주제를 지우고 [🔄 다른 소재로 다시]를 누르면 미리 써 둔 소재 6가지가 바로 나옵니다.';
       $('dailyList').innerHTML = '<div class="tip bad" style="margin-top:0"><b>AI 작성 실패</b> — ' + esc(msg) + '<br>' + hint + '</div>';
       toast('AI 작성 실패 — ' + msg.slice(0, 50), 'bad');
     } finally {
