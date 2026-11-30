@@ -1016,8 +1016,22 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
       <button class="x" data-close="mDaily" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="sheetbody">
-      <div class="tip info">블로그 활성도용 <b>담백한 일상글</b>입니다. 제품·협찬 문구는 넣지 않았고, 그대로 올려도 되는 <b>짧은 생활 기록</b> 톤으로 3가지 만들었습니다.</div>
-      <div id="dailyList"></div>
+      <div class="tip info">블로그 활성도용 <b>일상글</b>입니다. 제품·협찬 문구 없이 그대로 올려도 되는 <b>짧은 생활 기록</b> 톤으로 3가지(담백·유쾌·감성)를 만듭니다.</div>
+      <div style="margin-top:10px;font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--mut2)">✍️ 오늘 있었던 일을 한 줄로</div>
+      <div class="field" style="margin-top:6px">
+        <span aria-hidden="true">📝</span>
+        <input id="dailyTopic" type="text" maxlength="120" placeholder="예: 어제 대한민국 축구경기 져서 아쉬움 · 퇴근길 비 맞은 이야기" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="row" style="display:flex;gap:7px;margin-top:8px;flex-wrap:wrap;align-items:center">
+        <button class="btn sm pri" id="dailyAiBtn" type="button">✨ 주제로 AI 작성</button>
+        <span class="metaline" id="dailyAiState" style="margin:0"></span>
+      </div>
+      <div class="row" id="dailyHints" style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+        <button class="chip" type="button" data-dhint="어제 대한민국 축구경기 져서 아쉬움">⚽ 어제 축구 경기 아쉬움</button>
+        <button class="chip" type="button" data-dhint="비 오는 날 퇴근길에 비를 맞은 이야기">🌧️ 비 오는 날 퇴근</button>
+        <button class="chip" type="button" data-dhint="주말에 가족과 외식한 이야기">🍜 주말 가족 외식</button>
+      </div>
+      <div id="dailyList" style="margin-top:10px"></div>
       <div class="row" style="display:flex;gap:7px;margin-top:11px;flex-wrap:wrap">
         <button class="btn sm ghost" id="dailyRefresh" type="button">🔄 다른 소재로 다시</button>
         <button class="btn sm ghost" id="dailyCopyAll" type="button">📋 3개 전체 복사</button>
@@ -3723,6 +3737,151 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     }).join('');
   }
 
+  /* ---------------------------------------------- ✍️ 주제로 AI 일상글 3편 (2026-11-30)
+     · 주제를 비우고 [🔄 다른 소재로 다시]를 누르면 기존 DAILY_SEED 6가지가 그대로 나온다.
+     · 내 Gemini 키가 있으면 브라우저에서 직접, 없으면 관제탑 동적 서버(/api/content-ai · daily_3tones)가 대신 쓴다. */
+  var AI_API_BASE = 'https://stock-dashboard-live-bice.vercel.app';
+  var DAILY_TONE_LABEL = ['① 담백한 생활 기록', '② 유쾌·공감 토크', '③ 따뜻한 감성 에세이'];
+  var dailyBusy = false;
+
+  function dailyTopicValue() {
+    var el = $('dailyTopic');
+    return el ? String(el.value || '').trim() : '';
+  }
+  function dailyToneLabel(raw, idx) {
+    var t = String(raw || '');
+    if (/유쾌|톡|대화|웃/.test(t)) return DAILY_TONE_LABEL[1];
+    if (/감성|에세이|따뜻|여운/.test(t)) return DAILY_TONE_LABEL[2];
+    if (/담백|기록|생활|사실/.test(t)) return DAILY_TONE_LABEL[0];
+    return DAILY_TONE_LABEL[Math.min(idx, 2)];
+  }
+  function normDailyItems(raw) {
+    var list = [];
+    if (Array.isArray(raw)) list = raw;
+    else if (raw && Array.isArray(raw.items)) list = raw.items;
+    else if (raw && Array.isArray(raw.posts)) list = raw.posts;
+    var out = [];
+    list.forEach(function (it) {
+      if (out.length >= 3 || !it) return;
+      var title = String(it.title || '').replace(/^(제목|title)\s*[:：]\s*/i, '').replace(/^["'「『\[]+/, '').replace(/["'」』\]]+$/, '').trim();
+      var body = String(it.body || it.text || '').replace(/\r/g, '').replace(/^(본문|body)\s*[:：]\s*/i, '').replace(/\n{3,}/g, '\n\n').trim();
+      if (body.length < 80) return;
+      out.push({ tone: dailyToneLabel(it.tone, out.length), text: (title ? title + '\n\n' : '') + body });
+    });
+    return out;
+  }
+  function dailyBusyUI(on, msg) {
+    dailyBusy = !!on;
+    var b = $('dailyAiBtn'), st = $('dailyAiState'), r = $('dailyRefresh');
+    if (b) { b.disabled = on; b.textContent = on ? '⏳ 작성 중…' : '✨ 주제로 AI 작성'; }
+    if (r) r.disabled = on;
+    if (st) st.textContent = on ? (msg || 'AI가 쓰는 중…') : '';
+  }
+  function syncDailyRefreshLabel() {
+    var r = $('dailyRefresh');
+    if (r) r.textContent = dailyTopicValue() ? '🔄 같은 주제로 다시' : '🔄 다른 소재로 다시';
+  }
+  function dailyViaApi(topic) {
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 60000);
+    return fetch(AI_API_BASE + '/api/content-ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'daily_3tones', topic: topic }),
+      signal: ctrl.signal
+    }).then(function (r) {
+      clearTimeout(timer);
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) {}
+        if (!j) throw new Error('서버 응답을 읽지 못했어요 (HTTP ' + r.status + ')');
+        if (j.ok === false || !r.ok) {
+          var err = new Error(String(j.message || j.reason || ('HTTP ' + r.status)));
+          err.code = j.reason || '';
+          throw err;
+        }
+        return j;
+      });
+    }, function (e) {
+      clearTimeout(timer);
+      throw e;
+    });
+  }
+  async function dailyViaKey(topic) {
+    return aiJSON({
+      system: '너는 경기 화성 동탄에 사는 40대 직장인이자 초등 아이 둘 아빠의 블로그 대필 작가다. 그 사람이 직접 쓴 것처럼 1인칭 담백한 구어체로 쓴다. 확인되지 않은 점수·상대·이름·날짜·금액을 만들지 않는다.',
+      user: [
+        '[주제·상황] ' + topic,
+        '[요구] 네이버 블로그에 올릴 일상글 3편을 아래 톤으로 한 편씩, 이 순서대로.',
+        '① 담백한 생활 기록 — 있었던 일을 시간 순서대로 담담하게, 마지막은 짧은 문장 하나로.',
+        '② 유쾌·공감 토크 — 혼잣말·대화체. 웃긴 디테일 하나를 살리고 읽는 사람이 "나도 그래" 할 지점을 남긴다.',
+        '③ 따뜻한 감성 에세이 — 장면 하나를 천천히 비추고 작은 마음으로 닫는다.',
+        '- 각 글: 제목 1줄(12~28자, 따옴표·이모지 없이) + 본문 4문단, 공백 포함 350~600자(문단마다 90~150자).',
+        '- 문단 사이는 빈 줄 하나. 소제목·해시태그·인사말 금지.',
+        '- 제품 추천·구매 링크·협찬·광고 문구, 주식·재테크 이야기 금지.',
+        '- 주제의 사실(점수·상대·날짜·인물)이 확실하지 않으면 지어내지 말고 감정과 장면만 쓴다.',
+        '- 상투어 금지: "바쁜 일상 속에서", "소중한 하루", "잊지 못할", "감사함을 느꼈다", "~한 하루가 되었다".',
+        '- 세 글의 시작 문장과 장면을 서로 다르게.'
+      ].join('\n'),
+      schema: {
+        type: 'object',
+        properties: {
+          items: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                tone: { type: 'string' },
+                title: { type: 'string' },
+                body: { type: 'string' }
+              },
+              required: ['tone', 'title', 'body']
+            }
+          }
+        },
+        required: ['items']
+      },
+      temperature: 0.95,
+      maxTokens: 2600
+    });
+  }
+  async function genDailyByTopic(topic) {
+    if (dailyBusy) return;
+    topic = String(topic == null ? '' : topic).trim();
+    if (!topic) {
+      toast('주제를 먼저 한 줄 적어 주세요 — 예: 어제 축구경기 져서 아쉬움', 'bad');
+      var inp0 = $('dailyTopic'); if (inp0) inp0.focus();
+      return;
+    }
+    var byKey = !!getKey();
+    dailyBusyUI(true, byKey ? '내 키로 쓰는 중…' : '서버 AI가 쓰는 중… 10~20초');
+    $('dailyList').innerHTML = '<div class="tip info" style="margin-top:0"><b>「' + esc(topic) + '」</b> 주제로 3가지 톤을 쓰고 있어요…<br>처음 호출은 10~20초쯤 걸립니다.</div>';
+    try {
+      var raw = byKey ? await dailyViaKey(topic) : await dailyViaApi(topic);
+      var items = normDailyItems(raw);
+      if (items.length < 3) {
+        var e3 = new Error('3편을 받지 못했어요(받은 편수 ' + items.length + ') — 다시 눌러 주세요');
+        e3.code = 'short_result';
+        throw e3;
+      }
+      S.daily = items;
+      S.dailyPick = 0;
+      renderDaily();
+      toast('주제로 3편을 썼어요 (' + (byKey ? '내 Gemini 키' : '서버 AI') + ')', 'ok');
+    } catch (e) {
+      var msg = String((e && e.message) || e || '알 수 없는 오류');
+      if (e && (e.name === 'AbortError' || /abort/i.test(msg))) msg = '응답이 늦어 중단했어요 — 잠시 뒤 다시 눌러 주세요';
+      var hint = (e && e.code === 'missing_gemini_key')
+        ? '서버 AI가 꺼져 있어요. 🔑 버튼으로 내 Gemini 키를 넣으면 바로 됩니다.'
+        : '아래 [🔄 다른 소재로 다시]를 누르면 미리 써 둔 소재 6가지로 바로 나옵니다.';
+      $('dailyList').innerHTML = '<div class="tip bad" style="margin-top:0"><b>AI 작성 실패</b> — ' + esc(msg) + '<br>' + hint + '</div>';
+      toast('AI 작성 실패 — ' + msg.slice(0, 50), 'bad');
+    } finally {
+      dailyBusyUI(false);
+      syncDailyRefreshLabel();
+    }
+  }
+
   /* ------------------------------------------------------------------ key modal */
   function renderKeyState() {
     var k = getKey();
@@ -4014,8 +4173,21 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
       document.querySelectorAll('#sortChips .chip').forEach(function (b) { b.classList.remove('on'); });
       setTab('main'); renderMain(); return;
     }
-    if (el.id === 'dailyBtn') { S.dailyPick = 0; renderDaily(); openModal('mDaily'); return; }
-    if (el.id === 'dailyRefresh') { buildDaily(true); S.dailyPick = 0; renderDaily(); return; }
+    if (el.id === 'dailyBtn') { S.dailyPick = 0; renderDaily(); syncDailyRefreshLabel(); openModal('mDaily'); return; }
+    if (el.id === 'dailyAiBtn') { genDailyByTopic(dailyTopicValue()); return; }
+    if ((c = closest('[data-dhint]'))) {
+      var dh = c.getAttribute('data-dhint');
+      var dInp = $('dailyTopic');
+      if (dInp) dInp.value = dh;
+      syncDailyRefreshLabel();
+      genDailyByTopic(dh);
+      return;
+    }
+    if (el.id === 'dailyRefresh') {
+      var rfTopic = dailyTopicValue();
+      if (rfTopic) { genDailyByTopic(rfTopic); return; }
+      buildDaily(true); S.dailyPick = 0; renderDaily(); return;
+    }
     if (el.id === 'dailyGo') {
       var pick = (S.daily || [])[S.dailyPick] || { text: '' };
       window.open('https://blog.naver.com/hwen21c/PostWriteForm.naver?blogId=hwen21c', '_blank', 'noopener');
@@ -4068,6 +4240,16 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
       c.classList.toggle('on', !!S.ui.flags[f]);
       save(); renderMain(); return;
     }
+  });
+
+  /* ✍️ 주제 입력 — Enter로 바로 생성, 입력하면 [다른 소재 / 같은 주제] 라벨이 바뀐다. */
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' || !ev.target || ev.target.id !== 'dailyTopic') return;
+    ev.preventDefault();
+    genDailyByTopic(dailyTopicValue());
+  });
+  document.addEventListener('input', function (ev) {
+    if (ev.target && ev.target.id === 'dailyTopic') syncDailyRefreshLabel();
   });
 
   document.addEventListener('change', function (ev) {
