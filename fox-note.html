@@ -1450,6 +1450,20 @@ function shortTheme(nm){
 }
 var MAP={ loaded:false, at:0, p:null, tiles:null, meta:null };
 var CUR_TILES=[];
+var TILE_LABELS=[];
+
+/* 타일 이름 — 괄호를 지운 짧은 이름을 쓰되, 그렇게 하면 같은 이름이 둘 이상 생길 때는
+ * 괄호까지 살려 구분한다(예: '2차전지' vs '2차전지(전고체)'). */
+function tileLabels(tiles){
+  var labels=(tiles||[]).map(function(t){ return shortTheme(t.label||t.name); });
+  var count={};
+  labels.forEach(function(l){ count[l]=(count[l]||0)+1; });
+  return labels.map(function(l,i){
+    if(count[l]<2) return l;
+    var nm=String((tiles[i].label||tiles[i].name)||'').replace(/\s+/g,' ').trim();
+    return nm.length>16 ? nm.slice(0,16)+'…' : nm;
+  });
+}
 
 function tileP(t){ var p=n(t.avgPct); if(p===null) p=n(t.top5Avg); return p; }
 function tileCls(p){
@@ -1479,6 +1493,7 @@ function renderThemeTiles(j){
   var tiles=(j&&j.tiles)||[];
   if(!tiles.length) return false;
   CUR_TILES=tiles;
+  TILE_LABELS=tileLabels(tiles);
   var basis=$('#ckThemeBasis');
   if(basis){
     basis.textContent=(j.asOf||'')+(j.source==='nxt-premarket'?' · NXT':j.source==='prev-day'?' · 직전장':'');
@@ -1494,7 +1509,7 @@ function renderThemeTiles(j){
       (t.stockCount?' · 구성 '+t.stockCount+'종목':'')+
       ((t.top5Names&&t.top5Names.length)?' ('+t.top5Names.slice(0,5).join('·')+')':'');
     return '<button class="tl '+tileCls(p)+'" type="button" data-ti="'+i+'" style="'+tileFlex(t.valueEok)+'" title="'+esc(tip)+'">'+
-      '<b>'+esc(shortTheme(t.label||t.name))+'</b><small>'+mark+' '+num+'</small>'+
+      '<b>'+esc(TILE_LABELS[i]||shortTheme(t.label||t.name))+'</b><small>'+mark+' '+num+'</small>'+
       (t.valueEok!=null?'<span class="vk">'+eokText(t.valueEok)+'</span>':'')+'</button>';
   }).join('');
   var foot=$('#ckThemeFoot');
