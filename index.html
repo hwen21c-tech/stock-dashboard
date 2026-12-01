@@ -5629,12 +5629,12 @@ body.pm-only #tabOverview [data-pm-live="0"]{display:none !important;}
   function tileCode(t) {
     var c = t.getAttribute('data-code');
     if (c) return c;
-    var m = String(t.getAttribute('onclick') || '').match(/\((\d{6})\)/);
+    var m = String(t.getAttribute('onclick') || '').match(/\(((?:\d{6}|\d{4}[A-Z]\d))\)/);
     return m ? m[1] : '';
   }
   function pmCodes() {
     var out = [];
-    function add(c) { if (c && /^\d{6}$/.test(c) && out.indexOf(c) < 0) out.push(c); }
+    function add(c) { if (c && /^(?:\d{6}|\d{4}[A-Z]\d)$/.test(c) && out.indexOf(c) < 0) out.push(c); }
     qsa('#premarketRadarBox [data-pm-code]').forEach(function (e) { add(e.getAttribute('data-pm-code')); });
     qsa('#tabOverview .theme-grid-8 .stock-tile').forEach(function (t) { add(tileCode(t)); });
     return out;
@@ -22059,7 +22059,7 @@ window.BijoongTab = {
   <script defer src="strategy-day-guard.js"></script>
   <script defer src="strategy-pins.js"></script>
   <script defer src="strat-card-mini.js"></script>
-  <script defer src="overheat-badge.js"></script>
+  <script defer src="overheat-badge.js?v=20261201b"></script>
   <script defer src="live-dart.js"></script>
   <!-- ⭐ 관심종목(★) · 매수/손절/메모 · ☁️ Supabase(stock_0623) 폰·PC 동기화
        ★ 전용 탭(전일/당일 · 테마 필터 · 일봉 130봉) — 2026-11-30. 정적에서는 live-static-api.js 셔틀을 쓴다 -->
