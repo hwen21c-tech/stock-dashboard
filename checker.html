@@ -846,7 +846,7 @@
       /* 2026-12-02 — 타일 등락률 = 상위 5종목 평균(top5Avg). 없으면 기준주 등락률 → 전체 평균 순서 */
       var p = n(t.top5Avg);
       var lbl = p == null ? null : '상위 5종목 평균';
-      if (p == null) { p = n(t.basisPct); if (p != null) lbl = '기준주 등락률'; }
+      if (p == null) { p = n(t.baselinePct); if (p == null) p = n(t.basisPct); if (p != null) lbl = '전일 기준주 등락률'; }
       if (p == null) p = n(t.avgPct);
       if (p == null) p = n(t.top4Avg);
       return {
