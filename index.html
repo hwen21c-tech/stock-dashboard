@@ -7623,6 +7623,9 @@ body.pm-only #tabOverview [data-pm-live="0"]{display:none !important;}
        값은 window.INDEX_HOURLY_FLOW/INDEX_FLOW_SUPPLY(실측)만 쓴다.
      · 기본 상태는 '접힘' — 접힌 헤더에는 가장 최근 실측 시간대의 1줄 코멘트를 보여 준다.
        펼침 상태를 저장하지 않으므로 새로고침하면 항상 접힌 채로 시작한다. -->
+<!-- 🕐 1시간 간격 시장 한줄 요약 — 시간별 흐름 영역 상단 (2026-12-02 사용자 요청 #84349 · #84370)
+     · 08:00 프리마켓 · 09:00 장 시작 → 정시마다 문장이 바뀐다(hourly-pulse.js · /api/stock-live?mode=hourly_pulse) -->
+<div id="hourlyPulse" data-hpb="dash"></div>
 <div class="hf-box collapsed" id="hourlyFlowBox" data-live="0">
   <div class="hf-head" role="button" tabindex="0" aria-expanded="false" aria-controls="hfBody" onclick="hfToggle()">
     <div class="hf-title">⏱️ 시간별 흐름 <span class="hf-sub">(요약 · 지수 · 수급 · 09:00→15:30)</span></div>
@@ -13323,7 +13326,7 @@ body.pm-only #tabOverview [data-pm-live="0"]{display:none !important;}
               var col = sbTone(t.avgPct) === 'up' ? '#f43f5e' : sbTone(t.avgPct) === 'down' ? '#38bdf8' : '#cbd5e1';
               html += '<p class="sb-line">• <b>' + sbEsc(t.rank) + '위 ' + sbEsc(t.name) + '</b> 평균 ' +
                 '<span style="color:' + col + ';font-weight:800;">' + sbEsc(sbPctf(t.avgPct)) + '</span>' +
-                (t.top4Avg != null ? ' · 노출 상위4 평균 ' + sbEsc(sbPctf(t.top4Avg)) : '') +
+                ((t.top5Avg != null ? ' · 상위5 평균 ' + sbEsc(sbPctf(t.top5Avg)) : (t.top4Avg != null ? ' · 노출 상위4 평균 ' + sbEsc(sbPctf(t.top4Avg)) : ''))) +
                 (t.sumValueText ? ' · 대금 ' + sbEsc(t.sumValueText) : '') +
                 (t.riseCount != null ? ' · ▲' + sbEsc(t.riseCount) + ' ▼' + sbEsc(t.fallCount) : '') + '</p>';
             });
@@ -14728,7 +14731,7 @@ function openDetail(title, v1, v2, desc) {
 
         var th = (auto.themes || []).slice(0, 3).map(function (t) {
           return '<div style="font-size:10.5px; color:#e2e8f0; line-height:1.5;">' + histEsc(t.rank) + '위 <strong style="color:#fef08a;">' + histEsc(t.name) + '</strong>' +
-            (t.top4Avg === null || t.top4Avg === undefined ? '' : ' <span style="color:#f87171;">상위4 평균 ' + histEsc(t.top4Avg + '%') + '</span>') +
+            ((t.top5Avg == null ? (t.top4Avg === null || t.top4Avg === undefined ? '' : ' <span style="color:#f87171;">상위4 평균 ' + histEsc(t.top4Avg + '%') + '</span>') : ' <span style="color:#f87171;">상위5 평균 ' + histEsc(t.top5Avg + '%') + '</span>')) +
             (t.sumValueText ? ' <span style="color:#94a3b8;">· 대금 ' + histEsc(t.sumValueText) + '</span>' : '') + '</div>';
         }).join('');
         out += block('🔥 주도 테마 Top 3' + (auto.themeBasis ? ' <span style="color:#64748b; font-weight:600;">(' + histEsc(auto.themeBasis) + ')</span>' : ''), th);
@@ -23897,6 +23900,13 @@ window.BijoongTab = {
   }
   setInterval(tick, 60000);
 })();
+</script>
+<script src="hourly-pulse.js" defer></script>
+<script>
+/* 🕐 1시간 간격 시장 한줄 요약 배너 — 서버가 만든 문장을 그대로 그린다(계산 없음) */
+window.addEventListener('DOMContentLoaded', function(){
+  if (window.HourlyPulse) window.HourlyPulse.mount({ mount: 'hourlyPulse' });
+});
 </script>
 </body>
 </html>

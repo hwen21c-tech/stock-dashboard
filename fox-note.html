@@ -603,6 +603,9 @@ table.tbl .r{text-align:right}
 
     <div id="ckResult"></div>
 
+    <!-- 🕐 1시간 간격 시장 한줄 요약 — 검색 카드 바로 아래 · 테마 히트맵 위 (2026-12-02) -->
+    <div id="hourlyPulse" data-hpb="note"></div>
+
     <div class="card" id="ckChartCard" hidden>
       <div class="card-h">
         <div>
@@ -622,7 +625,7 @@ table.tbl .r{text-align:right}
 
     <div class="card">
       <div class="card-h">
-        <div><h2>🗺️ 실시간 테마 히트맵</h2><p>오늘 강한 테마와 대장주 — 종목을 누르면 바로 1초 진단</p></div>
+        <div><h2>🗺️ 실시간 테마 히트맵</h2><p>오늘 강한 테마와 대장주 — 등락률은 <b>테마별 상위 5종목 평균</b> · 종목을 누르면 바로 1초 진단</p></div>
         <div class="right"><span class="badge navy" id="ckThemeBasis">—</span></div>
       </div>
       <div class="tgrid" id="ckThemeGrid"><span class="loading"><span class="spin"></span>테마 불러오는 중</span></div>
@@ -1401,12 +1404,17 @@ function paintThemeBoard(tl){
   }
   if(basis) basis.textContent=(tl.sessionPhase||'')+' '+(tl.generatedAtKst||'');
   host.innerHTML=themes.slice(0,8).map(function(t,i){
-    var p=n(t.avgPct); if(p===null) p=n(t.basisPct); if(p===null) p=n(t.top4Avg);
+    /* 🎯 테마 등락률 = 테마별 상위 5종목 평균 (2026-12-02). 서버가 주는 top5Avg 가 기준이고,
+     *  없을 때만 기존 값 순서(avgPct → basisPct → top4Avg)로 폴백한다. */
+    var p=n(t.top5Avg);
+    var avgLabel = p!==null ? '상위 5종목 평균' : null;
+    if(p===null) p=n(t.avgPct); if(p===null) p=n(t.basisPct); if(p===null) p=n(t.top4Avg);
     var cls = p===null?'':(p>=6?'h3':p>=3?'h2':p>0.3?'h1':p<=-6?'c3':p<=-3?'c2':p<-0.3?'c1':'');
-    var stocks=(t.stocks||[]).slice(0,4);
+    var stocks=(t.stocks||[]).slice(0,5);
     var rise=n(t.riseCount), fall=n(t.fallCount);
     var sub=[];
-    if(t.avgPctBasisLabel) sub.push(t.avgPctBasisLabel);
+    if(avgLabel) sub.push(avgLabel);
+    else if(t.avgPctBasisLabel) sub.push(t.avgPctBasisLabel);
     if(rise!==null||fall!==null) sub.push('상승 '+(rise||0)+' · 하락 '+(fall||0));
     if(t.stockCount) sub.push('구성 '+t.stockCount+'종목');
     return '<div class="tti '+cls+'">'+
@@ -1422,7 +1430,7 @@ function paintThemeBoard(tl){
   }).join('');
   if(foot){
     foot.innerHTML='<b>테마 순위</b> '+(tl.themeSource||'naver-theme')+' · '+(tl.themeBaselineRule||'대금 상위 종목 평균 등락')+
-      ' · 상위 '+(tl.themeRankTotal||themes.length)+'개 중 '+(themes.length<8?themes.length:8)+'개 표시. 테마 평균은 대금이 얇은 종목이 흔들면 과장될 수 있어 대금·구성종목 수를 함께 봅니다.';
+      ' · 상위 '+(tl.themeRankTotal||themes.length)+'개 중 '+(themes.length<8?themes.length:8)+'개 표시. <b>테마 등락률은 상위 5종목 평균</b>이라, 대금이 얇은 종목이 흔들면 과장될 수 있어 대금·구성종목 수를 함께 봅니다.';
   }
 }
 
@@ -2471,6 +2479,13 @@ if(location.hash && /checker|night|calendar|sentiment|lockup|exports/.test(locat
   setTimeout(function(){ setTab(location.hash.slice(1), false); }, 60);
 }
 })();
+</script>
+<script src="hourly-pulse.js" defer></script>
+<script>
+/* 🕐 1시간 간격 시장 한줄 요약 — 서버가 만든 문장을 그대로 그린다 */
+window.addEventListener('DOMContentLoaded', function(){
+  if (window.HourlyPulse) window.HourlyPulse.mount({ mount: 'hourlyPulse' });
+});
 </script>
 </body>
 </html>
