@@ -10,25 +10,27 @@
 <style>
 /* ============================================================ tokens */
 :root{
-  --bg:#f3f5fa; --bg-grad1:#eef2f9; --bg-grad2:#f7f8fc;
-  --card:#ffffff; --card2:#fafbfe; --card3:#f4f6fb;
-  --navy:#0f1c3f; --navy2:#1b2f63; --ink:#111c36; --sub:#5d6c8b; --faint:#8b98b3;
-  --line:#e4e9f3; --line2:#eef1f8;
-  --orange:#ea580c; --orange2:#f97316; --orange-soft:#fff4ec; --orange-line:#fcd9bf;
-  --up:#dc2626; --up-soft:#fef2f2; --down:#2563eb; --down-soft:#eff5ff;
-  --green:#0f9d58; --green-soft:#eaf7f0; --amber:#d97706; --amber-soft:#fff8e8; --violet:#7c3aed; --violet-soft:#f4efff;
-  --shadow:0 1px 2px rgba(16,26,51,.05), 0 10px 28px -16px rgba(16,26,51,.22);
-  --shadow-sm:0 1px 2px rgba(16,26,51,.05);
+  /* 🦊 폭스시그널 브랜드 톤 (2026-12-02 사용자 지시 #84484) — 1초 체커·블로그·크림 그래프와 한 색으로 통일
+     크림 아이보리 배경 · 따뜻한 화이트 카드 · 웜 베이지 선 · 골드 포인트 · 버건디 메인 · 딥네이비/차콜 본문 */
+  --bg:#F7F3E9; --bg-grad1:#FBF6E8; --bg-grad2:#F7F3E9;
+  --card:#FFFDF9; --card2:#FFFCF4; --card3:#F6EFE1;
+  --navy:#781b33; --navy2:#5E1428; --ink:#1E293B; --sub:#5B6273; --faint:#8A8577;
+  --line:#E6DEC8; --line2:#EFE7D3; --gold:#C5A87A;
+  --orange:#D96B27; --orange2:#E8894A; --orange-soft:#FBF1E6; --orange-line:#EBD5BC;
+  --up:#B3261E; --up-soft:#FBEDEA; --down:#1A5490; --down-soft:#EAF1FA;
+  --green:#1F6B3A; --green-soft:#EBF4EC; --amber:#B45309; --amber-soft:#FBF3E2; --violet:#6B4C9A; --violet-soft:#F3EFFA;
+  --shadow:0 1px 2px rgba(60,45,25,.05), 0 10px 28px -16px rgba(60,45,25,.22);
+  --shadow-sm:0 1px 2px rgba(60,45,25,.06);
   --r:18px; --r-sm:12px;
   --head-h:58px;
 }
 [data-theme="dark"]{
-  --bg:#080d18; --bg-grad1:#0a1020; --bg-grad2:#080d17;
-  --card:#111a2c; --card2:#0e1626; --card3:#16213a;
-  --navy:#e8eefc; --navy2:#cfe0ff; --ink:#e7edf9; --sub:#93a3c1; --faint:#6f7f9e;
-  --line:#21304c; --line2:#1a2740;
-  --orange:#fb7c2b; --orange2:#fca05c; --orange-soft:#241505; --orange-line:#5b3212;
-  --up:#f8615a; --up-soft:#2a1112; --down:#5b9bff; --down-soft:#0d1b31;
+  --bg:#120e0a; --bg-grad1:#1a130c; --bg-grad2:#120e0a;
+  --card:#1b1611; --card2:#16110c; --card3:#241c14;
+  --navy:#f3e6d6; --navy2:#e6d3bb; --ink:#f0e9df; --sub:#b3a795; --faint:#8a7f70;
+  --line:#33291d; --line2:#2a2117; --gold:#C5A87A;
+  --orange:#f0934a; --orange2:#f5ab6c; --orange-soft:#2a1a0d; --orange-line:#5b3a1c;
+  --up:#f8615a; --up-soft:#2a1112; --down:#6aa5ff; --down-soft:#0d1b31;
   --green:#3ddc97; --green-soft:#0c2a20; --amber:#fbbf24; --amber-soft:#2a2008; --violet:#a78bfa; --violet-soft:#1e1533;
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 14px 30px -18px rgba(0,0,0,.8);
   --shadow-sm:0 1px 2px rgba(0,0,0,.35);
@@ -118,8 +120,8 @@ a{color:inherit;text-decoration:none}
 .tab span{white-space:nowrap}
 .tab:hover{color:var(--navy);background:var(--card3)}
 .tab[aria-selected="true"]{
-  color:#fff;background:linear-gradient(135deg,var(--navy) 0%, #23386f 100%);
-  box-shadow:0 8px 20px -12px rgba(15,28,63,.8);
+  color:#fff;background:linear-gradient(135deg,var(--navy) 0%, #5E1428 100%);
+  box-shadow:0 8px 20px -12px rgba(120,27,51,.8);
 }
 [data-theme="dark"] .tab[aria-selected="true"]{color:#0b1220;background:linear-gradient(135deg,#dbe7ff,#b9d0ff)}
 .tab[aria-selected="true"]::after{
@@ -132,7 +134,7 @@ a{color:inherit;text-decoration:none}
 
 /* ============================================================ cards */
 .card{
-  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  background:var(--card);border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:var(--r);
   padding:18px;box-shadow:var(--shadow);margin-bottom:14px;
 }
 .card.tight{padding:14px}
@@ -193,7 +195,7 @@ a{color:inherit;text-decoration:none}
 .searchbox .mag{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--faint);font-size:15px}
 .searchbox .go{
   height:48px;padding:0 20px;border-radius:14px;font-weight:800;font-size:14px;color:#fff;
-  background:linear-gradient(135deg,var(--orange),var(--orange2));box-shadow:0 10px 22px -12px rgba(234,88,12,.9);flex:none
+  background:linear-gradient(135deg,var(--navy),#5E1428);box-shadow:0 10px 22px -12px rgba(120,27,51,.9);flex:none
 }
 .searchbox .go:hover{filter:brightness(1.04)}
 .suggest{
@@ -543,6 +545,22 @@ table.tbl .r{text-align:right}
 .cal-cell.sel{box-shadow:inset 0 0 0 2px var(--navy)}
 .tag.earnings{background:var(--green-soft);color:var(--green);border-color:color-mix(in srgb,var(--green) 22%,transparent)}
 @media (max-width:760px){ .status #statusText{display:none} .status{padding:6px 8px;gap:0} }
+
+/* ============================================================ 채널 소개 카드 (2026-12-02 #84473) */
+.chlinks .card-h{margin-bottom:10px}
+.chgrid{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:760px){ .chgrid{grid-template-columns:1fr} }
+.chgrid a{
+  display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:13px;
+  background:var(--card2);border:1px solid var(--line);text-decoration:none;transition:.16s;min-width:0;
+}
+.chgrid a:hover{border-color:var(--gold);background:var(--card);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.chgrid .ch-ic{font-size:16px;flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  background:var(--orange-soft);border:1px solid var(--orange-line)}
+.chgrid .ch-tx{display:flex;flex-direction:column;min-width:0;flex:1;gap:1px}
+.chgrid .ch-tx b{font-size:12.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chgrid .ch-tx small{font-size:10.5px;font-weight:650;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chgrid .ch-go{font-size:10.5px;font-weight:900;color:var(--navy);white-space:nowrap;flex:none}
 </style>
 </head>
 <body>
@@ -601,10 +619,9 @@ table.tbl .r{text-align:right}
       <div class="foot" id="ckTopFoot">네이버 증권 실시간 검색순위 Top 30 중 <b>통합 거래대금(KRX+NXT·시간외)</b> 기준. 종목을 누르면 바로 진단합니다.</div>
     </div>
 
-    <div id="ckResult"></div>
-
-    <!-- 🕐 1시간 간격 시장 한줄 요약 — 검색 카드 바로 아래 · 테마 히트맵 위 (2026-12-02) -->
     <div id="hourlyPulse" data-hpb="note"></div>
+
+    <div id="ckResult"></div>
 
     <div class="card" id="ckChartCard" hidden>
       <div class="card-h">
@@ -651,6 +668,19 @@ table.tbl .r{text-align:right}
     </div>
 
     <div class="foxnote" id="fox-checker"></div>
+
+    <!-- 🦊 채널 소개 — 1초 체커 하단과 같은 대상 (2026-12-02 사용자 지시 #84473) -->
+    <div class="card chlinks" id="ckChannels">
+      <div class="card-h">
+        <div><h2>🦊 폭스시그널 채널</h2><p>오늘 시황 해설은 블로그에서, 50초 요약은 쇼츠에서, 가족 혜택은 특가 레이더에서</p></div>
+      </div>
+      <div class="chgrid">
+        <a href="https://foxsignal.tistory.com" target="_blank" rel="noopener"><span class="ch-ic">🟠</span><span class="ch-tx"><b>폭스시그널 티스토리</b><small>오늘 시황 해설 · 성적표 복기</small></span><b class="ch-go">열기 ↗</b></a>
+        <a href="https://blog.naver.com/hwen21c" target="_blank" rel="noopener"><span class="ch-ic">🟢</span><span class="ch-tx"><b>네이버 블로그</b><small>쉬운 시황 요약 · 경제 · 알뜰 쇼핑</small></span><b class="ch-go">열기 ↗</b></a>
+        <a href="https://www.youtube.com/@폭스시그널/shorts" target="_blank" rel="noopener"><span class="ch-ic">▶️</span><span class="ch-tx"><b>폭스시그널 쇼츠</b><small>50초로 보는 오늘의 신호</small></span><b class="ch-go">열기 ↗</b></a>
+        <a href="https://hwen21c-tech.github.io/stock-dashboard/deals.html" target="_blank" rel="noopener"><span class="ch-ic">🏷️</span><span class="ch-tx"><b>패밀리 특가 레이더</b><small>키즈·여행 30%↑ 특가</small></span><b class="ch-go">열기 ↗</b></a>
+      </div>
+    </div>
   </section>
 
   <!-- ============================================================ 2. NIGHT -->
@@ -951,9 +981,8 @@ function paintAll(){
   renderTab('lockup');
   renderTab('exports');
   renderTab(state.tab);
-  if(state.data.cards && state.data.cards.kr && state.data.cards.kr[0]){
-    runChecker(state.data.cards.kr[0].code, state.data.cards.kr[0].name, true);
-  }
+  /* 2026-12-02 사용자 지시(#84473) — 첫 화면에 종목 상세(KPI·진단·DART·KRX·차트)를 펼치지 않는다.
+     검색하거나 추천칩·테마 대장주·수급 종목을 눌렀을 때만 runChecker() 가 그린다. */
 }
 
 /* ------------------------------------------------------------ live */
