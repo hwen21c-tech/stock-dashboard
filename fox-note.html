@@ -1907,6 +1907,15 @@ function renderChecker(code, name, sl, dart, alertRow, byCode, pending, chart){
     '<span class="ch '+dir(chg)+' num">'+(chg===null?'—':(chg>0?'▲ ':chg<0?'▼ ':'')+comma(Math.abs(n(snap.change)||0),0)+' ('+pct(chg)+')')+'</span></div></div>';
   html += '<div style="margin-top:6px" class="small muted">'+(offline? '<span class="badge sample">오프라인 참고값</span> 실시간 API 연결 실패 — 저장된 마지막 값'
       : '<span class="badge live">실시간</span> '+esc(snap.valueBasis||'통합 거래대금 기준')+' · '+esc(snap.tradedAtKst|| (state.live&&state.live.capturedAtKst)||''))+'</div>';
+  /* 🌅 프리마켓 — 정규장(KIS) 값은 전일 종가라 0.00%로 보인다. NXT에서 실제로 체결됐으면
+   *  그 값을 함께 적어 타일(상위 5종목 평균)과 숫자가 어긋나 보이지 않게 한다(2026-12-02). */
+  var pmPct = n(snap.overPct), pmPrice = n(snap.overPrice);
+  if(snap.premarketTraded && pmPct!==null && String(snap.overSessionType||'')==='PRE_MARKET'){
+    html += '<div class="small" style="margin-top:5px;font-weight:750">'+
+      '<span class="badge" style="background:var(--orange-soft);color:var(--orange);border:1px solid var(--orange-line)">NXT 프리마켓</span> '+
+      '<b class="num '+dir(pmPct)+'">'+(pmPrice!==null?comma(pmPrice,0)+'원 · ':'')+pct(pmPct)+'</b> '+
+      '<span class="muted">— 위 현재가는 정규장(KIS) 전일 종가 기준이라 0.00%로 보입니다</span></div>';
+  }
   html += '<div class="qt-tools">'+
     '<button class="chip '+(watchHas(code)?'on':'')+'" id="ckStar" data-code="'+esc(code)+'" data-name="'+esc(nm)+'">'+(watchHas(code)?'★ 관심종목':'☆ 관심종목')+'</button>'+
     '<button class="chip" id="ckCopy">📋 요약 복사</button></div>';
