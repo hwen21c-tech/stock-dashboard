@@ -1691,7 +1691,10 @@ function renderChecker(code, name, sl, dart, alertRow, byCode, pending, chart){
   themeHits.sort(function(a,b){ return (a.rank||999)-(b.rank||999); });
 
   var sigDart = pending && !dart ? {cls:'off', label:'확인 중', note:'DART 공시 조회 중'}
-    : (dart && dart.signal) ? {cls:dart.signal.key==='red'?'red':(dart.signal.key==='yellow'?'amber':(dart.signal.key==='green'?'green':'off')), label:dart.signal.label, note:dart.signal.note||''}
+    : (dart && dart.signal) ? {cls:dart.signal.key==='red'?'red':(dart.signal.key==='yellow'?'amber':(dart.signal.key==='green'?'green':'off')), label:dart.signal.label,
+        note:(dart.ok && dart.counts)
+          ? ('최근 '+(dart.period?dart.period.days:30)+'일 공시 '+(dart.counts.total||0)+'건 · 위험 '+(dart.counts.risk||0)+' · 주목 '+(dart.counts.watch||0)+(dart.counts.risk?'':' — 위험 키워드 없음'))
+          : (dart.signal.note||'')}
     : {cls:'off', label:'공시 미확인', note:'DART 조회 실패 — 공시 없음으로 단정하지 않습니다'};
   var sigKrx = pending && !alertRow ? {cls:'off', label:'확인 중', note:'KRX 지정 목록 조회 중'}
     : (alertRow && (alertRow.tradeStop||alertRow.alertLabel)) ? {cls:alertRow.tradeStop?'red':'amber', label:alertRow.tradeStop?'거래정지':alertRow.alertLabel,
