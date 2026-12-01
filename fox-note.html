@@ -425,30 +425,48 @@ table.tbl .r{text-align:right}
 .qt-tools .chip.on{background:var(--orange-soft);color:var(--orange);border-color:var(--orange-line)}
 .chip .x{display:inline-block;margin-left:5px;color:var(--faint);font-weight:900}
 .chip .x:hover{color:var(--up)}
-/* 테마 히트맵 */
-.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:10px}
-.tti{border:1px solid var(--line);border-radius:14px;padding:12px 13px 11px;background:var(--card2);min-width:0;transition:.14s}
-.tti:hover{box-shadow:var(--shadow-sm);transform:translateY(-1px)}
-.tti.h3{background:linear-gradient(140deg,color-mix(in srgb,var(--up) 17%,var(--card)),var(--card) 72%);border-color:color-mix(in srgb,var(--up) 30%,var(--line))}
-.tti.h2{background:linear-gradient(140deg,color-mix(in srgb,var(--up) 11%,var(--card)),var(--card) 72%);border-color:color-mix(in srgb,var(--up) 22%,var(--line))}
-.tti.h1{background:linear-gradient(140deg,color-mix(in srgb,var(--up) 6%,var(--card)),var(--card) 72%)}
-.tti.c1{background:linear-gradient(140deg,color-mix(in srgb,var(--down) 6%,var(--card)),var(--card) 72%)}
-.tti.c2{background:linear-gradient(140deg,color-mix(in srgb,var(--down) 11%,var(--card)),var(--card) 72%);border-color:color-mix(in srgb,var(--down) 22%,var(--line))}
-.tti.c3{background:linear-gradient(140deg,color-mix(in srgb,var(--down) 17%,var(--card)),var(--card) 72%);border-color:color-mix(in srgb,var(--down) 30%,var(--line))}
-.tti .th{display:flex;align-items:flex-start;gap:7px}
-.tti .rk{flex:none;width:19px;height:19px;border-radius:6px;display:grid;place-items:center;font-size:10.5px;font-weight:900;background:var(--navy);color:#fff;margin-top:1px}
-[data-theme="dark"] .tti .rk{color:#0b1220;background:#e8eefc}
-.tti .th b{font-size:12.5px;font-weight:800;color:var(--navy);line-height:1.32;letter-spacing:-.01em}
-.tti .tp{display:flex;align-items:baseline;gap:7px;margin-top:6px;flex-wrap:wrap}
-.tti .tp b{font-size:19px;font-weight:800;letter-spacing:-.03em}
-.tti .tp span{font-size:10.5px;font-weight:700;color:var(--faint)}
-.tti .ts{font-size:10.5px;color:var(--faint);font-weight:700;margin-top:2px;line-height:1.45}
-.tti .tst{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
-.tst button{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--card) 82%,transparent);border:1px solid var(--line);font-size:11px;font-weight:700;color:var(--sub);max-width:100%}
-.tst button .tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}
-.tst button b{font-size:10.5px;font-weight:800}
-.tst button:hover{border-color:var(--orange-line);color:var(--orange);background:var(--orange-soft)}
-.tst .up-flag{font-style:normal;font-size:9.5px}
+/* 테마 히트맵 — 1초 체커와 같은 바둑판 타일 (2026-12-02 사용자 지시: 세로 카드 8장 → 25개 타일) */
+.tmap{display:flex;flex-wrap:wrap;gap:5px}
+.tmap .tl{border-radius:10px;padding:7px 8px;border:1px solid rgba(120,27,51,.10);text-align:left;line-height:1.22;overflow:hidden;min-width:0;transition:.12s}
+.tmap .tl b{display:block;font-size:11.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmap .tl small{display:block;font-size:10.5px;font-weight:850;font-variant-numeric:tabular-nums;opacity:.95;white-space:nowrap}
+.tmap .tl .vk{display:block;font-size:9.5px;font-weight:800;opacity:.72;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tmap .tl:hover{transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.tmap .tl:active{transform:translateY(1px)}
+.tl.t-hot{background:#781B33;color:#FFF7E8}
+.tl.t-up{background:#A4344A;color:#FFF7E8}
+.tl.t-up2{background:#E8C6BE;color:#5E1428}
+.tl.t-flat{background:#EFE7D3;color:#5E5546}
+.tl.t-dn2{background:#C3D3EE;color:#15305A}
+.tl.t-dn{background:#5E7CB8;color:#F4F7FF}
+.tl.t-cold{background:#1A5490;color:#F4F7FF}
+[data-theme="dark"] .tl{border-color:rgba(255,247,232,.10)}
+[data-theme="dark"] .tl.t-hot{background:#8E2440;color:#FFF7E8}
+[data-theme="dark"] .tl.t-up{background:#A5374C;color:#FFF7E8}
+[data-theme="dark"] .tl.t-up2{background:#5B2A30;color:#F6D6CE}
+[data-theme="dark"] .tl.t-flat{background:#33291D;color:#C9BCA6}
+[data-theme="dark"] .tl.t-dn2{background:#24344F;color:#CBDCF7}
+[data-theme="dark"] .tl.t-dn{background:#33528F;color:#F4F7FF}
+[data-theme="dark"] .tl.t-cold{background:#1D3E77;color:#F4F7FF}
+
+/* 타일을 누르면 열리는 구성종목 시트 */
+.tmsheet{position:fixed;inset:0;z-index:140;display:flex;align-items:flex-end;justify-content:center}
+.tmsheet[hidden]{display:none}
+.tmsheet .tmback{position:absolute;inset:0;background:rgba(24,14,8,.42)}
+.tmsheet .tmcard{position:relative;width:min(720px,100%);max-height:80vh;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:18px 18px 0 0;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+.tm-h{display:flex;align-items:center;gap:8px;padding:12px 14px 9px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.tm-h b{font-size:14px;font-weight:900;color:var(--navy);letter-spacing:-.02em}
+.tm-h small{font-size:10.5px;color:var(--faint);font-weight:750;line-height:1.45}
+.tm-h .tmx{margin-left:auto;border:1px solid var(--line);background:var(--card2);color:var(--sub);border-radius:999px;padding:4px 11px;font-size:11px;font-weight:850}
+.tm-b{overflow:auto;padding:4px 8px 12px;-webkit-overflow-scrolling:touch}
+.tm-row{display:flex;align-items:center;gap:8px;width:100%;padding:9px 8px;border:0;border-top:1px dashed var(--line2);background:transparent;text-align:left;border-radius:8px;min-width:0}
+.tm-row:first-child{border-top:0}
+.tm-row:hover{background:var(--orange-soft)}
+.tm-row .nm{font-size:12.5px;font-weight:800;color:var(--ink)}
+.tm-row .cd{font-size:10px;color:var(--faint);font-weight:700;margin-left:3px}
+.tm-row .pc{margin-left:auto;font-size:12px;font-weight:850;font-variant-numeric:tabular-nums;flex:none}
+.tm-row .vl{font-size:10.5px;color:var(--faint);font-weight:750;min-width:58px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.tm-note{padding:9px 14px 13px;font-size:10.5px;color:var(--faint);font-weight:700;border-top:1px solid var(--line2);line-height:1.5}
 
 /* 수급·상한가·52주 보드 */
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:8px}
@@ -465,10 +483,11 @@ table.tbl .r{text-align:right}
 .newslist .meta{font-size:10.5px;color:var(--faint);font-weight:700;margin-top:2px;display:block}
 .chart-note{font-size:10.5px;color:var(--faint);font-weight:700;margin-top:6px}
 @media (max-width:760px){
-  .tgrid{grid-template-columns:1fr}
   .mgrid{grid-template-columns:1fr 1fr}
   .posbar{padding:10px 11px}
   .ckchart{min-height:110px}
+  .tmap .tl{padding:6px 7px;border-radius:9px}
+  .tmap .tl b{font-size:11px}
 }
 @media (max-width:400px){
   .mgrid{grid-template-columns:1fr}
@@ -642,10 +661,10 @@ table.tbl .r{text-align:right}
 
     <div class="card">
       <div class="card-h">
-        <div><h2>🗺️ 실시간 테마 히트맵</h2><p>오늘 강한 테마와 대장주 — 등락률은 <b>테마별 상위 5종목 평균</b> · 종목을 누르면 바로 1초 진단</p></div>
+        <div><h2>🗺️ 실시간 테마 히트맵</h2><p>타일 크기=거래대금 · 등락률=테마별 <b>상위 5종목 평균</b> — 타일을 누르면 구성종목, 종목을 누르면 1초 진단</p></div>
         <div class="right"><span class="badge navy" id="ckThemeBasis">—</span></div>
       </div>
-      <div class="tgrid" id="ckThemeGrid"><span class="loading"><span class="spin"></span>테마 불러오는 중</span></div>
+      <div class="tmap" id="ckThemeGrid"><span class="loading"><span class="spin"></span>테마 불러오는 중</span></div>
       <div class="foot" id="ckThemeFoot"></div>
     </div>
 
@@ -1009,6 +1028,7 @@ function refreshLive(){
       state.ck.themes = tl;
       paintTopChips(tl);
       paintThemeBoard(tl);
+      loadThemeMap();
       paintMarketBoard(tl);
       got = true;
     }
@@ -1416,53 +1436,165 @@ function paintTopChips(tl){
   }).join('');
 }
 
-/* ---------- 테마 히트맵 ---------- */
+/* ---------- 테마 히트맵 — 1초 체커와 같은 바둑판 타일 (2026-12-02 사용자 지시 #84601) ----------
+ *  · 값은 서버(/api/stock-live?mode=theme_map)가 네이버 테마 실측 → 프리마켓에는 NXT 체결로
+ *    다시 센 값을 그대로 쎴다(값을 만들지 않는다).
+ *  · 타일 크기 = 거래대금 · 타일 등락률 = 테마별 상위 5종목 평균.
+ *  · 타일을 누르면 그 테마 구성종목이 펼쳐지고, 종목을 누르면 바로 1초 진단으로 넘어간다.
+ */
 function shortTheme(nm){
   var s=String(nm==null?'':nm);
   s=s.split('/')[0].replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim();
   if(s.length>14) s=s.slice(0,14)+'…';
   return s;
 }
+var MAP={ loaded:false, at:0, p:null, tiles:null, meta:null };
+var CUR_TILES=[];
+
+function tileP(t){ var p=n(t.avgPct); if(p===null) p=n(t.top5Avg); return p; }
+function tileCls(p){
+  if(p===null) return 't-flat';
+  if(p>=5) return 't-hot';
+  if(p>=2) return 't-up';
+  if(p>=0.3) return 't-up2';
+  if(p>-0.3) return 't-flat';
+  if(p>-2) return 't-dn2';
+  if(p>-5) return 't-dn';
+  return 't-cold';
+}
+function tileFlex(v){
+  var x=Math.abs(n(v)||0);
+  var w=Math.round(Math.max(78,Math.min(158,64+Math.sqrt(x)*0.6)));
+  return 'flex:1 1 '+w+'px';
+}
+function eokText(v){
+  var x=n(v); if(x===null) return '—';
+  if(Math.abs(x)>=10000) return (x/10000).toFixed(x>=20000?0:1)+'조';
+  return Math.round(x).toLocaleString('ko-KR')+'억';
+}
+
+/* theme_map 응답 → 타일. 실패하면 false (기존 타일을 지우지 않는다) */
+function renderThemeTiles(j){
+  var host=$('#ckThemeGrid'); if(!host) return false;
+  var tiles=(j&&j.tiles)||[];
+  if(!tiles.length) return false;
+  CUR_TILES=tiles;
+  var basis=$('#ckThemeBasis');
+  if(basis){
+    basis.textContent=(j.asOf||'')+(j.source==='nxt-premarket'?' · NXT':j.source==='prev-day'?' · 직전장':'');
+    basis.title=j.basisLabel||'';
+  }
+  host.innerHTML=tiles.map(function(t,i){
+    var p=tileP(t);
+    var lbl=t.avgLabel||'상위 5종목 평균';
+    var mark=p===null?'':(p>0.04?'▲':p<-0.04?'▼':'·');
+    var num=p===null?'—':Math.abs(p).toFixed(2)+'%';
+    var tip=(t.name||'')+' · '+lbl+' '+(p===null?'—':(p>0?'+':'')+p.toFixed(2)+'%')+
+      (t.valueEok!=null?' · 대금 '+eokText(t.valueEok):'')+
+      (t.stockCount?' · 구성 '+t.stockCount+'종목':'')+
+      ((t.top5Names&&t.top5Names.length)?' ('+t.top5Names.slice(0,5).join('·')+')':'');
+    return '<button class="tl '+tileCls(p)+'" type="button" data-ti="'+i+'" style="'+tileFlex(t.valueEok)+'" title="'+esc(tip)+'">'+
+      '<b>'+esc(shortTheme(t.label||t.name))+'</b><small>'+mark+' '+num+'</small>'+
+      (t.valueEok!=null?'<span class="vk">'+eokText(t.valueEok)+'</span>':'')+'</button>';
+  }).join('');
+  var foot=$('#ckThemeFoot');
+  if(foot){
+    foot.innerHTML='<b>타일 읽는 법</b> 등락률 = 테마별 상위 5종목 평균 · 타일 크기 = '+
+      (j.source==='nxt-premarket'?'NXT 체결 거래대금':'거래대금')+' · 타일을 누르면 구성종목, 종목을 누르면 1초 진단. '+
+      (j.basisLabel?esc(j.basisLabel):'');
+  }
+  return true;
+}
+
+/* tabs-live 의 테마 8개(지금 테마) → 타일 폴백 — theme_map 이 늦게 와도 화면은 먼저 차 있다 */
+function tilesFromLive(tl){
+  var themes=((tl&&tl.themes)||[]);
+  return themes.map(function(t,i){
+    var p=n(t.top5Avg), lbl='상위 5종목 평균';
+    if(p===null){ p=n(t.baselinePct); if(p===null) p=n(t.basisPct); if(p!==null) lbl='전일 기준주 등락률'; }
+    if(p===null){ p=n(t.avgPct); if(p!==null) lbl='테마 평균'; }
+    if(p===null){ p=n(t.top4Avg); if(p!==null) lbl='노출 4종목 평균'; }
+    var sum=(typeof t.sumValue==='number')?t.sumValue:null;
+    return {
+      no:(t.themeNo||t.no||('live-'+i)), name:t.name, label:t.name,
+      avgPct:p, avgLabel:lbl,
+      valueEok: sum==null?null:Math.round(sum/1e8),
+      stockCount: t.stockCount||null,
+      stocks: (t.stocks||[]).slice(0,8).map(function(s){
+        return { code:s.code, name:s.name, changePct:n(s.changePct), price:n(s.price),
+          valueEok:(typeof s.value==='number')?Math.round(s.value/1e8):null, market:null };
+      })
+    };
+  });
+}
+
 function paintThemeBoard(tl){
   var host=$('#ckThemeGrid'); if(!host) return;
-  var themes=((tl&&tl.themes)||[]);
-  var basis=$('#ckThemeBasis'), foot=$('#ckThemeFoot');
-  if(!themes.length){
+  if(MAP.loaded && MAP.tiles){ renderThemeTiles(MAP.meta); return; }
+  var tiles=tilesFromLive(tl);
+  if(!tiles.length){
     if(tl) host.innerHTML='<div class="notice">테마 데이터를 받지 못했습니다. 잠시 후 새로고침해 주세요.</div>';
     return;
   }
-  if(basis) basis.textContent=(tl.sessionPhase||'')+' '+(tl.generatedAtKst||'');
-  host.innerHTML=themes.slice(0,8).map(function(t,i){
-    /* 🎯 테마 등락률 = 테마별 상위 5종목 평균 (2026-12-02). 서버가 주는 top5Avg 가 기준이고,
-     *  없을 때는 그 테마의 '기준주 등락률'(순위를 매긴 값) → 전체 평균 순으로 폴백한다.
-     *  (장전 스냅샷은 구성종목 전부를 갖고 있지 않아 top5 를 지어내지 않는다 — 기준주 값을 쓴다) */
-    var p=n(t.top5Avg);
-    var avgLabel = p!==null ? '상위 5종목 평균' : null;
-    if(p===null){ p=n(t.baselinePct); if(p===null) p=n(t.basisPct); if(p!==null) avgLabel='전일 기준주 등락률'; }
-    if(p===null) p=n(t.avgPct);
-    if(p===null) p=n(t.top4Avg);
-    var cls = p===null?'':(p>=6?'h3':p>=3?'h2':p>0.3?'h1':p<=-6?'c3':p<=-3?'c2':p<-0.3?'c1':'');
-    var stocks=(t.stocks||[]).slice(0,5);
-    var rise=n(t.riseCount), fall=n(t.fallCount);
-    var sub=[];
-    if(avgLabel) sub.push(avgLabel);
-    else if(t.avgPctBasisLabel) sub.push(t.avgPctBasisLabel);
-    if(rise!==null||fall!==null) sub.push('상승 '+(rise||0)+' · 하락 '+(fall||0));
-    if(t.stockCount) sub.push('구성 '+t.stockCount+'종목');
-    return '<div class="tti '+cls+'">'+
-      '<div class="th"><span class="rk">'+(i+1)+'</span><b title="'+esc(t.name)+'">'+esc(t.name)+'</b></div>'+
-      '<div class="tp"><b class="num '+dir(p)+'">'+(p===null?'—':(p>0?'+':'')+p.toFixed(2)+'%')+'</b>'+(t.lowLiquidity?'<span class="badge sample" style="font-size:9px">저유동성</span>':'')+'</div>'+
-      '<div class="ts">'+esc(sub.join(' · '))+'</div>'+
-      '<div class="tst">'+stocks.map(function(s){
-        return '<button data-ck="1" data-code="'+esc(s.code)+'" data-name="'+esc(s.name)+'" title="'+esc(s.name)+' '+pct(s.changePct)+' · 대금 '+(s.valueTotalText||s.valueText||'—')+'">'+
-          '<span class="tn">'+esc(s.name)+'</span><b class="num '+dir(s.changePct)+'">'+pct(s.changePct)+'</b>'+
-          (s.upperLimit?'<i class="up-flag">🚀</i>':'')+'</button>';
-      }).join('')+'</div>'+
-    '</div>';
-  }).join('');
-  if(foot){
-    foot.innerHTML='<b>테마 순위</b> '+(tl.themeSource||'naver-theme')+' · '+(tl.themeBaselineRule||'대금 상위 종목 평균 등락')+
-      ' · 상위 '+(tl.themeRankTotal||themes.length)+'개 중 '+(themes.length<8?themes.length:8)+'개 표시. <b>테마 등락률은 상위 5종목 평균</b>이라, 대금이 얇은 종목이 흔들면 과장될 수 있어 대금·구성종목 수를 함께 봅니다.';
+  renderThemeTiles({ tiles:tiles, asOf:(tl&&(tl.sessionPhase||'')+' '+(tl.generatedAtKst||'')), source:'tabs-live', basisLabel:'실시간 테마 8개(먼저 표시) — 상세 25개 타일을 뒤에서 받아 갈아 끼웁니다.' });
+  loadThemeMap();
+}
+
+function loadThemeMap(force){
+  if(MAP.p) return MAP.p;
+  if(!force && MAP.loaded && (Date.now()-MAP.at)<110000) return Promise.resolve(MAP.meta);
+  MAP.p=withTimeout(fetchJson(API+'/api/stock-live?mode=theme_map&fresh=1', 15000), 16000, null).then(function(j){
+    MAP.p=null;
+    if(!j || !j.ok || !((j.tiles||[]).length)) return null;
+    MAP.loaded=true; MAP.at=Date.now(); MAP.tiles=j.tiles; MAP.meta=j;
+    renderThemeTiles(j);
+    return j;
+  }).catch(function(){ MAP.p=null; return null; });
+  return MAP.p;
+}
+
+/* ---------- 타일 → 구성종목 시트 ---------- */
+function tmClose(){
+  var s=$('#tmSheet'); if(s) s.hidden=true;
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape'){ var s=$('#tmSheet'); if(s && !s.hidden) tmClose(); }
+});
+function tmRows(stocks){
+  var body=$('#tmBody'); if(!body) return;
+  body.innerHTML=(stocks||[]).map(function(s){
+    return '<button class="tm-row" type="button" data-ck="1" data-code="'+esc(s.code)+'" data-name="'+esc(s.name)+'">'+
+      '<span><span class="nm">'+esc(s.name)+'</span><span class="cd">'+esc(s.code)+(s.market?' · '+esc(s.market):'')+'</span></span>'+
+      '<b class="pc '+dir(s.changePct)+'">'+pct(s.changePct)+'</b>'+
+      '<span class="vl">'+(s.valueEok==null?'—':eokText(s.valueEok))+'</span></button>';
+  }).join('')||'<div class="small muted" style="padding:12px">구성종목을 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.</div>';
+}
+function openTile(i){
+  var t=(CUR_TILES||[])[i]; if(!t) return;
+  var sheet=$('#tmSheet'); if(!sheet) return;
+  var p=tileP(t);
+  $('#tmTitle').textContent=t.label||t.name||'테마';
+  $('#tmMeta').innerHTML='구성 '+(t.stockCount||'—')+'종목'+
+    (p!==null?' · '+esc(t.avgLabel||'상위 5종목 평균')+' <b class="'+dir(p)+'">'+pct(p)+'</b>':'')+
+    (t.valueEok!=null?' · 대금 '+eokText(t.valueEok):'');
+  tmRows(t.stocks||[]);
+  $('#tmNote').innerHTML='대금 큰 순 · 종목을 누르면 그 종목의 1초 진단으로 넘어갑니다.';
+  sheet.hidden=false;
+  document.body.style.overflow='hidden';
+  /* 전체 구성종목은 뒤에서 받아 대체 — 받지 못하면 타일 종목 그대로 둔다(값을 지어내지 않는다) */
+  var no=t.no, want=(t.label||t.name||'');
+  if(/^\d+$/.test(String(no))){
+    withTimeout(fetchJson(API+'/api/stock-live?mode=theme_members&no='+encodeURIComponent(no), 16000), 17000, null).then(function(j){
+      if(!j || !j.ok || !((j.stocks||[]).length)) return;
+      if(sheet.hidden || $('#tmTitle').textContent!==want) return;
+      var th=j.theme||{};
+      $('#tmMeta').innerHTML='구성 '+(th.stockCount||j.stocks.length)+'종목'+
+        (th.top5Avg!=null?' · '+esc(th.avgLabel||'상위 5종목 평균')+' <b class="'+dir(th.top5Avg)+'">'+pct(th.top5Avg)+'</b>':'')+
+        (th.riseCount!=null?' · 상승 '+th.riseCount+' / 하락 '+th.fallCount:'');
+      tmRows(j.stocks);
+      $('#tmNote').innerHTML=esc(j.basisLabel||'')+' · 종목을 누르면 그 종목의 1초 진단으로 넘어갑니다.';
+    });
   }
 }
 
@@ -2061,8 +2193,17 @@ document.addEventListener('click', function(e){
   var ck = e.target.closest('[data-ck]');
   if(ck){
     var code=ck.getAttribute('data-code'), nm2=ck.getAttribute('data-name')||'';
-    if(code){ $('#ckInput').value=nm2; runChecker(code, nm2); return; }
+    if(code){
+      tmClose();
+      $('#ckInput').value=nm2; runChecker(code, nm2);
+      var resEl=$('#ckResult');
+      if(resEl && resEl.scrollIntoView) resEl.scrollIntoView({behavior:'smooth', block:'start'});
+      return;
+    }
   }
+  var tile=e.target.closest('#ckThemeGrid .tl[data-ti]');
+  if(tile){ openTile(Number(tile.getAttribute('data-ti'))); return; }
+  if(e.target.closest('[data-tmclose]')){ tmClose(); return; }
   if(e.target.closest('#ckInput')) suggest($('#ckInput').value);
   var rg = e.target.closest('#ckChartRange button');
   if(rg){
@@ -2513,6 +2654,14 @@ if(location.hash && /checker|night|calendar|sentiment|lockup|exports/.test(locat
 })();
 </script>
 <script src="hourly-pulse.js" defer></script>
+<div class="tmsheet" id="tmSheet" hidden>
+  <div class="tmback" data-tmclose="1"></div>
+  <div class="tmcard" role="dialog" aria-modal="true" aria-labelledby="tmTitle">
+    <div class="tm-h"><b id="tmTitle">테마 구성종목</b><small id="tmMeta"></small><button type="button" class="tmx" data-tmclose="1">닫기</button></div>
+    <div class="tm-b" id="tmBody"></div>
+    <div class="tm-note" id="tmNote"></div>
+  </div>
+</div>
 <script>
 /* 🕐 1시간 간격 시장 한줄 요약 — 서버가 만든 문장을 그대로 그린다 */
 window.addEventListener('DOMContentLoaded', function(){
