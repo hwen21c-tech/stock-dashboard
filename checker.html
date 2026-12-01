@@ -843,17 +843,18 @@
     var tiles = live.themes.map(function(t){
       var eok = n(t.sumValue);
       if (eok == null) eok = n(t.top4Sum);
-      /* 2026-12-02 — 타일 등락률 = 상위 5종목 평균(top5Avg). 없으면 예전 값으로 폴백 */
+      /* 2026-12-02 — 타일 등락률 = 상위 5종목 평균(top5Avg). 없으면 기준주 등락률 → 전체 평균 순서 */
       var p = n(t.top5Avg);
+      var lbl = p == null ? null : '상위 5종목 평균';
+      if (p == null) { p = n(t.basisPct); if (p != null) lbl = '기준주 등락률'; }
       if (p == null) p = n(t.avgPct);
-      if (p == null) p = n(t.basisPct);
       if (p == null) p = n(t.top4Avg);
       return {
         no: t.themeNo || ('se-' + (t.seRank || t.rank || '')),
         name: t.name,
         label: shortTheme(t.name),
         avgPct: p,
-        avgLabel: n(t.top5Avg) == null ? null : '상위 5종목 평균',
+        avgLabel: lbl,
         valueEok: eok == null ? null : eok / 1e8,
         stockCount: n(t.stockCount)
       };

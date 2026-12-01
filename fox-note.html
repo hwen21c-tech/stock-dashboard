@@ -1434,10 +1434,13 @@ function paintThemeBoard(tl){
   if(basis) basis.textContent=(tl.sessionPhase||'')+' '+(tl.generatedAtKst||'');
   host.innerHTML=themes.slice(0,8).map(function(t,i){
     /* 🎯 테마 등락률 = 테마별 상위 5종목 평균 (2026-12-02). 서버가 주는 top5Avg 가 기준이고,
-     *  없을 때만 기존 값 순서(avgPct → basisPct → top4Avg)로 폴백한다. */
+     *  없을 때는 그 테마의 '기준주 등락률'(순위를 매긴 값) → 전체 평균 순으로 폴백한다.
+     *  (장전 스냅샷은 구성종목 전부를 갖고 있지 않아 top5 를 지어내지 않는다 — 기준주 값을 쓴다) */
     var p=n(t.top5Avg);
     var avgLabel = p!==null ? '상위 5종목 평균' : null;
-    if(p===null) p=n(t.avgPct); if(p===null) p=n(t.basisPct); if(p===null) p=n(t.top4Avg);
+    if(p===null){ p=n(t.basisPct); if(p!==null) avgLabel='기준주 등락률'; }
+    if(p===null) p=n(t.avgPct);
+    if(p===null) p=n(t.top4Avg);
     var cls = p===null?'':(p>=6?'h3':p>=3?'h2':p>0.3?'h1':p<=-6?'c3':p<=-3?'c2':p<-0.3?'c1':'');
     var stocks=(t.stocks||[]).slice(0,5);
     var rise=n(t.riseCount), fall=n(t.fallCount);
