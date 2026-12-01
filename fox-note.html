@@ -554,6 +554,7 @@ table.tbl .r{text-align:right}
 
       <div class="sect-label">미국 빅테크</div>
       <div class="mini-grid" id="miniBig"></div>
+      <div class="foot" id="miniCap"></div>
     </div>
 
     <div id="bigCharts"></div>
@@ -848,7 +849,7 @@ function refreshLive(){
     }
     if(tl && tl.ok && tl.futuresKis){
       var fk = tl.futuresKis;
-      state.live.futuresKis = {contract:fk.contract, day:fk.day, night:fk.night, session:fk.session, primary:fk.primary};
+      state.live.futuresKis = {contract:fk.contract, day:fk.day, night:fk.night, session:fk.session, primary:fk.primary, badge:(fk.night&&fk.night.badge)||null};
       var nt = fk.night || {};
       if(nt.price){
         state.live.kospi200Night = {price:nt.price, change:nt.change, changePct:nt.changePct, open:nt.open, high:nt.high, low:nt.low,
@@ -1336,9 +1337,9 @@ function paintNightKpis(){
   var conv = night && night.price && k2 ? kospi * (night.price/k2) : null;
   var convPct = conv ? (conv/kospi-1)*100 : null;
   var out = '';
-  out += '<div class="kpi"><div class="k">원/달러</div><div class="v num">'+comma(fx&&fx.price,2)+'</div><div class="s '+dir(fx&&fx.changePct)+'">'+pct(fx&&fx.changePct)+' · 1,320원대 여부가 외인 심리</div></div>';
-  out += '<div class="kpi"><div class="k">코스피200 야간선물</div><div class="v num '+dir(night&&night.changePct)+'">'+comma(night&&night.price,2)+' <span style="font-size:12px">'+pct(night&&night.changePct)+'</span></div><div class="s">'+(night?('콘탱고 '+(night.marketBasis>0?'+':'')+comma(night.marketBasis,2)+' · '+(night.asOf||'')+' 마감'):'—')+'</div></div>';
-  out += '<div class="kpi"><div class="k">예상 코스피 환산 <span class="badge calc" style="font-size:9px">계산</span></div><div class="v num '+dir(convPct)+'">'+comma(conv,2)+'</div><div class="s">현물 '+comma(k2,2)+' 대비 야간선물 비율로 환산</div></div>';
+  out += '<div class="kpi"><div class="k">원/달러</div><div class="v num">'+comma(fx&&fx.price,2)+'</div><div class="s '+dir(fx&&fx.changePct)+'">'+pct(fx&&fx.changePct)+' · 1,320원대 유지 여부</div></div>';
+  out += '<div class="kpi"><div class="k">코스피200 야간선물</div><div class="v num '+dir(night&&night.changePct)+'">'+comma(night&&night.price,2)+' <span style="font-size:12px">'+pct(night&&night.changePct)+'</span></div><div class="s">'+(night?('콘탱고 '+(night.marketBasis>0?'+':'')+comma(night.marketBasis,2)+' · '+((state.live.futuresKis&&state.live.futuresKis.badge)||'06:00 마감')):'—')+'</div></div>';
+  out += '<div class="kpi"><div class="k">예상 코스피 환산 <span class="badge calc" style="font-size:9px">계산</span></div><div class="v num '+dir(convPct)+'">'+comma(conv,2)+'</div><div class="s">현물 '+comma(k2,2)+' 대비 비율 환산(계산값)</div></div>';
   out += '<div class="kpi"><div class="k">나스닥100 선물</div><div class="v num '+dir(nq&&nq.changePct)+'">'+comma(nq&&nq.price,2)+' <span style="font-size:12px">'+pct(nq&&nq.changePct)+'</span></div><div class="s">'+(nq?('전일 종가 '+comma(nq.previousClose,2)):'—')+'</div></div>';
   host.innerHTML = out;
 
@@ -1373,6 +1374,8 @@ function paintMini(){
   if(sox) semi = card({name:sox.name, sym:'SOX', price:sox.price, changePct:sox.changePct, spark:sox.spark},'us') + semi;
   $('#miniSemi').innerHTML = semi;
   $('#miniBig').innerHTML = (d.cards.us||[]).filter(function(x){return x.group==='big';}).map(function(x){return card(x,'us');}).join('');
+  var capFoot = document.querySelector('#miniCap');
+  if(capFoot) capFoot.textContent = '미국 반도체·빅테크 미니 차트는 '+(d.capturedAtKst||'')+' KST 캡처 — 60초마다 지수·선물·환율만 다시 조회합니다.';
 }
 
 function paintBigCharts(){
@@ -1380,6 +1383,7 @@ function paintBigCharts(){
   var host = $('#bigCharts'); if(!host) return;
   var L = state.live||{};
   var list = ['kospi200','nasdaq','sp500'];
+  var cap = (d.capturedAtKst || '') + ' KST';
   if(host.dataset.built!=='1'){
     host.innerHTML = list.map(function(k){
       return '<div class="chartcard" data-key="'+k+'"><div class="ch-h"><div class="ch-t"></div><div style="margin-left:auto" class="ch-badge"></div></div>'+
@@ -1394,27 +1398,31 @@ function paintBigCharts(){
     if(k==='kospi200'){
       quote = L.kospi200Night || d.live.kospi200Night;
       badge = '<span class="badge sample">참고 곡선</span>';
-      sub = 'KIS 실측 시·고·저·종 + 나스닥100 선물 흐름 재구성';
+      sub = 'KIS 실측 시·고·저·종 + 나스닥100 선물 흐름 재구성 · 캡처 '+cap;
     } else if(k==='nasdaq'){
       quote = (L.futures||[]).filter(function(f){return f.symbol==='NQ=F';})[0];
       badge = '<span class="badge live"><span class="dot on" style="width:5px;height:5px"></span>실시간</span>';
-      sub = 'Yahoo 5분봉 실측 · NQ=F';
+      sub = 'NQ=F 5분봉 캡처 '+cap;
     } else {
       quote = (L.futures||[]).filter(function(f){return f.symbol==='ES=F';})[0];
       badge = '<span class="badge live"><span class="dot on" style="width:5px;height:5px"></span>실시간</span>';
-      sub = 'Yahoo 5분봉 실측 · ES=F';
+      sub = 'ES=F 5분봉 캡처 '+cap;
     }
     var price = quote ? quote.price : ch.points[ch.points.length-1].v;
     var pctv = quote ? quote.changePct : pctOf(ch.points[ch.points.length-1].v, ch.points[0].v);
-    var prev = quote && quote.previousClose ? quote.previousClose : (ch.ohlc?ch.ohlc.prevClose:null);
+    var prev = (k==='kospi200' && quote && quote.price!=null && quote.change!=null) ? Math.round((quote.price-quote.change)*100)/100
+      : (quote && quote.previousClose ? quote.previousClose : (ch.ohlc?ch.ohlc.prevClose:null));
     card.querySelector('.ch-t').innerHTML = esc(ch.name)+'<small>'+esc(sub)+'</small>';
     card.querySelector('.ch-badge').innerHTML = badge;
     card.querySelector('.ch-q').innerHTML = '<span class="big num '+dir(pctv)+'">'+comma(price,2)+'</span>'+
       '<span class="delta num '+dir(pctv)+'">'+(quote&&quote.change!=null?((quote.change>0?'+':'')+comma(quote.change,2)):'')+' ('+pct(pctv)+')</span>'+
-      '<span class="chg-note">'+(prev?('전일 종가 '+comma(prev,2)):'')+'</span>';
+      '<span class="chg-note">'+(prev?((k==='kospi200'?'정규장 종가 ':'전일 종가 ')+comma(prev,2)):'')+'</span>';
     var box = card.querySelector('.chartbox');
     var baseline = null;
-    if(k==='kospi200'){ baseline = (L.futuresKis&&L.futuresKis.day&&L.futuresKis.day.price) || 820.50; }
+    if(k==='kospi200'){
+      baseline = (L.futuresKis&&L.futuresKis.day&&L.futuresKis.day.price) ||
+        (quote && quote.price!=null && quote.change!=null ? Math.round((quote.price-quote.change)*100)/100 : 820.50);
+    }
     if(k!=='kospi200' && prev) baseline = prev;
     areaChart(box, ch.points, {baseline: baseline, baselineLabel: k==='kospi200'?'정규장 종가':'전일 종가',
       markers: d.charts.markers, from: d.charts.xFrom, to: d.charts.xTo, digits:2,
