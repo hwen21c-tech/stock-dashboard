@@ -2668,6 +2668,68 @@ html[data-theme="light"] .lc5search input{background:#fff;color:#0f172a}
 .lc5card .m span.guess{background:rgba(245,158,11,.16);color:#fbbf24}
 html[data-theme="light"] .lc5card{background:#fff}
 html[data-theme="light"] .lc5card .t{color:#0f172a}
+/* ===== 🛍️ 쇼핑 커넥트 · 🖼️ 이미지 찾기 · 📰 생활정보 세부 성격 (2026-12-03) ===== */
+.lc5sub,.lc5fox{margin:8px 0 0;padding:8px 9px;border:1px dashed rgba(56,189,248,.34);border-radius:12px;background:rgba(15,23,42,.34)}
+.lc5sublbl{display:block;font-size:10px;font-weight:900;color:var(--sub);margin-bottom:6px;line-height:1.45;word-break:keep-all}
+.lc5subchips{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.lc5subchip{display:flex;flex-direction:column;gap:1px;text-align:left;border:1px solid var(--line);border-radius:10px;background:rgba(148,163,184,.10);color:var(--tx);padding:6px 8px;cursor:pointer;font-family:inherit}
+.lc5subchip b{font-size:10.5px;font-weight:900;letter-spacing:-.2px}
+.lc5subchip span{font-size:9px;font-weight:700;color:var(--faint);line-height:1.35;word-break:keep-all}
+.lc5subchip.on{border-color:#38bdf8;background:linear-gradient(135deg,rgba(56,189,248,.26),rgba(168,85,247,.20))}
+.lc5foxrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lc5foxcell{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0b1220}
+.lc5foxcell img{display:block;width:100%;aspect-ratio:740/486;object-fit:cover}
+.lc5foxcell .fxacts{display:flex;gap:3px;padding:4px;flex-wrap:wrap}
+.lc5foxcell .fxacts a,.lc5foxcell .fxacts button{flex:1 1 auto;font-size:8.5px;font-weight:900;text-align:center;padding:3px 4px;border-radius:7px;border:1px solid var(--line);background:rgba(148,163,184,.12);color:var(--tx);text-decoration:none;cursor:pointer;font-family:inherit}
+.shopconn,.imgfind{margin-top:10px;border:1px solid rgba(168,85,247,.30);border-radius:16px;padding:10px;background:linear-gradient(160deg,rgba(168,85,247,.12),rgba(56,189,248,.06))}
+.shopconn.focus{border-color:#38bdf8;box-shadow:0 0 0 1px rgba(56,189,248,.35) inset}
+.shophead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+.shophead b{font-size:12px;font-weight:900;letter-spacing:-.2px}
+.shopnow{margin-left:auto;font-size:9.5px;font-weight:800;color:var(--sub);word-break:keep-all}
+.shoppop{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:7px}
+.shoppopchip{font-size:9.5px;font-weight:900;padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:rgba(148,163,184,.12);color:var(--tx);cursor:pointer;font-family:inherit}
+.shoppopchip:hover{border-color:#38bdf8}
+.shopsearch{display:flex;gap:5px;flex-wrap:wrap}
+.shopsearch input{flex:1 1 150px;min-width:0;font-size:11px;padding:8px 9px;border-radius:10px;border:1px solid var(--line);background:rgba(2,6,23,.55);color:var(--tx);font-family:inherit}
+.shopsearch .btn{flex:0 0 auto;font-size:11px;font-weight:900;padding:8px 10px}
+.shopstate{margin-top:6px;font-size:10px;font-weight:700;color:var(--sub);line-height:1.5;word-break:keep-all}
+.shopstate.ok{color:#86efac}
+.shopstate.bad{color:#fca5a5}
+.shopnote{font-size:9.5px;font-weight:800;color:var(--faint);margin:6px 0 4px;line-height:1.45}
+.shoplist{margin-top:4px;display:flex;flex-direction:column;gap:6px}
+.shopcard{display:flex;gap:8px;align-items:stretch;text-align:left;border:1px solid var(--line);border-radius:12px;padding:7px;background:rgba(2,6,23,.35);cursor:pointer}
+.shopcard:hover{border-color:#38bdf8}
+.shopcard.on{border-color:#34d399;background:rgba(16,185,129,.12)}
+.shopcard .shopimg{position:relative;flex:0 0 74px;width:74px;height:74px;border-radius:9px;overflow:hidden;background:#0b1220}
+.shopcard .shopimg img{width:100%;height:100%;object-fit:cover}
+.shopcard .shopmark{position:absolute;right:2px;top:2px;background:#34d399;color:#052e1b;font-size:10px;font-weight:900;border-radius:999px;padding:1px 5px}
+.shopcard .shopbody{flex:1 1 auto;min-width:0}
+.shopcard .shopt{font-size:11px;font-weight:900;line-height:1.35;color:var(--tx);word-break:keep-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.shopcard .shopm{font-size:9.5px;font-weight:800;color:var(--sub);margin-top:3px;line-height:1.4;word-break:keep-all}
+.shopcard .shopacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.shopcard .shopacts a{font-size:9px;font-weight:900;color:#93c5fd;text-decoration:none}
+.shopfoot{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.shopfoot .btn{font-size:11px;font-weight:900;padding:8px 10px}
+.shopfoot .hint{font-size:9.5px;font-weight:800;margin:0}
+.imgtabs{display:flex;gap:5px;margin-bottom:7px}
+.imgtab{font-size:10.5px;font-weight:900;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(148,163,184,.12);color:var(--tx);cursor:pointer;font-family:inherit}
+.imgtab.on{border-color:#38bdf8;background:linear-gradient(135deg,rgba(56,189,248,.28),rgba(168,85,247,.20))}
+.imggrid{margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.imgcell{border:1px solid var(--line);border-radius:11px;padding:5px;background:rgba(2,6,23,.35);display:flex;flex-direction:column;gap:3px}
+.imgcell .imgbox{width:100%;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:#0b1220;display:flex;align-items:center;justify-content:center}
+.imgcell .imgbox img{width:100%;height:100%;object-fit:contain}
+.imgcell .imgt2{font-size:9.5px;font-weight:900;line-height:1.3;color:var(--tx);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.imgcell .imgm{font-size:8.5px;font-weight:700;color:var(--faint);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.imgcell .imgb{display:flex;gap:3px;flex-wrap:wrap;margin-top:auto}
+.imgcell .imgb a,.imgcell .imgb button{flex:1 1 auto;font-size:8.5px;font-weight:900;text-align:center;padding:3px 3px;border-radius:7px;border:1px solid var(--line);background:rgba(148,163,184,.12);color:var(--tx);text-decoration:none;cursor:pointer;font-family:inherit}
+.dim{color:var(--faint)}
+html[data-theme="light"] .lc5sub,html[data-theme="light"] .lc5fox{background:#f8fafc}
+html[data-theme="light"] .lc5subchip,html[data-theme="light"] .shoppopchip,html[data-theme="light"] .imgtab{background:#fff;color:#0f172a}
+html[data-theme="light"] .shopconn,html[data-theme="light"] .imgfind{background:linear-gradient(160deg,#f5f3ff,#eff6ff)}
+html[data-theme="light"] .shopcard,html[data-theme="light"] .imgcell{background:#fff}
+html[data-theme="light"] .shopsearch input{background:#fff;color:#0f172a}
+@media (max-width:430px){.imggrid{grid-template-columns:repeat(2,1fr)}.lc5foxrow{grid-template-columns:repeat(3,1fr)}}
+
 /* 🦊 여우 스티커 미리보기 + 저장 */
 .foxstrip{margin:8px 0 4px;border:1px solid rgba(249,115,22,.30);border-radius:12px;padding:8px;
   background:rgba(249,115,22,.07)}
@@ -3106,7 +3168,49 @@ html[data-theme="light"] .fxpkhead .x{color:#334155;border-color:#cbd5e1}
     </div>
     <div class="lc5state" id="lc5State">카테고리를 고르면 오늘 기준 후보 4~5개를 찾아 드립니다 — 카드를 누르면 주제·참고 자료가 채워집니다.</div>
     <div class="lc5list" id="lc5List" hidden></div>
+    <!-- 📰 생활정보 세부 성격 · 🦊 카테고리 폭스 대표 이미지 (2026-12-03) -->
+    <div class="lc5sub" id="lc5Sub" hidden>
+      <span class="lc5sublbl">📰 생활정보 세부 성격 — 고르면 [글 구조]가 함께 바뀝니다</span>
+      <div class="lc5subchips" id="lc5SubChips" role="group" aria-label="생활정보 세부 성격 4종"></div>
+    </div>
+    <div class="lc5fox" id="lc5FoxPick" hidden>
+      <span class="lc5sublbl">🦊 이 카테고리에 맞는 폭스 대표 이미지 (740×486 · 저장/주소 복사)</span>
+      <div class="lc5foxrow" id="lc5FoxRow"></div>
+    </div>
   </div>
+  <!-- ===== 🛍️ 쇼핑 커넥트 — 실측 상품 카드로 쓰는 비교 글 (2026-12-03) ===== -->
+  <div class="shopconn" id="shopConn">
+    <div class="shophead"><b>🛍️ 쇼핑 커넥트</b><span class="shopnow" id="shopNow">실제 판매 상품 4~6개를 골라 비교 글을 씁니다</span></div>
+    <div class="shoppop" id="shopPopular" role="group" aria-label="인기 쇼핑 카테고리"></div>
+    <div class="shopsearch">
+      <input type="text" id="shopQ" maxlength="40" placeholder="예) 아기 치약, 반찬 배달, 아기 바디워시, 가습기" aria-label="쇼핑 상품 검색어">
+      <button class="btn primary" id="shopGo" type="button">🛍️ 인기 상품 찾기</button>
+    </div>
+    <div class="shopstate" id="shopState">에누리 가격비교 실측에서 실제 판매 중인 상품을 가져옵니다 — 가짜 상품·가격은 만들지 않습니다.</div>
+    <div class="shoplist" id="shopList" hidden></div>
+    <div class="shopfoot" id="shopFoot" hidden>
+      <button class="btn primary" id="shopDraft" type="button" disabled>🤖 고른 상품으로 원고 쓰기</button>
+      <button class="btn" id="shopClear" type="button">선택 해제</button>
+      <span class="hint" id="shopPicked">0개 선택</span>
+    </div>
+    <p class="hint" style="margin:6px 0 0">원고는 <b>내돈내산 후기가 아니라</b> 스펙·가격·구매자 리뷰 요약 비교로 씁니다 — 안 써본 제품을 써본 척하지 않습니다.</p>
+  </div>
+
+  <!-- ===== 🖼️ 도서 표지 · 상품 공식 이미지 찾기 (2026-12-03) ===== -->
+  <div class="imgfind" id="imgFind">
+    <div class="shophead"><b>🖼️ 도서 표지 · 상품 공식 이미지 찾기</b><span class="shopnow" id="imgFindNow">찾아서 저장하거나 주소를 복사합니다</span></div>
+    <div class="imgtabs" role="group" aria-label="이미지 종류">
+      <button class="imgtab on" type="button" data-imgkind="book" aria-pressed="true">📚 도서 표지</button>
+      <button class="imgtab" type="button" data-imgkind="product" aria-pressed="false">🛍️ 상품 썸네일</button>
+    </div>
+    <div class="shopsearch">
+      <input type="text" id="imgQ" maxlength="40" placeholder="예) 미움받을 용기, 연말정산" aria-label="이미지 검색어">
+      <button class="btn primary" id="imgGo" type="button">🖼️ 이미지 찾기</button>
+    </div>
+    <div class="shopstate" id="imgState">책 제목을 넣으면 알라딘의 실제 표지를 찾습니다(실패 시 Open Library).</div>
+    <div class="imggrid" id="imgList" hidden></div>
+  </div>
+
 
   <!-- ===== ⚙ 고급 설정 — 카테고리·페르소나 · 세부 테마 · 톤/구조 (2026-11-30 한 겹 접힘) ===== -->
   <details class="advset" id="advSet">
@@ -3156,6 +3260,7 @@ html[data-theme="light"] .fxpkhead .x{color:#334155;border-color:#cbd5e1}
             <option value="감성 스토리텔링 톤">감성 스토리텔링 톤</option>
             <option value="직설적 비교 분석 톤">직설적 비교 분석 톤</option>
             <option value="깔끔한 정보 요약형">깔끔한 정보 요약형</option>
+            <option value="객관 스펙·가격 비교 큐레이션 톤">객관 스펙·가격 비교 큐레이션 톤 (쇼핑 커넥트)</option>
           </select>
         </div>
         <div class="field">
@@ -3167,6 +3272,12 @@ html[data-theme="light"] .fxpkhead .x{color:#334155;border-color:#cbd5e1}
             <option value="Q&amp;A해결형">④ Q&amp;A 해결형 — 롱테일 검색</option>
             <option value="실패→해결 반전형">⑤ 실패→해결 반전형 — 시행착오 예방</option>
             <option value="톡·대화체형">⑥ 톡·대화체형 — 말 거는 대화로 시작(☕ 일상 기본)</option>
+            <optgroup label="📰 생활정보 세부 성격 (카테고리 · 폭스 생활정보)">
+              <option value="지원금·혜택 조건표형">지원금·혜택형 — 조건표 · 내 경우</option>
+              <option value="일정·행사 캘린더형">일정·행사형 — 날짜순 · 장소·요금</option>
+              <option value="육아·살림 스펙비교형">육아·살림 비교형 — 같은 기준 스펙표</option>
+              <option value="생활 꿀팁 3단계형">생활 꿀팁형 — 준비물 · 1·2·3단계</option>
+            </optgroup>
           </select>
           <label class="aftoggle" for="lifeStructRand" style="margin-top:7px"><input type="checkbox" id="lifeStructRand" checked> 자동 랜덤 로테이션</label>
           <div class="rnote" id="lifeStructNow">이번 글 구조: —</div>
@@ -4385,7 +4496,7 @@ html[data-theme="light"] .fxpkhead .x{color:#334155;border-color:#cbd5e1}
         <span class="flabel" style="margin:0">📋 대본 직접 붙여넣기</span>
         <span class="hint" id="wvPasteHint" style="margin:0;flex:1 1 180px;min-width:0">타임스탬프([00:00~00:03])·컷 대본·SRT·3~7문장을 그대로 붙여넣으면 컷으로 나눕니다. 해시태그·음성 노트·기준 줄은 자동으로 걷어냅니다.</span>
       </div>
-      <textarea id="wvPasteTa" spellcheck="false" rows="6" aria-label="붙여넣을 쇼츠 대본" placeholder="예)&#10;[0~3.4초 · 후킹]&#10;  자막: 코스피 5.2% 폭락 (-5.21%)&#10;  나레이션: 코스피 5.2퍼센트 폭락.&#10;&#10;[3.4~16.1초 · 컷 1 — 지수와 하루 흐름]&#10;  자막: 종가 4,869.96 · 코스닥 645(-5.71%) · 사이드카&#10;  나레이션: 종가 4,869. 장중 4,831까지 밀렸다가 되돌렸습니다."></textarea>
+      <textarea id="wvPasteTa" spellcheck="false" rows="6" aria-label="붙여넣을 쇼츠 대본" placeholder="예)&#10;[0~3.4초 · 후킹]&#10;  자막: 오늘 시장, 이 숫자부터 보세요&#10;  나레이션: 오늘 시장에서 제일 먼저 볼 숫자는 이것입니다.&#10;&#10;[3.4~16.1초 · 컷 1 — 지수와 하루 흐름]&#10;  자막: 지수 · 거래대금 · 수급&#10;  나레이션: 관제탑 실측 숫자를 그대로 옮겨 적습니다."></textarea>
       <div class="wvpasteacts">
         <button class="btn small primary" id="wvPasteApply" type="button">✅ 이 대본 적용</button>
         <button class="btn small ghost" id="wvPasteClear" type="button">지우기</button>
@@ -11865,6 +11976,9 @@ var CSVoice = (function () {
     { id:'living', emoji:'🏠', name:'생활지혜', tone:'친근한 살림형',
       sections:['한 줄 결론 (뭐가 얼마나 편해졌나)','준비물 (집에 있는 것 우선)','순서대로 따라하기 1·2·3','자주 하는 실수와 주의','적용 전 / 후 비교'],
       highlight:'효과·소요 시간은 내가 실제로 해본 것만. 없는 제품·수치는 쓰지 않기.' },
+    { id:'life', emoji:'📰', name:'생활·정보', tone:'정보 전달 전문가 톤',
+      sections:['한 줄 결론 (무엇이 언제까지, 누구에게)','조건·일정 표 (대상·기간·금액·장소)','내 경우엔 이렇게','지금 할 일 3가지','놓치기 쉬운 예외·주의'],
+      highlight:'금액·날짜·장소는 확인된 값만. 신청·예약 마감은 기준일과 함께. 확인 안 된 수치는 [확인 필요]로 남기기.' },
     { id:'revu', emoji:'🎁', name:'리뷰', tone:'솔직한 후기형',
       sections:['한 줄 결론 (얼마나 써 보고, 살 만한가)','왜 샀나 · 어디서 얼마에 샀나','장점 항목별 (3~5개)','아쉬운 점 (실제로 겪은 것)','이런 사람에게 / 이런 사람에겐 아쉬움'],
       highlight:'내가 실제로 써 본 것만 1인칭으로. 협찬·체험단이면 첫머리에 밝히기. 가격·스펙은 확인한 시점과 함께.' },
@@ -15234,6 +15348,17 @@ var CSVoice = (function () {
         title:'온라인 제품 구매는 ‘알리’와 ‘테무’를 알기 전과 후로 나뉠 듯!', who:'수미숨',
         why:'쿠팡에 담아 둔 제품과 <b>직구 같은 제품의 가격 차이</b>를 화면으로 대조해 “몇 배 차이”가 바로 보이는 구성' }
     ]},
+    life: { emoji:'📰', name:'생활정보', items:[
+      { url:'https://blog.naver.com/ddo_vly/224494347362',
+        title:'겨울 가습기 고르는 법 — 가열식·자연기화식·초음파·복합식 방식별 추천 4가지', who:'또블리',
+        why:'방식 차이를 먼저 정리하고 <b>조건별 추천</b>으로 닫아, 무엇을 살지보다 <b>왜 그 방식인지</b>가 남는 구성' },
+      { url:'https://blog.naver.com/fashiongreen/224501786065',
+        title:'기초생활수급자 아니어도 난방비 15만원 받는 방법 — 2026 긴급복지', who:'경제그린',
+        why:'대상·금액·신청 방법을 <b>조건표처럼</b> 먼저 보여 주고 “나는 해당되는가”를 바로 판단하게 하는 지원금형' },
+      { url:'https://blog.naver.com/coolstoly007/224484761937',
+        title:'알아두면 평생 써먹는 살림 고수의 청소·정리 비법', who:'도치맘의 똑똑한 일상',
+        why:'도구 하나로 끝내는 방법을 <b>단계로 끊어</b> 바로 따라하게 만드는 꿀팁형' }
+    ]},
     econ: { emoji:'💰', name:'경제·재테크', items:[
       { url:'https://m.blog.naver.com/joinjaang/223772410131',
         title:'연말정산 환급금 지급일·조회 방법 정리', who:'하우스마켓',
@@ -15268,7 +15393,7 @@ var CSVoice = (function () {
         why:'<b>아이와 보낸 오후를 시간 순서로 풀면서 주차·요금 같은 실제 정보를 괄호로 섞는</b> 생활 일기' }
     ]}
   };
-  var REF_ORDER = ['travel','selfhelp','economy','econ','novel','stock','living','revu','daily','cooking','parenting','hottem'];
+  var REF_ORDER = ['travel','selfhelp','economy','econ','life','novel','stock','living','revu','daily','cooking','parenting','hottem'];
   function refCount(){
     return REF_ORDER.reduce(function(a, k){ return a + ((REF[k] && REF[k].items) || []).length; }, 0);
   }
@@ -15552,6 +15677,36 @@ var CSVoice = (function () {
         symbols:['> 한 줄 요약(몇 배 차이)', '| 품목 | 국내가 | 직구가 | 차이 | 표', '📌 내 기준 3줄', '🙌 그래서 이렇게 삽니다'],
         voice:'"~인 셈", "~보다 쌌어요" 담백한 체험담. 감탄은 글당 두 번까지.',
         rules:['표시가와 실제 결제 총액이 다를 수 있음을 밝힌다', '인증·안전 문제가 있는 품목은 직구 추천에서 뺀다', '안 사본 제품을 써본 것처럼 쓰지 않는다']
+      }
+    },
+    /* 📰 생활정보 — 1·2·3번 프리셋 (2026-12-03, 카드 3의 실제 공개 글에서 구성 DNA만) */
+    life: {
+      1: {
+        id:'life', name:'또블리', label:'1번 또블리 스타일',
+        who:'후보를 같은 기준으로 나란히 놓고 체크리스트로 걸러 조건별 추천으로 닫는 스펙 비교 큐레이션형',
+        structure:['한 줄 결론 — 누구에게 맞는 선택인지','고르기 전 체크리스트 5개(항목마다 한 줄 이유)','후보 3~5개 스펙·가격 비교표(같은 기준)','상황별 추천 — 이 조건이면 이걸','가격·조건 확인 시점과 주의'],
+        rhythm:'짧은 문단 2~3문장. 표 앞에서 결론을 한 줄 먼저 말하고, 표 뒤에 해석 2문장을 붙인다.',
+        symbols:['> 한 줄 결론 인용구', '✔ 체크리스트 5개', '| 항목 | A | B | C | 표', '📌 이 조건이면 이걸'],
+        voice:'\"~입니다\", \"~가 유리합니다\" 담백한 안내체. 취향과 조건을 나눠 말한다.',
+        rules:['가격·스펙은 확인 시점을 붙인다', '안 써본 제품을 1인칭 사용 후기로 쓰지 않는다', '확인되지 않은 수치·인증을 만들지 않는다']
+      },
+      2: {
+        id:'life2', name:'경제그린', label:'2번 경제그린 스타일',
+        who:'대상·기간·금액·방법을 조건표로 먼저 주고 내 경우에 대입해 지금 할 일로 닫는 지원금·일정형',
+        structure:['한 줄 결론 — 무엇이 언제까지인지','조건표(대상 | 기간 | 금액 | 방법)','내 경우엔 — 조건 대입한 한 문단','지금 할 일 1·2·3','놓치기 쉬운 예외와 문의처'],
+        rhythm:'표 → 해석 2문장 → 불릿. 날짜는 연·월·일까지, 금액은 단위와 함께 쓴다.',
+        symbols:['> 한 줄 결론', '| 대상 | 기간 | 금액 | 방법 | 표', '✅ 해당 / ❌ 제외', '📅 마감일 강조'],
+        voice:'\"~하시면 됩니다\" 안내체. 조건을 단정하지 않고 “이 조건이면”으로 쓴다.',
+        rules:['마감이 지난 일정은 지났다고 밝힌다', '확인 못 한 금액·날짜는 [확인 필요]로 둔다', '작년 제도와 올해 제도를 섞지 않는다']
+      },
+      3: {
+        id:'life3', name:'도치맘', label:'3번 도치맘 스타일',
+        who:'준비물 → 1·2·3단계 → 자주 하는 실수로 이어지는 실용 꿀팁 3단계형',
+        structure:['한 줄 결론 — 무엇이 얼마나 편해지나','준비물(집에 있는 것 우선)','1·2·3단계 — 한 단계에 한 동작','자주 하는 실수와 주의','하기 전 / 하고 난 뒤 비교'],
+        rhythm:'한 단계는 두 문장 이내. 단계마다 “왜 이렇게 하는지” 한 줄을 붙인다.',
+        symbols:['> 결론 한 줄', '1️⃣ 2️⃣ 3️⃣ 단계', '📌 준비물', '✔ 전 / ✔ 후'],
+        voice:'\"~하면 돼요\", \"저는 이렇게 해요\" 말하듯 한 호흡. 과장 없이.',
+        rules:['효과·소요 시간은 확인된 범위에서만 쓴다', '없는 제품명·가격을 만들지 않는다', '안전 주의(재질·화상·어린이)를 빼지 않는다']
       }
     },
     /* 💰 경제·재테크 — 도서 서평(economy)과 분리한 기사·이슈용 양식 (2026-12-02)
@@ -17959,14 +18114,18 @@ var CSVoice = (function () {
           window.WVID.eviSlot({ slot: slot, indexLine: slotIndexLineCard(), supplyLine: slotSupplyCard() });
         }
       } catch (eEv) {}
+      var wvOk = !!(wv && wv.applied);
       if (sst){
         sst.className = 'slotstate ok';
         sst.innerHTML = def.icon + ' <b>' + esc(def.name + ' 시황') + '</b> 실측 준비됨 — 참고 자료 <b>' + charLen(mat.text) + '자</b> · 주제 자동 입력' +
-          (wv ? ' · 폭스시그널 공식 <b>' + esc(wv.name || '') + '</b>' + (vname ? ' · 성우 <b>' + esc(vname) + '</b>' : '') + ' · 미리보기 5컷 로드' : '');
+          (wvOk
+            ? ' · 폭스시그널 공식 <b>' + esc(wv.name || '') + '</b>' + (vname ? ' · 성우 <b>' + esc(vname) + '</b>' : '') + ' · 미리보기 5컷 로드'
+            : ' · ⏳ 오늘 이 시간대 대본 대기 중 — 옛 샘플은 자동으로 채우지 않습니다');
       }
       if (st) st.textContent = def.icon + ' ' + def.name + ' 재료 준비됨';
       toast(def.icon + ' ' + def.name + ' 실측으로 세팅했습니다' +
-        (wv ? ' — 폭스시그널 공식 ' + (wv.name || '') + ' · 5컷 미리보기까지' : '') + ' · [🎬 쇼츠 대본 생성]으로 바로 이어가세요.');
+        (wvOk ? ' — 폭스시그널 공식 ' + (wv.name || '') + ' · 5컷 미리보기까지' : ' · ⏳ 오늘 대본은 아직 없습니다(샘플 자동 채움 없음)') +
+        ' · [🎬 쇼츠 대본 생성]으로 바로 이어가세요.');
       return true;
       }).catch(function(e){
         if (st) st.textContent = '실패';
@@ -18413,10 +18572,10 @@ var CSVoice = (function () {
     var urls = [FEED_PATH, V2.ORIGIN + '/data/content_auto_latest.json'];
     /* 강제 새로고침(force)일 때는 캐시 버스터를 붙인다 — GitHub Pages(max-age=600)·Vercel 엣지 캐시·브라우저 캐시를
        모두 비껴가고 항상 최신 JSON을 받아온다. (?cb=타임스탬프 · 이미 쿼리가 있으면 &로 붙인다) */
-    if (force){
-      var cb = 'cb=' + Date.now();
-      urls = urls.map(function (u) { return u + (u.indexOf('?') < 0 ? '?' : '&') + cb; });
-    }
+    /* 🚫 캐시 — force 여부와 무관하게 항상 버스터를 붙인다(옛 슬롯이 남는 문제, 2026-12-03).
+       fetchJsonT 가 cache:'no-store' 를 이미 보내므로 브라우저·CDN 양쪽을 비껴간다. */
+    var cb = 'cb=' + Date.now();
+    urls = urls.map(function (u) { return u + (u.indexOf('?') < 0 ? '?' : '&') + cb; });
     function one(i){
       return fetchJsonT(urls[i], 9000).then(function (j) {
         if (!j || typeof j !== 'object') throw new Error('빈 초안');
@@ -18532,8 +18691,15 @@ var CSVoice = (function () {
     }
     try { shShowOut(script, '📥 피클 초안' + (s.formulaLabel ? ' · ' + s.formulaLabel : ''), { noOpen: !!quiet }); } catch (e) {}
     var wv = null;
+    /* 🛡️ 대본과 인포그래픽 모델의 기준일이 다르면 섞지 않는다 — 어제 모델로 오늘 대본 컷 그래프를 그리지 않는다(2026-12-03) */
+    var modelPick = (s.infographicModel || node.infographicModel || null);
+    if (modelPick && modelPick.date && node.date &&
+        String(modelPick.date).slice(0, 10) !== String(node.date).slice(0, 10)) {
+      try { modelPick = null; } catch (eMix) { modelPick = null; }
+      try { toast('이 대본과 인포그래픽 모델의 기준일이 달라 그래프 모델은 붙이지 않았습니다 — 대본 숫자만 씁니다.'); } catch (eMix2) {}
+    }
     try {
-      if (window.WVID && window.WVID.feed) wv = window.WVID.feed(slotKey, s.formulaKey, script, '피클 초안 · ' + feedSlotWord(slotKey), !!quiet, (s.infographicModel || node.infographicModel || null));
+      if (window.WVID && window.WVID.feed) wv = window.WVID.feed(slotKey, s.formulaKey, script, '피클 초안 · ' + feedSlotWord(slotKey), !!quiet, modelPick);
     } catch (e) { wv = null; }
     /* ⏱️ 이 초안의 슬롯으로 시간대 원클릭 템플릿도 자동 선택 — 버튼·시그니처 색·배지·다음 [⚡ 세팅]까지 같은 시간대로
        (직접 시간대를 고른 세션은 WVP_AUTO 가 꺼져 있어 건드리지 않는다) */
@@ -18802,6 +18968,7 @@ var CSVoice = (function () {
     selfhelp:  { icon: '📘', name: '도서 · 자기계발',         brand: '📘 도서' },
     economy:   { icon: '💹', name: '도서 · 경제',             brand: '💹 경제' },
     econ:      { icon: '💰', name: '경제·재테크',              brand: '💰 경제·재테크' },
+    life:      { icon: '📰', name: '생활정보',                 brand: '📰 폭스 생활정보' },
     revu:      { icon: '🎁', name: '리뷰',                     brand: '🎁 리뷰' },
     daily:     { icon: '☕', name: '일상·에세이',              brand: '☕ 일상·에세이' },
     novel:     { icon: '📖', name: '도서 · 소설',             brand: '🌙 다크 시네마' },
@@ -18880,6 +19047,8 @@ var CSVoice = (function () {
     selfhelp:'selfhelp', '도서자기계발':'selfhelp', '자기계발':'selfhelp', '책':'selfhelp', '독서':'selfhelp',
     economy:'economy', '도서경제':'economy',
     econ:'econ', '경제재테크':'econ', '경제':'econ', '재테크':'econ',
+    life:'life', '생활정보':'life', '폭스생활정보':'life', '여행라이프':'life',
+    shopping:'life', '쇼핑':'life', '쇼핑커넥트':'life', '쇼핑연결':'life',
     revu:'revu', '리뷰':'revu', '내돈내산':'revu', '체험단':'revu',
     daily:'daily', '일상에세이':'daily', '일상':'daily', '에세이':'daily', '일기':'daily',
     novel:'novel', '도서소설':'novel', '소설':'novel', '영화':'novel', '다크시네마':'novel', 'dark':'novel',
@@ -19161,6 +19330,7 @@ var CSVoice = (function () {
     }
     if (theme === 'hottem') return '지금 테마 <b>🏷️ SNS 핫템 가격비교</b> · <b>🐶 시바딜</b> 실측 핫템(국내 최저가 vs 직구)으로 주제·참고 자료·비교 양식을 채웁니다. 누를 때마다 다음 상품으로 바뀝니다.';
     if (theme === 'travel') return '지금 테마 <b>✈️ 여행(특가)</b> · <b>🐧 펭귄특가</b> 실측 30%↑ 특가로 주제·할인율/가격/조건·실가격 비교 양식을 채웁니다.';
+    if (theme === 'life') return '지금 테마 <b>📰 생활정보</b> · 지원금·일정·살림 비교 중 고른 세부 성격(지원금·혜택 / 일정·행사 / 육아·살림 / 꿀팁)의 뼈대로 주제·참고 자료·양식을 세팅합니다.';
     var n = pickOf(theme), st = styleOf(theme, n);
     return '지금 테마 <b>' + m.icon + ' ' + esc(m.name) + '</b> · ' + (st ? esc((n === 4 ? '4번 내 양식' : n + '번 ' + (st.name || ''))) : '기본 양식') +
       '의 구조·호흡·기호·도입 훅·사진 자리를 <b>[📋 이 테마 참고 틀]</b>에 올리고 <b>[🤖 AI 본문 생성]</b> 자리로 이동합니다.';
@@ -19171,7 +19341,7 @@ var CSVoice = (function () {
     var h = '';
     REF_ORDER.forEach(function (k) {
       var t = REF[k] || {};
-      var short = { travel: '여행', selfhelp: '자기계발', economy: '경제 책', econ: '경제·재테크', novel: '소설', stock: '주식', living: '생활', revu: '리뷰', daily: '일상', cooking: '요리', parenting: '육아', hottem: 'SNS핫템' }[k] || t.name || k;
+      var short = { travel: '여행', selfhelp: '자기계발', economy: '경제 책', econ: '경제·재테크', life: '생활정보', novel: '소설', stock: '주식', living: '생활', revu: '리뷰', daily: '일상', cooking: '요리', parenting: '육아', hottem: 'SNS핫템' }[k] || t.name || k;
       h += '<button type="button" class="bat" data-bat="' + k + '" aria-pressed="false">' + esc(t.emoji || '📝') + ' ' + esc(short) + '</button>';
     });
     host.innerHTML = h;
@@ -20002,7 +20172,7 @@ var CSVoice = (function () {
        · deals/revu = data/*.json 실측을 먼저 읽고, 검색어가 있으면 API를 더한다.
        ================================================================== */
     var LC5_ORIGIN = 'https://stock-dashboard-live-bice.vercel.app';
-    var LC5_THEME_NAME = { economy:'경제 책', selfhelp:'자기계발', hottem:'SNS 핫템 가격비교', living:'생활지혜', travel:'여행(특가)', daily:'일상·에세이', econ:'경제·재테크', revu:'리뷰' };
+    var LC5_THEME_NAME = { economy:'경제 책', selfhelp:'자기계발', hottem:'SNS 핫템 가격비교', living:'생활지혜', travel:'여행(특가)', daily:'일상·에세이', econ:'경제·재테크', revu:'리뷰', life:'생활정보', shopping:'쇼핑 커넥트' };
     var LC5_DEF = {
       econ: { label:'경제·재테크', emoji:'💰', theme:'econ', tone:'정보 전달 전문가 톤', struct:'비교분석형',
         ph:'예) 연말정산 환급금, 12월에 확인할 것',
@@ -20020,17 +20190,23 @@ var CSVoice = (function () {
         ph:'예) 체험단으로 받은 텀블러 2주 써보니',
         btn:'🔍 오늘의 리뷰 후보 찾기',
         q:['체험단 후기 쓸 때 꼭 넣는 항목','주방 살림템 3주 실사용','아이 간식 내돈내산','가전 3주 써본 장단점'] },
-      travel: { label:'여행·라이프', emoji:'✈️', theme:'travel', tone:'친근한 육아/생활 구어체', struct:'체크리스트형',
-        ph:'예) 12월 아이와 당일치기 눈꽃 나들이',
-        btn:'🔍 오늘의 여행·라이프 후보 찾기',
-        q:['12월 아이와 눈꽃 나들이','실내 키즈 명소 3곳','온천 가족 여행 준비물','주차·입장료까지 정리'] },
+      /* 📰 폭스 생활정보 (2026-12-03 — 「여행·라이프」를 전면 개편) */
+      life: { label:'폭스 생활정보', emoji:'📰', theme:'life', tone:'정보 전달 전문가 톤', struct:'지원금·혜택 조건표형',
+        ph:'예) 12월에 신청할 정부 지원금 3가지',
+        btn:'🔍 오늘의 생활정보 후보 찾기',
+        q:['12월에 신청할 정부 지원금','연말정산·건강검진 일정','이번 주말 전국 축제·행사','아기 이유식·기저귀 비교'] },
+      /* 🛍️ 쇼핑 커넥트 — 칩 줄에는 넣지 않고 전용 영역(shopConn)에서 고른다. 양식은 생활정보(life)를 그대로 쓴다. */
+      shopping: { label:'쇼핑 커넥트', emoji:'🛍️', theme:'life', tone:'객관 스펙·가격 비교 큐레이션 톤', struct:'고민 상황 → 체크포인트 → 스펙·가격 비교 → 상황별 추천',
+        ph:'예) 아기 치약 6종 실제 판매가 비교',
+        btn:'🛍️ 인기 상품 찾기',
+        q:['아기 치약 비교','반찬 배달 가격','아기 바디워시','가습기 추천'] },
       /* ☕ 원클릭 일상글 — 한 줄 메모만 적으면 오늘 실제 소식으로 사실을 맞춰 따뜻한 1인칭 에세이를 쓴다 */
       daily: { label:'일상·에세이', emoji:'☕', theme:'daily', tone:'감성 스토리텔링 톤', struct:'톡·대화체형',
         ph:'예) 어제 대한민국 축구경기 져서 아쉬움',
         btn:'☕ 오늘의 일상 후보 찾기', newsBtn:'☕ 오늘의 일상 후보',
         q:['어제 대한민국 축구경기 져서 아쉬움','오늘 아이들과 동탄 호수공원 산책','비 오는 일요일 오후에','퇴근길에 본 노을'] }
     };
-    var LC5_ORDER = ['econ','book','deals','revu','travel','daily'];
+    var LC5_ORDER = ['econ','book','deals','revu','life','daily'];
     var LC5_FOX = {
       hello:{ file:'official_1.png', label:'안녕!' },
       best:{ file:'official_2.png', label:'최고👍' },
@@ -20051,6 +20227,8 @@ var CSVoice = (function () {
     };
     var KEY_LC5 = 'content_lc5_active_v1';
     var LC5 = { key: lsGet(KEY_LC5, ''), items: [], at: 0, busy: false, src: '' };
+    /* 🔁 옛 카테고리 키(travel = 여행·라이프)는 생활정보로 옮긴다(2026-12-03) */
+    if (LC5.key === 'travel') { LC5.key = 'life'; lsSet2(KEY_LC5, 'life'); }
 
     function lc5Def(k){ return LC5_DEF[k] || null; }
     function lc5Base(){ try { return (window.CSAI && typeof window.CSAI.run === 'function') ? LC5_ORIGIN : ''; } catch(e){ return ''; } }
@@ -20104,6 +20282,8 @@ var CSVoice = (function () {
     function lc5Sync(soft){
       var d = lc5Def(LC5.key);
       var sb = q('#lc5SearchBtn'), qi = q('#lc5Q'), tp = q('#topic'), tq = q('#topicQuick'), nx = q('#lc5Now');
+      /* 🔔 카테고리 변경 알림 — 생활정보 세부 성격·폭스 이미지·쇼핑 영역이 이 이벤트를 듣는다(2026-12-03) */
+      try { window.dispatchEvent(new CustomEvent('lc5:change', { detail: { key: LC5.key, def: d || null } })); } catch (eEv) {}
       if (!d){
         if (nx) nx.textContent = '아직 안 고름';
         return;
@@ -20113,7 +20293,7 @@ var CSVoice = (function () {
       if (tp) tp.placeholder = d.ph;
       if (tq) tq.innerHTML = d.q.map(function(x){ return '<button class="qchip" type="button" data-topic="' + esc(x) + '">' + esc(x) + '</button>'; }).join('');
       var tn5 = LC5_THEME_NAME[d.theme] || d.theme;
-      if (nx) nx.textContent = d.emoji + ' ' + d.label + (tn5 && tn5 !== d.label ? ' · ' + tn5 : '');
+      if (nx) nx.textContent = d.emoji + ' ' + d.label + (tn5 && tn5 !== d.label && d.label.indexOf(tn5) < 0 ? ' · ' + tn5 : '');
       /* 블로그 양식·테마 칩 + 양식(스타일)까지 실제로 그 테마로 옮긴다 — 카테고리가 있으면 soft 여도 옮긴다 */
       lc5ApplyTheme(d.theme);
       var tone = q('#lifeTone'), st = q('#lifeStruct'), rnd = q('#lifeStructRand'), now = q('#lifeStructNow');
@@ -20676,6 +20856,8 @@ var CSVoice = (function () {
 
     window.CS2_LC5 = {
       current: function(){ return LC5.key; },
+      /* 특정 카테고리로 확정(쇼핑 커넥트 영역이 호출) — 이미 그 카테고리면 아무 것도 하지 않는다 */
+      set: function(k){ try { if (k && lc5Def(k) && LC5.key !== k){ lc5Pick(k); return true; } return LC5.key === k; } catch(eSet){ return false; } },
       def: function(){ return lc5Def(LC5.key); },
       pick: lc5Pick,
       deselect: function(quiet){ return lc5Desel(quiet !== false); },
@@ -28319,9 +28501,32 @@ var CSVoice = (function () {
   }
   /* ③ 0~1.0초 오늘 날짜 스탬프 — 쿵 찍혔다가 자연스럽게 사라진다 */
   var FX_SLOT_SHORT = { '1': '장전', '2': '점심', '3': '마감', '4': '애프터', '5': '속보' };
+  /* 📅 배지 날짜는 '지금'이 아니라 불러온 슬롯의 날짜다(2026-12-03).
+     · 순서: spec.sig.date(피클 초안의 슬롯 날짜) → spec.slotDate → 인포그래픽 모델 date → 없으면 날짜를 찍지 않는다.
+     · 예전엔 new Date() 라서 어제(12/02) 애프터 대본이 오늘(12/03) 배지로 나왔다. */
+  function fxSlotDate() {
+    try {
+      var sp = S.spec || {};
+      var cand = (sp.sig && sp.sig.date) || sp.slotDate || (S.model && S.model.date) || '';
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(cand));
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    } catch (e) {}
+    return null;
+  }
+  function fxSlotShortName() {
+    try {
+      var sl = String(((S.spec && S.spec.sig && S.spec.sig.slot) || ''));
+      var map = { pre: '장전', lunch: '점심', noon: '점심', close: '마감', after: '애프터',
+        weekend: '주말', dict: '사전', review: '오답노트', urgent: '속보' };
+      if (map[sl]) return map[sl];
+    } catch (e) {}
+    return FX_SLOT_SHORT[formulaKey('fox')] || '시황';
+  }
   function fxStampLabel() {
-    var d = new Date();
-    return '🦊 ' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' + (FX_SLOT_SHORT[formulaKey('fox')] || '시황');
+    var d = fxSlotDate();
+    var slot = fxSlotShortName();
+    if (!d) return '🦊 ' + slot;                  /* 날짜를 모르면 오늘을 찍지 않는다 */
+    return '🦊 ' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' + slot;
   }
   function drawDateStamp(ctx, t) {
     if (!(t <= 1.0)) return;
@@ -28520,8 +28725,8 @@ var CSVoice = (function () {
     try { ctx.letterSpacing = on ? '-1.5px' : '0px'; } catch (e) {}
   }
   function fxDateLabel() {
-    var d = new Date();
-    return pad(d.getMonth() + 1) + '/' + pad(d.getDate());
+    var d = fxSlotDate();
+    return d ? (pad(d.getMonth() + 1) + '/' + pad(d.getDate())) : '';   /* 모르면 빈 값 — 오늘 날짜를 지어내지 않는다 */
   }
   function fxHero(idx, n) { return idx === 0 || idx === n - 1 || n <= 2; }
 
@@ -29658,7 +29863,8 @@ var CSVoice = (function () {
     rec(SAFE.x, y + h / 2 - 7, 14, 14, 'fx-brand-dot');
     var f = '900 30px ' + FF;
     var bw0 = txLine(ctx, '폭스시그널', SAFE.x + 26, y + h / 2 + 1, f, '#FFFFFF', 'left', 'fx-brand-text');
-    var dlab = fxDateLabel() + ' ' + (FX_SLOT_SHORT[formulaKey('fox')] || '시황');
+    var dl0 = fxDateLabel();
+    var dlab = (dl0 ? dl0 + ' ' : '') + fxSlotShortName();
     var dfont = '800 21px ' + FF;
     txLine(ctx, dlab, SAFE.x + 26 + bw0 + 16, y + h / 2 + 1, dfont, 'rgba(226,232,240,.66)', 'left', 'fx-date');
     /* 우 — 진행 분수 · 시간대 배지(오렌지) · 위험 게이지 */
@@ -29979,7 +30185,7 @@ var CSVoice = (function () {
   }
   function imSummary(ctx, ic, x, y, w, h) {
     var inner = imCard(ctx, x, y, w, h, ic.title || '오늘의 한 장', ic.note || '');
-    var rows = (ic.rows || []).slice(0, 4);
+    var rows = imListOf(ic.rows).slice(0, 4).map(function (r) { return imObjOf(r, 'k'); });
     if (!rows.length) return false;
     var footH = ic.foot ? 48 : 0, gap = 12, n = rows.length, lines = Math.ceil(n / 2);
     var tw = Math.round((inner.w - gap) / 2);
@@ -30002,7 +30208,7 @@ var CSVoice = (function () {
   }
   function imSupply(ctx, ic, x, y, w, h) {
     var inner = imCard(ctx, x, y, w, h, ic.title || '수급 대결 — 외인·기관 vs 개인', ic.note || '');
-    var tug = ic.tug || {}, rows = (ic.rows || []).slice(0, 3);
+    var tug = imObjOf(ic.tug || {}, 'buyLabel'), rows = imListOf(ic.rows).slice(0, 3).map(function (r) { return imObjOf(r, 'who'); });
     var footH = ic.foot ? 50 : 0;
     txLine(ctx, '사는 쪽 ' + (tug.buyLabel || ''), inner.x, inner.y + 10, '900 19px ' + FF, IM.up, 'left', 'im-tug-bl');
     txLine(ctx, '파는 쪽 ' + (tug.sellLabel || ''), inner.x + inner.w, inner.y + 10, '900 19px ' + FF, IM.down, 'right', 'im-tug-sl');
@@ -30029,9 +30235,38 @@ var CSVoice = (function () {
     imFoot(ctx, inner, ic.foot);
     return true;
   }
+  /* 🛡️ 인포그래픽 모델 타입 방어(2026-12-03) — 문자열/객체 혼용·항목 누락에도 카드가 백지가 되지 않게 */
+  function imListOf(v) {
+    if (Array.isArray(v)) return v;
+    if (v == null || v === '') return [];
+    return [v];
+  }
+  function imObjOf(v, key) {
+    if (v && typeof v === 'object') return v;
+    var o = {};
+    o[key || 'title'] = String(v == null ? '' : v);
+    return o;
+  }
+  function imLineText(v) {
+    if (v && typeof v === 'object') return String(v.text || v.label || v.name || v.cond || v.title || '');
+    return String(v == null ? '' : v);
+  }
+  /* 그리다 실패해도 컷 자리를 비우지 않는다 — 최소 카드(제목·안내·꼬리말)로 대체 */
+  function imErrorCard(ctx, ic, x, y, w, h, err) {
+    try {
+      var inner = imCard(ctx, x, y, w, h, String((ic && ic.title) || '이 컷 그림을 그리지 못했습니다'), String((ic && ic.note) || ''));
+      var t = '모델 데이터 형식이 달라 그림 일부를 줄였습니다 — 대본 숫자는 그대로입니다';
+      var f = fitText(ctx, t, { w: inner.w, h: 44, base: 20, min: 12, weight: 800, lh: 1.24 });
+      for (var k = 0; k < f.lines.length && k < 2; k++) {
+        txLine(ctx, f.lines[k], inner.x, inner.y + 34 + k * f.lineH, f.font, IM.sub, 'left', 'im-err-t');
+      }
+      if (ic && ic.foot) imFoot(ctx, inner, String(ic.foot));
+    } catch (e2) {}
+    return false;
+  }
   function imThemes(ctx, ic, x, y, w, h) {
     var inner = imCard(ctx, x, y, w, h, ic.title || '오늘 돈이 몰린 주도 테마 Top 4', ic.note || '');
-    var list = (ic.themes || []).slice(0, 4);
+    var list = imListOf(ic.themes).slice(0, 4).map(function (t) { return imObjOf(t, 'name'); });
     if (!list.length) return false;
     var footH = ic.foot ? 44 : 0, rowH = (inner.h - footH) / list.length;
     var maxE = 1, pal = ['#F97316', '#EA580C', '#FB923C', '#FDBA74'];
@@ -30057,16 +30292,24 @@ var CSVoice = (function () {
   }
   function imGroupCol(ctx, list, x, y, w, h, head, upSide) {
     var col = upSide ? IM.up : IM.down;
-    panel(ctx, x, y, w, h, 16, upSide ? '#FFF1F2' : '#EFF6FF', upSide ? '#FECDD3' : '#BFDBFE', 1.5, 'im-rg-col');
+    panel(ctx, x, y, w, h, 16, upSide ? '#FFF1F2' : '#E6F0FF', upSide ? '#FECDD3' : '#BFDBFE', 1.5, 'im-rg-col');
     txLine(ctx, head, x + 16, y + 26, '900 19px ' + FF, col, 'left', 'im-rg-head');
+    /* 🛡️ 모델이 흔들려도 카드가 통째로 사라지지 않게(2026-12-03):
+       · out/in 이 배열이 아니면 빈 배열 · 항목이 문자열이면 group 으로 감싼다
+       · g.stocks 가 문자열("기술 -0.89% · SOX -2.59%")로 와도 .map 으로 터지지 않는다 */
+    if (!Array.isArray(list)) list = (list == null || list === '') ? [] : [list];
+    list = list.map(function (g) { return (g && typeof g === 'object') ? g : { group: String(g == null ? '' : g) }; });
     var n = Math.max(1, list.length), rowH = (h - 46) / n;
     list.forEach(function (g, i) {
       var ry = y + 42 + i * rowH, ch = rowH - 8;
       panel(ctx, x + 10, ry, w - 20, ch, 12, '#FFFFFF', IM.edge, 1, 'im-rg-card');
       var pw = imPct(g.pct);
-      txLine(ctx, g.tag || '', x + 22, ry + 24, '900 20px ' + FF, IM.ink, 'left', 'im-rg-tag');
+      var titleTxt = g.tag || g.group || '';
+      txLine(ctx, titleTxt, x + 22, ry + 24, '900 20px ' + FF, IM.ink, 'left', 'im-rg-tag');
       if (pw) txLine(ctx, pw, x + w - 22, ry + 24, '900 19px ' + FF, imCol(g.pct), 'right', 'im-rg-pct');
-      var st = (g.stocks || []).map(function (s) { return s.name + ' ' + imPct(s.pct); }).join(' · ');
+      var st = Array.isArray(g.stocks)
+        ? g.stocks.map(function (s) { return (s && typeof s === 'object') ? (s.name + ' ' + imPct(s.pct)) : String(s == null ? '' : s); }).join(' · ')
+        : String(g.stocks == null ? '' : g.stocks);
       var sy1 = ry + Math.round(ch * .52), sy2 = ry + Math.round(ch * .76);
       var sf = fitText(ctx, st, { w: w - 44, h: 26, base: 16, min: 11, weight: 800, lh: 1.1 });
       txLine(ctx, sf.lines[0] || '', x + 22, sy1, sf.font, IM.sub, 'left', 'im-rg-stk');
@@ -30079,21 +30322,24 @@ var CSVoice = (function () {
   function imRotation(ctx, ic, x, y, w, h) {
     panel(ctx, x, y, w, h, 22, IM.card, IM.edge, 2, 'im-rot-card');
     panel(ctx, x + 18, y + 18, w - 36, 54, 14, '#0F172A', null, 0, 'im-rot-banner');
-    var bf = fitText(ctx, ic.summary || '', { w: w - 66, h: 32, base: 21, min: 13, weight: 900, lh: 1.1 });
+    /* 배너 문구 — summary 가 없으면 foot · title 순서로 폴백(빈 검정 바 방지, 2026-12-03) */
+    var bannerTxt = ic.summary || ic.foot || ic.title || '';
+    var bf = fitText(ctx, bannerTxt, { w: w - 66, h: 32, base: 21, min: 13, weight: 900, lh: 1.1 });
     txLine(ctx, bf.lines[0] || '', x + 34, y + 45, bf.font, '#FFFFFF', 'left', 'im-rot-banner-t');
     var colW = Math.round((w - 36 - 16) / 2), top = y + 86, colH = h - 104;
     /* 11/25 — 상단 제목·배너 화살표(빠짐 → 유입)와 같은 방향으로 통일:
        왼쪽 = 빠지는 쪽(약세) · 오른쪽 = 받는 쪽(강세) */
     imGroupCol(ctx, ic.out || [], x + 18, top, colW, colH, '빠지는 쪽 (약세)', false);
-    imGroupCol(ctx, ic['in'] || [], x + 18 + colW + 16, top, colW, colH, '받는 쪽 (강세)', true);
+    imGroupCol(ctx, ic['in'] || ic.into || [], x + 18 + colW + 16, top, colW, colH, '받는 쪽 (강세)', true);
     return true;
   }
   function imList(ctx, items, x, y, w, h, head, bg, edge, col) {
     panel(ctx, x, y, w, h, 16, bg, edge, 1.5, 'im-list-col');
     txLine(ctx, head, x + 16, y + 26, '900 20px ' + FF, col, 'left', 'im-list-head');
+    items = imListOf(items);
     var n = Math.max(1, Math.min(4, items.length)), rowH = (h - 44) / n;
     for (var i = 0; i < n; i++) {
-      var t = String(items[i] || '').replace(/<[^>]+>/g, '');
+      var t = imLineText(items[i]).replace(/<[^>]+>/g, '');
       var f = fitText(ctx, t, { w: w - 34, h: rowH - 12, base: Math.min(21, Math.round(rowH * 0.26)), min: 12, weight: 700, lh: 1.24 });
       var y0 = y + 44 + i * rowH + (rowH - f.height) / 2;
       for (var k = 0; k < f.lines.length; k++) {
@@ -30106,15 +30352,15 @@ var CSVoice = (function () {
     txLine(ctx, ic.title || '지금 이 시간의 행동 원칙', x + 22, y + 34, '900 23px ' + FF, IM.ink, 'left', 'im-act-title');
     if (ic.note) txLine(ctx, ic.note, x + w - 22, y + 34, '800 17px ' + FF, IM.sub, 'right', 'im-act-note');
     var top = y + 58, colW = Math.round((w - 44 - 14) / 2), colH = h - 74;
-    imList(ctx, ic.dont || [], x + 22, top, colW, colH, '✕ 하지 말 것', '#FEF2F2', '#FECDD3', IM.red);
-    imList(ctx, ic.do || [], x + 22 + colW + 14, top, colW, colH, '✓ 할 것', '#ECFDF5', '#A7F3D0', IM.green);
+    imList(ctx, imListOf(ic.dont).map(imLineText), x + 22, top, colW, colH, '✕ 하지 말 것', '#FEF2F2', '#FECDD3', IM.red);
+    imList(ctx, imListOf(ic.do).map(imLineText), x + 22 + colW + 14, top, colW, colH, '✓ 할 것', '#ECFDF5', '#A7F3D0', IM.green);
     return true;
   }
   function imSignals(ctx, ic, x, y, w, h) {
     panel(ctx, x, y, w, h, 22, IM.card, IM.edge, 2, 'im-sig-card');
     txLine(ctx, ic.title || '전환 신호 ①·②', x + 22, y + 34, '900 23px ' + FF, IM.ink, 'left', 'im-sig-title');
     if (ic.note) txLine(ctx, ic.note, x + w - 22, y + 34, '800 17px ' + FF, IM.sub, 'right', 'im-sig-note');
-    var list = (ic.signals || []).slice(0, 2), top = y + 58, noteH = ic.foot ? 66 : 0;
+    var list = imListOf(ic.signals).slice(0, 2).map(function (s) { return imObjOf(s, 'label'); }), top = y + 58, noteH = ic.foot ? 66 : 0;
     var rowH = (h - 58 - noteH - 12 * (Math.max(1, list.length) - 1)) / Math.max(1, list.length);
     list.forEach(function (s, i) {
       var ry = top + i * (rowH + 12);
@@ -30137,12 +30383,12 @@ var CSVoice = (function () {
   function imConclusion(ctx, ic, x, y, w, h) {
     panel(ctx, x, y, w, h, 22, IM.card, IM.edge, 2, 'im-con-card');
     txLine(ctx, ic.title || '오늘의 결론', x + 22, y + 34, '900 23px ' + FF, IM.ink, 'left', 'im-con-title');
-    var lines = (ic.lines || []).slice(0, 4), footH = ic.foot ? 72 : 0;
+    var lines = imListOf(ic.lines).slice(0, 4), footH = ic.foot ? 72 : 0;
     var rowH = Math.min(132, (h - 74 - footH) / Math.max(1, lines.length));
     lines.forEach(function (t, i) {
       var ry = y + 62 + i * rowH;
       panel(ctx, x + 22, ry + 10, 10, 10, 5, IM.orange, null, 0, 'im-con-dot');
-      var f = fitText(ctx, String(t).replace(/<[^>]+>/g, ''), { w: w - 70, h: rowH - 14, base: 22, min: 13, weight: 800, lh: 1.26 });
+      var f = fitText(ctx, imLineText(t).replace(/<[^>]+>/g, ''), { w: w - 70, h: rowH - 14, base: 22, min: 13, weight: 800, lh: 1.26 });
       for (var k = 0; k < f.lines.length; k++) {
         txLine(ctx, f.lines[k], x + 46, ry + 16 + k * f.lineH + f.lineH / 2, f.font, IM.ink, 'left', 'im-con-t');
       }
@@ -30157,15 +30403,20 @@ var CSVoice = (function () {
   }
   function drawInfoCut(ctx, ic, x, y, w, h) {
     if (!ic || h < 260 || w < 320) return false;
-    var r = ic.role;
-    if (r === 'summary') return imSummary(ctx, ic, x, y, w, h);
-    if (r === 'supply') return imSupply(ctx, ic, x, y, w, h);
-    if (r === 'themes') return imThemes(ctx, ic, x, y, w, h);
-    if (r === 'rotation') return imRotation(ctx, ic, x, y, w, h);
-    if (r === 'action') return imAction(ctx, ic, x, y, w, h);
-    if (r === 'signals') return imSignals(ctx, ic, x, y, w, h);
-    if (r === 'conclusion') return imConclusion(ctx, ic, x, y, w, h);
-    return false;
+    /* 🛡️ 모델이 흔들려도 이 컷만 대체 카드로 그리고 나머지 프레임(자막·푸터)은 계속 그린다(2026-12-03) */
+    try {
+      var r = ic.role;
+      if (r === 'summary') return imSummary(ctx, ic, x, y, w, h);
+      if (r === 'supply') return imSupply(ctx, ic, x, y, w, h);
+      if (r === 'themes') return imThemes(ctx, ic, x, y, w, h);
+      if (r === 'rotation') return imRotation(ctx, ic, x, y, w, h);
+      if (r === 'action') return imAction(ctx, ic, x, y, w, h);
+      if (r === 'signals') return imSignals(ctx, ic, x, y, w, h);
+      if (r === 'conclusion') return imConclusion(ctx, ic, x, y, w, h);
+      return false;
+    } catch (e) {
+      return imErrorCard(ctx, ic, x, y, w, h, e);
+    }
   }
 
   function drawFoxVisual(ctx, spec, cut, idx, pose, hero) {
@@ -30176,7 +30427,9 @@ var CSVoice = (function () {
     /* 📊 인포그래픽 모델이 있으면 자막 추측 없이 그 역할의 그래프를 그대로 그린다 */
     var ick = imCut(idx);
     if (ick) {
-      if (!drawInfoCut(ctx, ick, g.x, g.y, vw, g.h)) drawListCard(ctx, cut, g.x, g.y, vw, g.h, FX_LIST_PAL);
+      var okIm = false;
+      try { okIm = drawInfoCut(ctx, ick, g.x, g.y, vw, g.h); } catch (eIm) { okIm = false; }
+      if (!okIm) { try { drawListCard(ctx, cut, g.x, g.y, vw, g.h, FX_LIST_PAL); } catch (eLc) {} }
       if (hero) drawFox(ctx, pose, SAFE.r - 340, g.y + Math.round((g.h - 340) / 2), 340);
       return;
     }
@@ -30372,7 +30625,11 @@ var CSVoice = (function () {
   function drawFoxIdle(ctx) {
     foxLoad();
     moSet(2.2, 2.2);
-    var sp = sampleFor('fox', formulaKey('fox'));
+    /* ⏳ 대기 상태에서는 옛 샘플 수치를 그리지 않는다 — '대본 대기' 카드만(2026-12-03) */
+    var waiting = !!S.waiting || !S.sampleLoaded;
+    var sp = waiting
+      ? { hook_title: '대본 대기 중', highlight_words: [], cuts: [{ text: '⏳ 오늘 이 시간대 대본을 기다리는 중입니다' }] }
+      : sampleFor('fox', formulaKey('fox'));
     var spec = { hookTitle: sp.hook_title, watermark: '', words: sp.highlight_words || [], badge: '' };
     var cut = { text: sp.cuts[0].text, tts: sp.cuts[0].tts_text || sp.cuts[0].text, hook: sp.hook_title, idx: 0, dur: 5, start: 0 };
     var pose = foxAuto(cut, 0);
@@ -30387,7 +30644,9 @@ var CSVoice = (function () {
     drawFoxCaption(ctx, cut, .72, spec, 0, sp.cuts.length);
     drawFoxFoot(ctx, spec, cut);
     drawFoxTicker(ctx, spec, cut, { hook: sp.cuts[1] ? sp.cuts[1].hook : '' });
-    txLine(ctx, '샘플 미리보기 · [🧪 샘플로 바로 만들기] → 이 ' + sp.cuts.length + '컷 그대로 녹화', CW / 2, SAFE.b + 74,
+    txLine(ctx, waiting
+        ? '⏳ 오늘 해당 시간대 대본 대기 중 · [📥 피클 최신 초안]으로 불러오세요'
+        : '샘플 미리보기 · [🧪 샘플로 바로 만들기] → 이 ' + sp.cuts.length + '컷 그대로 녹화', CW / 2, SAFE.b + 74,
       '800 27px ' + FF, 'rgba(16,32,47,.55)', 'center', 'fx-note');
     txLine(ctx, '폭스시그널 · 고밀도 리서치 노트 그리드 · 1080 × 1920', CW / 2, SAFE.b + 120,
       '700 24px ' + FF, 'rgba(16,32,47,.40)', 'center', 'fx-note2');
@@ -34009,6 +34268,8 @@ var CSVoice = (function () {
       if (sigOb) spec.badge = sigOb;
     }
     S.spec = spec;
+    S.waiting = false;      /* 대본이 올라오면 '대기' 상태 해제(2026-12-03) */
+    S.sampleLoaded = false; /* 실제 대본이 올라오면 예시 미리보기 표시도 해제 */
     S.foxPose = {};
     S.poses = {};
     var pv = previewCuts(spec);
@@ -34329,15 +34590,13 @@ var CSVoice = (function () {
     var lbl = fd0 ? ('샘플 · ' + nm0 + ' ' + rf.tag) : '샘플 5컷';
     var applied = adoptSpec(sp, lbl);
     if (!applied) return null;
-    /* 🖼️ 샘플은 예시 수치다 — 오늘 자동 생성본이 있으면 썸네일 머리글(제목·해시태그·날짜/슬롯)만
-       오늘 실제 초안으로 맞춘다. 대본 컷은 샘플 그대로 두고, 그 사이 다른 대본이 올라오면 덮지 않는다. */
-    try {
-      /* 같은 시간대의 오늘자 초안이 있을 때만 — 샘플은 그 시간대의 대역이므로 제목도 그 슬롯 것으로 */
-      var want = SIG_KEY_SLOT[formulaKey(fd0)] || '';
-      if (want && window.CS2_FEED_SIG && window.WVID && window.WVID.sigStamp) {
-        window.CS2_FEED_SIG(want).then(function (d) { if (d) window.WVID.sigStamp(d, applied); });
-      }
-    } catch (eSigS) {}
+    /* 🛑 샘플은 '예시 수치'다 — 오늘 날짜·슬롯 배지를 절대 덮어씌우지 않는다(2026-12-03).
+       예전에는 오늘자 초안의 제목·날짜를 샘플에 찍어 "12/03 장전" 배지 + 옛 4,869.96 문장이 한 화면에 섞였다.
+       오늘 대본은 [📥 피클 최신 초안]·시간대 1클릭이 '실제 초안'으로 따로 올린다. */
+    S.sampleLoaded = true;                            /* 🧪 버튼으로 명시적으로 올린 샘플일 때만 idle 미리보기에 쓴다 */
+    S.model = null;                                   /* 샘플에 인포그래픽 모델을 붙이지 않는다 */
+    try { if (S.spec) S.spec.sig = null; } catch (eSigS) {}
+    try { sigStampClear(); } catch (eSigC) {}
     var ta = $('#wvPasteTa'); if (ta) ta.value = '';   /* 샘플로 바꿨으니 이전에 붙여 둔 글은 비운다 */
     renderPasteList(applied);
     pasteSay(fd0
@@ -34353,6 +34612,22 @@ var CSVoice = (function () {
      · 쇼츠 스튜디오/영상 생성기의 4버튼이 이 함수를 부른다.
      · 디자인은 🦊 폭스시그널로, 공식은 그 시간대(1 장전 / 2 점심 / 3 정규마감 / 4 애프터장)로 바꾸고
        그 공식의 5컷 샘플을 미리보기에 올린다. 성우·말 속도는 이 컨셉의 고정값(없으면 기본 현수 1.20x)을 그대로 쓴다. */
+  /* ⏳ 대본 대기 — 미리보기·모델·썸네일 머리글을 비워 옛 대본이 새 날짜 배지와 섞이지 않게 한다 */
+  function clearScriptForWait(){
+    try {
+      S.model = null;
+      S.cuts = [];
+      S.total = 0;
+      S.spec = null;
+      S.waiting = true;
+      S.sampleLoaded = false;
+      try { sigStampClear(); } catch (e1) {}
+      try { renderPasteList(null); } catch (e2) {}
+      var ta = $('#wvPasteTa'); if (ta) ta.value = '';
+      try { redraw(); } catch (e3) {}
+      try { syncUi(); } catch (e4) {}
+    } catch (e) {}
+  }
   function slotApply(slot) {
     var map = { pre: '1', noon: '2', close: '3', after: '4', dict: '6', review: '7', weekend: '8' };
     var k = map[slot] || '1';
@@ -34367,10 +34642,19 @@ var CSVoice = (function () {
     }
     saveCfg();
     syncUi();
-    var applied = loadSample();
+    /* ⏳ 2026-12-03 — 장전·점심·정규마감·애프터는 '오늘 그 슬롯의 실제 대본'이 있을 때만 채운다.
+       없으면 옛 샘플(4,869.96 …)을 자동으로 올리지 않고 대기 안내만 남긴다(예시는 [🧪 샘플로 바로 만들기]). */
+    var isMarket = (k === '1' || k === '2' || k === '3' || k === '4');
+    var applied = null;
+    if (isMarket) {
+      clearScriptForWait();
+      pasteSay('⏳ <b>오늘 ' + esc(formulaName() || '해당 시간대') + ' 대본 대기 중</b> — 피클이 이 시간대 초안을 만들면 <b>[📥 피클 최신 초안]</b>으로 들어옵니다. 옛 샘플 수치는 자동으로 채우지 않습니다(예시는 <b>[🧪 샘플로 바로 만들기]</b>).', 'wait');
+    } else {
+      applied = loadSample();   /* 📘 30초 사전·📊 주간 오답노트·🗞️ 주말 뉴스는 기록·용어 글이라 샘플(예시) 사용 */
+    }
     var vName = '';
     try { vName = voiceShort(S.cfg.voice) + ' ' + clampSpeed(S.cfg.speed).toFixed(2) + 'x'; } catch (e) { vName = ''; }
-    return { key: k, name: formulaName(), tag: formulaTag(), voice: vName, applied: !!applied };
+    return { key: k, name: formulaName(), tag: formulaTag(), voice: vName, applied: !!applied, waiting: isMarket };
   }
 
   /* ---------- 📥 피클 초안 — 폭스시그널 + 그 슬롯 공식 + 대본 컷 분할 ----------
@@ -34587,7 +34871,7 @@ var CSVoice = (function () {
     }
     function smpLine() {
       var d = designOf();
-      if (d === 'fox') return '코스피 4,869, 오늘 수급은 외국인이 키를 쥐고 있습니다.';
+      if (d === 'fox') return '오늘 시장은 수급이 방향을 정하고 있습니다. 이 목소리와 속도로 읽습니다.';
       if (d === 'shiba') return '정가 2만 9천 원짜리, 오늘만 9,900원입니다.';
       return '안녕하세요, 선택하신 성우 목소리와 속도 샘플입니다.';
     }
@@ -34741,8 +35025,9 @@ var CSVoice = (function () {
   }
   function sigDateLabel(spec){
     var st = (spec && spec.sig) || null;
-    var iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(String((st && st.date) || ''));
-    var d = iso ? new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3])) : new Date();
+    /* 📅 불러온 슬롯의 날짜만 쓴다 — 없으면 오늘 날짜를 찍지 않는다(2026-12-03) */
+    var iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(String((st && st.date) || (spec && spec.slotDate) || (S.model && S.model.date) || ''));
+    var d = iso ? new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3])) : null;
     var days = ['일', '월', '화', '수', '목', '금', '토'];
     var slot = (st && SIG_SLOT_WORD[String(st.slot || '')]) || '';
     if (!slot) {
@@ -34750,6 +35035,7 @@ var CSVoice = (function () {
       var m = /(장전|점심|정규\s*마감|마감|애프터장|애프터|야간|주말|30초\s*사전|주간\s*오답노트|긴급|사전|오답노트)/.exec(t);
       slot = m ? m[1].replace(/\s+/g, '') : '시황';
     }
+    if (!d) return slot + ' · 기준일 미상';
     return (d.getMonth() + 1) + '.' + d.getDate() + ' (' + days[d.getDay()] + ') · ' + slot;
   }
   /* 🏷️ 공식 배지 — 피클 초안·붙여넣은 대본의 임시 라벨('붙여넣은 대본') 대신 그 시간대 공식 배지를 쓴다 */
@@ -38604,6 +38890,353 @@ var CSVoice = (function () {
   window.INFOGRAM = { init: init, run: run, save: savePng, rerender: rerender, state: state };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+})();
+</script>
+<script>
+/* 🛍️ 쇼핑 커넥트 · 🖼️ 도서 표지/상품 이미지 · 📰 생활정보 세부 성격 (2026-12-03) */
+(function () {
+  'use strict';
+  var ORIGIN = 'https://stock-dashboard-live-bice.vercel.app';
+  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function $(sel) { try { return document.querySelector(sel); } catch (e) { return null; } }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
+  function toast(msg) { try { if (window.csToast) window.csToast(msg); } catch (e) {} }
+  function apiBase() {
+    try { if (window.CSAI && typeof window.CSAI.run === 'function') return ORIGIN; } catch (e) {}
+    return '';
+  }
+  function apiPost(body, ms) {
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, ms || 45000);
+    return fetch(apiBase() + '/api/content-ai', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body), signal: ctrl.signal, cache: 'no-store'
+    }).then(function (r) {
+      clearTimeout(timer);
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) {}
+        if (!j) throw new Error('서버 응답을 읽지 못했습니다(HTTP ' + r.status + ')');
+        return j;
+      });
+    }, function (e) {
+      clearTimeout(timer);
+      throw new Error((e && e.name === 'AbortError') ? '시간이 초과됐습니다 — 다시 시도해 주세요.' : String((e && e.message) || e));
+    });
+  }
+  function dlUrl(u, name) {
+    return apiBase() + '/api/content-ai?action=photo-dl&u=' + encodeURIComponent(u) + (name ? '&name=' + encodeURIComponent(name) : '');
+  }
+  function copy(t, msg) {
+    var done = function (ok) { toast(ok ? (msg || '복사했습니다.') : '복사하지 못했습니다 — 길게 눌러 직접 복사해 주세요.'); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(String(t || '')).then(function () { done(true); }, function () { done(false); });
+        return;
+      }
+    } catch (e) {}
+    done(false);
+  }
+  function stamp() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  /* ───────────── 📰 생활정보 세부 성격 ───────────── */
+  var SUBS = [
+    { key: 'grant', label: '지원금·혜택형', struct: '지원금·혜택 조건표형', hint: '대상·기간·금액·신청처를 조건표로' },
+    { key: 'calendar', label: '일정·행사형', struct: '일정·행사 캘린더형', hint: '날짜·장소·요금을 시간순으로' },
+    { key: 'compare', label: '육아·살림 비교형', struct: '육아·살림 스펙비교형', hint: '같은 기준으로 후보를 나란히' },
+    { key: 'tip', label: '생활 꿀팁형', struct: '생활 꿀팁 3단계형', hint: '준비물 → 1·2·3단계 → 주의' }
+  ];
+  var SUB_KEY = 'cs2_lifeinfo_sub_v1';
+  function subGet() { try { return localStorage.getItem(SUB_KEY) || 'grant'; } catch (e) { return 'grant'; } }
+  function subDef(k) { var f = SUBS.filter(function (x) { return x.key === k; })[0]; return f || SUBS[0]; }
+  function subRender() {
+    var host = $('#lc5SubChips');
+    if (!host) return;
+    var cur = subGet();
+    host.innerHTML = SUBS.map(function (x) {
+      return '<button type="button" class="lc5subchip' + (x.key === cur ? ' on' : '') + '" data-lc5sub="' + x.key + '" aria-pressed="' + (x.key === cur ? 'true' : 'false') + '" title="' + esc(x.hint) + '">' +
+        '<b>' + esc(x.label) + '</b><span>' + esc(x.hint) + '</span></button>';
+    }).join('');
+  }
+  function subApply(k, quiet) {
+    var d = subDef(k);
+    try { localStorage.setItem(SUB_KEY, d.key); } catch (e) {}
+    var st = document.getElementById('lifeStruct');
+    if (st) {
+      var has = false;
+      for (var i = 0; i < st.options.length; i++) { if (st.options[i].value === d.struct) { has = true; break; } }
+      if (has) st.value = d.struct;
+    }
+    var rd = document.getElementById('lifeStructRand');
+    if (rd) rd.checked = false;
+    var now = document.getElementById('lifeStructNow');
+    if (now) now.innerHTML = '이번 글 구조: <b>' + esc(d.struct) + '</b> (생활정보 · ' + esc(d.label) + ')';
+    subRender();
+    if (!quiet) toast('📰 생활정보 · ' + d.label + ' — 글 구조를 「' + d.struct + '」로 맞췄습니다.');
+  }
+
+  /* ───────────── 🦊 카테고리별 폭스 대표 이미지(740×486) ───────────── */
+  var FOX_BY = {
+    life: ['family_1.jpg', 'official_1.jpg', 'season_1.jpg'],
+    shopping: ['shop_1.jpg', 'shop_2.jpg', 'official_2.jpg'],
+    econ: ['official_2.jpg', 'stock_chart.jpg', 'season_2.jpg'],
+    book: ['official_1.jpg', 'it_1.jpg', 'season_1.jpg'],
+    deals: ['shop_1.jpg', 'travel_1.jpg', 'family_2.jpg'],
+    revu: ['shop_2.jpg', 'cook_ok.jpg', 'family_1.jpg'],
+    daily: ['season_1.jpg', 'family_2.jpg', 'cook_start.jpg']
+  };
+  function foxUrl(file) { try { return new URL('assets/fox/' + file, location.href).href; } catch (e) { return 'assets/fox/' + file; } }
+  function foxRender(key) {
+    var box = $('#lc5FoxPick'), row = $('#lc5FoxRow');
+    if (!box || !row) return;
+    var list = FOX_BY[key] || [];
+    if (!list.length) { box.hidden = true; row.innerHTML = ''; return; }
+    box.hidden = false;
+    row.innerHTML = list.map(function (f) {
+      var u = foxUrl(f);
+      return '<div class="lc5foxcell"><img src="' + esc(u) + '" alt="폭스 대표 이미지" loading="lazy">' +
+        '<div class="fxacts"><a href="' + esc(u) + '" download="fox_' + esc(f) + '">⬇ 저장</a>' +
+        '<button type="button" data-foxcopy="' + esc(f) + '">🔗 URL</button></div></div>';
+    }).join('');
+  }
+
+  /* ───────────── 🛍️ 쇼핑 커넥트 ───────────── */
+  var SHOP = { q: '', items: [], picked: {}, busy: false };
+  var POPULAR = [
+    { label: '아기 치약', q: '아기 치약' }, { label: '반찬 배달', q: '반찬 배달' },
+    { label: '아기 바디워시', q: '아기 바디워시' }, { label: '가습기', q: '가습기' },
+    { label: '겨울 이불', q: '겨울 이불' }, { label: '에어프라이어', q: '에어프라이어' },
+    { label: '무선청소기', q: '무선청소기' }, { label: '초등 도시락통', q: '초등 도시락통' }
+  ];
+  function shopState(html, kind) {
+    var el = $('#shopState'); if (!el) return;
+    el.className = 'shopstate' + (kind ? ' ' + kind : '');
+    el.innerHTML = html;
+  }
+  function shopPopularRender() {
+    var host = $('#shopPopular'); if (!host) return;
+    host.innerHTML = POPULAR.map(function (x) {
+      return '<button type="button" class="shoppopchip" data-popq="' + esc(x.q) + '">' + esc(x.label) + '</button>';
+    }).join('');
+  }
+  function shopCount() {
+    var n = Object.keys(SHOP.picked).filter(function (k) { return SHOP.picked[k]; }).length;
+    var el = $('#shopPicked'); if (el) el.textContent = n + '개 선택';
+    var btn = $('#shopDraft');
+    if (btn) { btn.disabled = n === 0; btn.textContent = n ? '✍️ 고른 상품 ' + n + '개로 원고 쓰기' : '🤖 고른 상품으로 원고 쓰기'; }
+    var foot = $('#shopFoot'); if (foot) foot.hidden = SHOP.items.length === 0;
+    return n;
+  }
+  function shopRender() {
+    var list = $('#shopList'); if (!list) return;
+    if (!SHOP.items.length) { list.hidden = true; list.innerHTML = ''; shopCount(); return; }
+    list.hidden = false;
+    list.innerHTML = '<div class="shopnote">' + esc(SHOP.q) + ' · ' + SHOP.items.length + '개 · 에누리 실측 — 카드를 누르면 선택/해제됩니다. 2~6개를 고르세요.</div>' +
+      SHOP.items.map(function (x, i) {
+        var on = !!SHOP.picked[i];
+        return '<div class="shopcard' + (on ? ' on' : '') + '" role="button" tabindex="0" data-shoppick="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          '<div class="shopimg">' + (x.image ? '<img src="' + esc(x.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + (on ? '<span class="shopmark">✓</span>' : '') + '</div>' +
+          '<div class="shopbody"><div class="shopt">' + esc(x.name) + '</div>' +
+          '<div class="shopm">' + [esc(x.priceText), esc(x.seller), (x.rating ? '⭐' + esc(x.rating) + (x.reviewCount ? '(' + esc(x.reviewCount) + ')' : '') : ''), esc(x.delivery || '')].filter(Boolean).join(' · ') + '</div>' +
+          '<div class="shopacts">' +
+          (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">🔗 상품 페이지</a>' : '') +
+          (x.image ? '<a href="' + esc(dlUrl(x.image, 'product_' + (i + 1) + '.jpg')) + '">⬇ 이미지</a>' : '') +
+          '</div></div></div>';
+      }).join('');
+    shopCount();
+  }
+  function shopSearch(qv) {
+    if (SHOP.busy) return;
+    var q = String(qv == null ? (($('#shopQ') || {}).value || '') : qv).trim();
+    if (!q) { toast('찾을 상품을 넣어 주세요(예: 아기 치약).'); var i0 = $('#shopQ'); if (i0) i0.focus(); return; }
+    SHOP.busy = true; SHOP.q = q;
+    var btn = $('#shopGo'); if (btn) { btn.disabled = true; btn.textContent = '⏳ 찾는 중…'; }
+    shopState('⏳ 에누리 가격비교에서 「' + esc(q) + '」 실제 판매 상품을 읽는 중…');
+    apiPost({ action: 'shopping-search', q: q, limit: 6 }, 50000).then(function (j) {
+      SHOP.items = (j && j.items) || [];
+      SHOP.picked = {};
+      if (SHOP.items.length) {
+        shopState('✅ <b>' + esc(q) + '</b> — 실제 판매 중인 상품 <b>' + SHOP.items.length + '</b>개 (에누리 실측)' +
+          (j.note ? '<br><span class="dim">' + esc(j.note) + '</span>' : ''), 'ok');
+      } else {
+        shopState('⚠️ ' + esc((j && j.message) || '상품을 찾지 못했습니다.'), 'bad');
+      }
+      shopRender();
+    }).catch(function (e) {
+      shopState('⚠️ ' + esc(String((e && e.message) || e)), 'bad');
+    }).then(function () {
+      SHOP.busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '🛍️ 인기 상품 찾기'; }
+    });
+  }
+  function shopDraft() {
+    var idx = Object.keys(SHOP.picked).filter(function (k) { return SHOP.picked[k]; })
+      .map(Number).sort(function (a, b) { return a - b; });
+    if (!idx.length) { toast('먼저 상품을 골라 주세요.'); return; }
+    var L = [];
+    L.push('[🛍️ 쇼핑 커넥트 — 에누리 실측 상품 · ' + stamp() + ']');
+    L.push('검색어: ' + SHOP.q + ' · 선택 ' + idx.length + '개');
+    idx.forEach(function (i, n) {
+      var x = SHOP.items[i];
+      if (!x) return;
+      L.push((n + 1) + ') ' + x.name + ' — ' + (x.priceText || '가격 미표기') + ' · 판매처 ' + (x.seller || '미표기') +
+        (x.delivery ? ' · ' + x.delivery : '') +
+        (x.rating ? ' · 평점 ' + x.rating + (x.reviewCount ? '(' + x.reviewCount + ')' : '') : ''));
+      if (x.url) L.push('   상품 페이지: ' + x.url);
+    });
+    L.push('※ 가격·판매처·평점은 에누리 가격비교 실측값입니다. 옵션·배송비·쿠폰에 따라 결제 총액이 달라집니다.');
+    L.push('※ 이 상품들은 내가 사서 써 본 것이 아니다 — 1인칭 사용 후기(내돈내산·써봤더니) 금지. 스펙·가격·구매자 리뷰 요약만 쓴다.');
+    var src = document.getElementById('srcMaterial');
+    if (src) { src.value = L.join('\n'); try { src.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }
+    var tp = document.getElementById('topic');
+    var topic = SHOP.q + ' 고르는 기준 — 실제 판매가 ' + idx.length + '종 비교';
+    if (tp) { tp.value = topic.slice(0, 80); try { tp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e2) {} }
+    try { if (window.CS2_LC5 && window.CS2_LC5.set) window.CS2_LC5.set('shopping'); } catch (e3) {}
+    shopState('✅ 고른 상품 ' + idx.length + '개를 [참고 자료]에 넣고 카테고리를 <b>🛍️ 쇼핑 커넥트</b>로 바꿨습니다 — 원고를 씁니다.', 'ok');
+    var g = document.getElementById('stepGenBtn');
+    if (g) {
+      try { g.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e4) {}
+      setTimeout(function () { try { g.click(); } catch (e5) {} }, 500);
+    }
+  }
+
+  /* ───────────── 🖼️ 도서 표지 · 상품 공식 이미지 ───────────── */
+  var IMG = { kind: 'book', items: [], busy: false };
+  function imgState(html, kind) {
+    var el = $('#imgState'); if (!el) return;
+    el.className = 'shopstate' + (kind ? ' ' + kind : '');
+    el.innerHTML = html;
+  }
+  function imgRender() {
+    var grid = $('#imgList'); if (!grid) return;
+    if (!IMG.items.length) { grid.hidden = true; grid.innerHTML = ''; return; }
+    grid.hidden = false;
+    grid.innerHTML = IMG.items.map(function (x, i) {
+      var big = x.imageBig || x.image;
+      return '<div class="imgcell"><div class="imgbox"><img src="' + esc(big) + '" alt="' + esc(x.title) + '" loading="lazy" referrerpolicy="no-referrer" data-imgsmall="' + esc(x.image || '') + '" onerror="if(this.dataset.imgsmall&&this.src!==this.dataset.imgsmall){this.src=this.dataset.imgsmall;}"></div>' +
+        '<div class="imgt2">' + esc(x.title) + '</div><div class="imgm">' + esc(x.meta || '') + '</div>' +
+        '<div class="imgb"><a href="' + esc(dlUrl(big, (IMG.kind === 'book' ? 'cover_' : 'product_') + (i + 1) + '.jpg')) + '">⬇ 저장</a>' +
+        '<button type="button" data-imgcopy="' + i + '">🔗 URL 복사</button>' +
+        (x.page ? '<a href="' + esc(x.page) + '" target="_blank" rel="noopener noreferrer">↗ 원본</a>' : '') +
+        '</div></div>';
+    }).join('');
+  }
+  function imgSearch() {
+    if (IMG.busy) return;
+    var qv = String((($('#imgQ') || {}).value || '')).trim();
+    if (!qv) { toast(IMG.kind === 'book' ? '책 제목을 넣어 주세요.' : '상품명을 넣어 주세요.'); var i0 = $('#imgQ'); if (i0) i0.focus(); return; }
+    IMG.busy = true;
+    var btn = $('#imgGo'); if (btn) { btn.disabled = true; btn.textContent = '⏳ 찾는 중…'; }
+    imgState('⏳ ' + (IMG.kind === 'book' ? '알라딘에서' : '에누리에서') + ' 「' + esc(qv) + '」 이미지를 찾는 중…');
+    apiPost({ action: 'image-search', kind: IMG.kind, q: qv, limit: IMG.kind === 'book' ? 8 : 6 }, 50000).then(function (j) {
+      IMG.items = (j && j.items) || [];
+      if (IMG.items.length) {
+        imgState('✅ <b>' + esc(qv) + '</b> — ' + esc((j && j.sourceName) || '') + ' 이미지 <b>' + IMG.items.length + '</b>장' +
+          (j.note ? '<br><span class="dim">' + esc(j.note) + '</span>' : ''), 'ok');
+      } else {
+        imgState('⚠️ ' + esc((j && j.message) || '이미지를 찾지 못했습니다.'), 'bad');
+      }
+      imgRender();
+    }).catch(function (e) {
+      imgState('⚠️ ' + esc(String((e && e.message) || e)), 'bad');
+    }).then(function () {
+      IMG.busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '🖼️ 이미지 찾기'; }
+    });
+  }
+
+  /* ───────────── 배선 ───────────── */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var sub = t.closest('[data-lc5sub]');
+    if (sub) { ev.preventDefault(); subApply(sub.getAttribute('data-lc5sub')); return; }
+    var fc = t.closest('[data-foxcopy]');
+    if (fc) { ev.preventDefault(); copy(foxUrl(fc.getAttribute('data-foxcopy')), '폭스 이미지 주소를 복사했습니다.'); return; }
+    var pop = t.closest('[data-popq]');
+    if (pop) {
+      ev.preventDefault();
+      var pv = pop.getAttribute('data-popq');
+      var qi = $('#shopQ'); if (qi) qi.value = pv;
+      shopSearch(pv);
+      return;
+    }
+    if (t.closest('#shopGo')) { ev.preventDefault(); shopSearch(); return; }
+    if (t.closest('#shopDraft')) { ev.preventDefault(); shopDraft(); return; }
+    if (t.closest('#shopClear')) {
+      ev.preventDefault();
+      SHOP.picked = {}; shopRender();
+      shopState('선택을 해제했습니다 — 카드를 눌러 다시 고르세요.');
+      return;
+    }
+    var card = t.closest('[data-shoppick]');
+    if (card) {
+      if (t.closest('a')) return;   /* 카드 안 링크(상품 페이지·이미지 저장)는 선택 토글이 아니다 */
+      ev.preventDefault();
+      var k = card.getAttribute('data-shoppick');
+      SHOP.picked[k] = !SHOP.picked[k];
+      shopRender();
+      return;
+    }
+    var tab = t.closest('[data-imgkind]');
+    if (tab) {
+      ev.preventDefault();
+      IMG.kind = tab.getAttribute('data-imgkind') === 'product' ? 'product' : 'book';
+      IMG.items = []; imgRender();
+      Array.prototype.forEach.call(document.querySelectorAll('.imgtab'), function (b) {
+        var on = b.getAttribute('data-imgkind') === IMG.kind;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      var qi2 = $('#imgQ');
+      if (qi2) qi2.placeholder = IMG.kind === 'book' ? '예) 미움받을 용기, 연말정산' : '예) 아기 치약, 가습기';
+      imgState(IMG.kind === 'book'
+        ? '책 제목을 넣으면 알라딘의 실제 표지를 찾습니다(실패 시 Open Library).'
+        : '상품명을 넣으면 판매처 썸네일을 찾습니다(에누리 실측).');
+      return;
+    }
+    if (t.closest('#imgGo')) { ev.preventDefault(); imgSearch(); return; }
+    var cp = t.closest('[data-imgcopy]');
+    if (cp) {
+      ev.preventDefault();
+      var it = IMG.items[Number(cp.getAttribute('data-imgcopy')) || 0];
+      if (it) copy(it.imageBig || it.image, '이미지 주소를 복사했습니다 — 붙여넣으면 블로그에 그대로 들어갑니다.');
+      return;
+    }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter') return;
+    var t = ev.target;
+    if (!t || !t.id) return;
+    if (t.id === 'shopQ') { ev.preventDefault(); shopSearch(); }
+    else if (t.id === 'imgQ') { ev.preventDefault(); imgSearch(); }
+  });
+
+  /* 카테고리 변경 → 세부 성격·폭스 이미지·쇼핑 영역 맞춤 */
+  function onCat(key) {
+    var subBox = $('#lc5Sub'), shopBox = $('#shopConn');
+    if (subBox) subBox.hidden = (key !== 'life');
+    if (key === 'life') { subRender(); subApply(subGet(), true); }
+    foxRender(key);
+    if (shopBox) shopBox.classList.toggle('focus', key === 'shopping');
+  }
+  function boot() {
+    shopPopularRender();
+    shopCount();
+    subRender();
+    try { if (window.CS2_LC5 && window.CS2_LC5.current) onCat(window.CS2_LC5.current()); } catch (e) {}
+    window.addEventListener('lc5:change', function (ev) {
+      var k = (ev && ev.detail && ev.detail.key) || '';
+      onCat(k);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  window.CS2_SHOP = { search: shopSearch, draft: shopDraft, img: imgSearch };
 })();
 </script>
 </body>
