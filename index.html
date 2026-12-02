@@ -24662,7 +24662,7 @@ window.BijoongTab = {
     var ff = num(sp.futForeign) ? sp.futForeign : null;
     if (sf === null && ff === null) return { label: '수급 확인 불가', color: '#94a3b8', detail: '현물·선물 수급 값이 없습니다.' };
     var spotDir = sf === null ? 0 : (sf >= 1000 ? 1 : sf <= -1000 ? -1 : 0);
-    var futDir = ff === null ? 0 : (ff >= 1500 ? 1 : ff <= -1500 ? -1 : 0);
+    var futDir = ff === null ? 0 : (ff >= 3000 ? 1 : ff <= -3000 ? -1 : 0);
     var label, color;
     if (spotDir === 1 && futDir === 1) { label = '쌍매수(적극)'; color = '#f43f5e'; }
     else if (spotDir === -1 && futDir === -1) { label = '쌍매도(관망·추격금지)'; color = '#38bdf8'; }
@@ -24672,7 +24672,7 @@ window.BijoongTab = {
     else { label = '현물 중립 · 선물 ' + (futDir > 0 ? '매수 우위(관망)' : '매도 우위(관망)'); color = futDir > 0 ? '#fbbf24' : '#7dd3fc'; }
     var parts = [];
     parts.push('현물 ' + (sf === null ? '—' : (sf >= 0 ? '+' : '') + eok(sf)) + (spotDir === 0 ? '(임계 ±1,000억 이내)' : '(임계 ±1,000억 초과)'));
-    parts.push('선물 ' + (ff === null ? '—' : (ff >= 0 ? '+' : '') + ff.toLocaleString('en-US') + '억') + (futDir === 0 ? '(임계 ±1,500억 이내)' : '(임계 ±1,500억 초과)'));
+    parts.push('선물 ' + (ff === null ? '—' : (ff >= 0 ? '+' : '') + ff.toLocaleString('en-US') + '억') + (futDir === 0 ? '(임계 ±3,000억 이내)' : '(임계 ±3,000억 초과)'));
     return { label: label, color: color, detail: parts.join(' · ') };
   }
 
