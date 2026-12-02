@@ -1032,13 +1032,23 @@ function paintAll(){
 function refreshLive(){
   var p1 = fetchJson(API+'/api/stock-live?code=005930', 14000);
   var p2 = fetchJson(API+'/api/tabs-live', 20000);
-  Promise.all([withTimeout(p1,15000,null), withTimeout(p2,21000,null)]).then(function(res){
-    var sl = res[0], tl = res[1], got = false;
+  /* 🌙 야간선물 실시간 5분봉(ES=F·NQ=F) — 마지막 5분봉 종가를 현재가로, 봉 배열을 차트로 받는다.
+     실시간이 비면 정적 캐처를 '실시간'이라 부르지 않고 '저장값'으로 표기한다(?mode=futures, 서버 30초 캐시). */
+  var p3 = fetchJson(API+'/api/stock-live?mode=futures', 16000);
+  Promise.all([withTimeout(p1,15000,null), withTimeout(p2,21000,null), withTimeout(p3,17000,null)]).then(function(res){
+    var sl = res[0], tl = res[1], ft = res[2], got = false;
     if(sl && sl.ok){
       state.live = Object.assign({}, state.live, {
         indices: sl.indices, fx: sl.fx, futures: sl.futures, macro: sl.macro,
         marketStatus: sl.marketStatus, capturedAtKst: sl.generatedAtKst
       });
+      got = true;
+    }
+    /* mode=futures 가 배포되기 전 서버(기본 응답)와 섮이지 않도록 mode·5분봉 봉 유무를 함께 확인한다. */
+    if(ft && ft.mode==='futures' && ft.ok && ft.futures && ft.futures.length &&
+       ft.futures.some(function(f){ return f.bars && f.bars.length>2; })){
+      state.live.futuresLive = ft.futures;
+      state.live.futuresLiveAtKst = ft.generatedAtKst || null;
       got = true;
     }
     if(tl && tl.ok && tl.futuresKis){
@@ -1223,10 +1233,13 @@ function areaChart(host, pts, opt){
   });
 
   // x labels
-  var marks = ['18:00','20:00','22:00','00:00','02:00','04:00','06:00','08:00'];
+  var marks = opt.xLabels || ['18:00','20:00','22:00','00:00','02:00','04:00','06:00','08:00'];
+  var lastX = -999, minGap = MOB()?42:46;
   marks.forEach(function(m){
     var x=X(m);
     if(x<P.l-2||x>P.l+plotW+2) return;
+    if(x-lastX < minGap) return;   /* 실시간 창의 눈금이 촘촘할 때 겹침 방지 */
+    lastX = x;
     var xl = Math.max(15, Math.min(x, W-P.r-15));
     var t2 = svgEl('text',{x:xl,y:H-5,'text-anchor':'middle','font-size':MOB()?8.5:9.5,fill:cssVar('--faint'),'font-weight':600});
     t2.textContent = m.slice(0,5);
@@ -2342,24 +2355,34 @@ function paintBigCharts(){
   list.forEach(function(k){
     var card = host.querySelector('[data-key="'+k+'"]'); if(!card) return;
     var ch = d.charts[k]; if(!ch) return;
-    var quote = null, badge='', sub='';
+    var quote = null, badge='', sub='', pts = ch.points, from = d.charts.xFrom, to = d.charts.xTo, xLabels = null;
     if(k==='kospi200'){
       quote = L.kospi200Night || d.live.kospi200Night;
       badge = '<span class="badge sample">참고 곡선</span>';
       sub = 'KIS 실측 시·고·저·종 + 나스닥100 선물 흐름 재구성 · 캡처 '+cap;
-    } else if(k==='nasdaq'){
-      quote = (L.futures||[]).filter(function(f){return f.symbol==='NQ=F';})[0];
-      badge = '<span class="badge live"><span class="dot on" style="width:5px;height:5px"></span>실시간</span>';
-      sub = 'NQ=F 5분봉 캡처 '+cap;
     } else {
-      quote = (L.futures||[]).filter(function(f){return f.symbol==='ES=F';})[0];
-      badge = '<span class="badge live"><span class="dot on" style="width:5px;height:5px"></span>실시간</span>';
-      sub = 'ES=F 5분봉 캡처 '+cap;
+      var sym = (k==='nasdaq') ? 'NQ=F' : 'ES=F';
+      var live = futLive(sym);
+      var slow = (L.futures||[]).filter(function(f){return f.symbol===sym;})[0] || null;
+      if(live && live.bars && live.bars.length>2){
+        quote = live;
+        pts = live.bars.map(function(b){ return {t:b.t, v:b.v}; });
+        var win = futWindow(pts);
+        if(win){ from = win.from; to = win.to; xLabels = win.xLabels; }
+        badge = '<span class="badge live"><span class="dot on" style="width:5px;height:5px"></span>실시간</span>';
+        sub = sym+' 5분봉 '+live.bars.length+'개 · '+(live.asOfKst||'')+' KST 조회';
+      } else {
+        quote = slow;
+        badge = '<span class="badge sample">저장값</span>';
+        sub = sym+' 5분봉 캡처 '+cap+' · 실시간 차트 연결 지연';
+      }
     }
     var price = quote ? quote.price : ch.points[ch.points.length-1].v;
     var pctv = quote ? quote.changePct : pctOf(ch.points[ch.points.length-1].v, ch.points[0].v);
     var prev = (k==='kospi200' && quote && quote.price!=null && quote.change!=null) ? Math.round((quote.price-quote.change)*100)/100
       : (quote && quote.previousClose ? quote.previousClose : (ch.ohlc?ch.ohlc.prevClose:null));
+    /* 저장값 폴백이면 실시간 전일 종가를 정적 곡선에 겹쳐 긋지 않는다(곡선 캡처 시점의 기준선과 섞임 방지). */
+    if(k!=='kospi200' && quote && !quote.bars) prev = (ch.ohlc && ch.ohlc.prevClose) || null;
     card.querySelector('.ch-t').innerHTML = esc(ch.name)+'<small>'+esc(sub)+'</small>';
     card.querySelector('.ch-badge').innerHTML = badge;
     card.querySelector('.ch-q').innerHTML = '<span class="big num '+dir(pctv)+'">'+comma(price,2)+'</span>'+
@@ -2372,16 +2395,65 @@ function paintBigCharts(){
         (quote && quote.price!=null && quote.change!=null ? Math.round((quote.price-quote.change)*100)/100 : 820.50);
     }
     if(k!=='kospi200' && prev) baseline = prev;
-    areaChart(box, ch.points, {baseline: baseline, baselineLabel: k==='kospi200'?'정규장 종가':'전일 종가',
-      markers: d.charts.markers, from: d.charts.xFrom, to: d.charts.xTo, digits:2,
-      anchors: ch.anchors, tipPrefix:''});
+    var mk = d.charts.markers;
+    if(xLabels){
+      /* 실시간 5분봉 창(예: 14:05~06:59 KST) 밖의 시각 마커는 그리지 않는다 — 창 밖으로 밀려 붙는 것을 막는다. */
+      var f0 = tsec(from), span0 = tsec(to)>f0 ? tsec(to)-f0 : (86400-f0+tsec(to));
+      mk = (mk||[]).filter(function(m){ var s=tsec(m.t)-f0; if(s<0) s+=86400; return s>=0 && s<=span0; });
+    }
+    areaChart(box, pts, {baseline: baseline, baselineLabel: k==='kospi200'?'정규장 종가':'전일 종가',
+      markers: mk, from: from, to: to, xLabels: xLabels, digits:2,
+      anchors: xLabels?null:ch.anchors, tipPrefix:''});
   });
   var foot = $('#nightFoot');
   if(foot){
-    foot.innerHTML = '<b>데이터 기준</b> · 야간선물·지수·환율은 <b>한투 KIS·네이버 실시간</b>(api/tabs-live · api/stock-live), 나스닥100·S&P500 곡선은 <b>야후 5분봉 캡처</b>입니다. '+
-      '코스피200 야간선물 분봉은 공개 API가 없어 <b>실측 시·고·저·종(821.75 / 840.75 / 820.30 / 840.05)에 나스닥100 선물 흐름을 맞춰</b> 그린 참고 곡선입니다 — 중간 지점 값은 실제 체결값이 아닙니다. '+
-      '미국 개별 종목 미니 차트는 캡처 시점 기준이며, 페이지를 열면 지수·선물·환율은 60초마다 다시 조회합니다.';
+    foot.innerHTML = nightFootHtml();
   }
+}
+
+/* ---------- 야간선물 실시간 보조 (2026-12-03) ---------- */
+function futLive(sym){
+  var arr = (state.live && state.live.futuresLive) || [];
+  return arr.filter(function(f){ return f.symbol===sym; })[0] || null;
+}
+function hmStr(mins){
+  var m = ((Math.round(mins)%1440)+1440)%1440;
+  var h = Math.floor(m/60), mm = m%60;
+  return ('0'+h).slice(-2)+':'+('0'+mm).slice(-2);
+}
+/* 5분봉 배열의 첫·끝 시각으로 차트 창을 잡는다(자정을 넘는 야간 세션도 tsec 규칙 그대로). */
+function futWindow(pts){
+  if(!pts || pts.length<2) return null;
+  var f = tsec(pts[0].t), l = tsec(pts[pts.length-1].t);
+  var from = Math.floor(f/3600)*3600;
+  var to = Math.ceil(l/3600)*3600;
+  if(to<=from) to += 86400;
+  var xLabels = [];
+  var spanMin = (to - from) / 60;
+  var step = spanMin <= 180 ? 30 : spanMin <= 480 ? 60 : 120;   /* 창이 짧을수록 춤춤하게, 길면 2시간 */
+  for(var s=from; s<=to+1; s+=step*60){ xLabels.push(hmStr(s/60)); }
+  if(xLabels.length<2) xLabels.push(hmStr(to/60));
+  return { from: hmStr(from/60), to: hmStr(to/60), xLabels: xLabels };
+}
+/* 하단 데이터 기준 설명 — 코스피200 야간선물 시·고·저·종은 futuresKis 실값으로 채운다(하드코딩 금지). */
+function nightFootHtml(){
+  var d = state.data || {}, L = state.live || {};
+  var fk = L.futuresKis || (d.live && d.live.futuresKis) || {};
+  var nt = fk.night || {};
+  function pos(v){ var x = n(v); return (x!==null && x>0) ? x : null; }
+  /* KIS 야간선물 실값만 쓴다 — 값이 없으면 숫자를 지어내지 않고 라벨만 남긴다(정적 캡처 숫자 재사용 금지). */
+  var o = pos(nt.open), h = pos(nt.high), lo = pos(nt.low), c = pos(nt.price);
+  var ohlc = (o!==null&&h!==null&&lo!==null&&c!==null)
+    ? '실측 시·고·저·종('+comma(o,2)+' / '+comma(h,2)+' / '+comma(lo,2)+' / '+comma(c,2)+')'
+    : '실측 시·고·저·종';
+  var nq = futLive('NQ=F'), es = futLive('ES=F');
+  var live = nq || es;
+  var futSrc = (nq || es)
+    ? '나스닥100·S&P500 곡선은 <b>야후 5분봉 실시간</b>(api/stock-live?mode=futures, 30초 캐시 · '+(live.asOfKst||'')+' KST 봉 기준)입니다.'
+    : '나스닥100·S&P500 곡선은 <b>야후 5분봉 캡처</b>('+((d.capturedAtKst||'')+' KST')+') — 실시간 연결이 지연되어 저장값을 표시합니다.';
+  return '<b>데이터 기준</b> · 야간선물·지수·환율은 <b>한투 KIS·네이버 실시간</b>(api/tabs-live · api/stock-live), '+futSrc+' '+
+    '코스피200 야간선물은 공개 API에 분봉이 없어 <b>KIS '+ohlc+'과 나스닥100 선물 흐름을 맞춰</b> 그린 참고 곡선(형상은 '+(d.capturedAtKst||'캡처')+' KST분)입니다 — 중간 지점 값은 실제 체결값이 아닙니다. '+
+    '미국 개별 종목 미니 차트는 캡처 시점 기준이며, 페이지를 열면 지수·선물·환율은 60초마다 다시 조회합니다.';
 }
 
 /* ============================================================ 3. calendar */
