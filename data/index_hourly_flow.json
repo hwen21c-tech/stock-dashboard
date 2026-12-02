@@ -1,6 +1,6 @@
 {
  "date": "2026-12-02",
- "updated": "15:10",
+ "updated": "15:17",
  "prev": {
   "date": "2026-12-01",
   "k": 5284.58,
@@ -136,28 +136,28 @@
   },
   {
    "t": "14:00",
-   "m": null,
-   "k": null,
-   "q": null,
-   "kp": null,
-   "qp": null,
+   "m": "15:17",
+   "k": 5328.93,
+   "q": 730.41,
+   "kp": 0.84,
+   "qp": -0.18,
    "dk": null,
    "dq": null,
-   "kv": null,
-   "qv": null,
-   "f": null,
-   "o": null,
-   "qf": null,
-   "qo": null,
-   "ff": null,
-   "fo": null,
+   "kv": 165300,
+   "qv": 59900,
+   "f": 7795,
+   "o": -9173,
+   "qf": 1629,
+   "qo": -1371,
+   "ff": 1848,
+   "fo": 957,
    "n": "",
    "supply": {
-    "foreign": null,
-    "organ": null,
-    "futures": null
+    "foreign": 7795,
+    "organ": -9173,
+    "futures": 1848
    },
-   "comment": ""
+   "comment": "14시 · 코스피 +0.84%, 코스닥 -0.18% · 외인 매수·기관 매도 · 선물 +1,848계약 + 전력설비 강세 → 눌림 분할 대응"
   },
   {
    "t": "15:00",
