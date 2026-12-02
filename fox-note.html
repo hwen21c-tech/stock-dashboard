@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>폭스 증시노트 · FOX MARKET NOTE</title>
 <meta name="description" content="1초 종목체커 · 야간선물·미장 · 증시일정·공모주 · 시장심리·자금 · 보호예수·밸류 · 수출입 — 폭스시그널 증시노트">
-<meta name="theme-color" content="#0f1c3f">
+<meta name="theme-color" content="#781B33">
+<!-- 📲 독립 앱(PWA) — 폭스 증시노트 전용 매니페스트·아이콘·서비스워커 (2026-12-02 #84850)
+     관제탑 manifest.json·manifest-checker.json·sw.js 와 파일명·scope 를 공유하지 않는다. -->
+<link rel="manifest" href="fox-note.webmanifest">
+<link rel="apple-touch-icon" href="icons/fox-note-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="증시노트">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%8A%3C/text%3E%3C/svg%3E">
 <style>
 /* ============================================================ tokens */
@@ -63,8 +70,10 @@ a{color:inherit;text-decoration:none}
 .brand .fox{
   width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:19px;
   background:linear-gradient(140deg,#fff1e6,#ffe1c9);border:1px solid var(--orange-line);
-  box-shadow:0 4px 12px -6px rgba(234,88,12,.55);flex:none;
+  box-shadow:0 4px 12px -6px rgba(234,88,12,.55);flex:none;overflow:hidden;padding:0;
 }
+/* 공식 여우 캐릭터(official_1.png) 머리 크롭(official_1_face.png)을 원형/둥근 사각형에 꽉 차게 — object-fit:cover */
+.brand .fox img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 [data-theme="dark"] .brand .fox{background:linear-gradient(140deg,#2a1707,#3a1f09)}
 .brand b{display:block;font-size:14.5px;letter-spacing:.06em;color:var(--navy);line-height:1.15}
 .brand span{display:block;font-size:11px;color:var(--faint);letter-spacing:.02em;margin-top:1px}
@@ -81,6 +90,14 @@ a{color:inherit;text-decoration:none}
   border:1px solid var(--line);background:var(--card);color:var(--sub);transition:.16s;
 }
 .icon-btn:hover{color:var(--navy);border-color:var(--faint)}
+/* 📲 앱 설치 — beforeinstallprompt 를 받았을 때만 보인다(미지원 브라우저는 hidden) */
+.app-install{
+  display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border-radius:999px;
+  background:var(--navy);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:-.01em;
+  border:1px solid var(--navy);box-shadow:0 4px 12px -6px rgba(120,27,51,.6);white-space:nowrap;transition:.16s;
+}
+.app-install:hover{background:var(--navy2);border-color:var(--navy2)}
+.app-install[hidden]{display:none !important}
 
 /* ============================================================ ticker */
 .ticker{
@@ -173,8 +190,10 @@ a{color:inherit;text-decoration:none}
 .foxnote .fh{display:flex;align-items:center;gap:9px;margin-bottom:7px}
 .foxnote .ficon{
   width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:16px;
-  background:var(--card);border:1px solid var(--orange-line);flex:none
+  background:var(--card);border:1px solid var(--orange-line);flex:none;overflow:hidden;padding:0
 }
+/* 폭스의 해석 · 폭스의 1초 진단 아이콘 — 공식 여우(official_1_face.png) */
+.foxnote .ficon img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .foxnote .ftitle{font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--orange)}
 .foxnote h3{margin:0;font-size:15.5px;font-weight:800;color:var(--navy);line-height:1.35;letter-spacing:-.02em}
 .foxnote p{margin:7px 0 0;font-size:13.5px;line-height:1.62;color:var(--ink)}
@@ -567,6 +586,10 @@ table.tbl .r{text-align:right}
 
 /* ============================================================ 채널 소개 카드 (2026-12-02 #84473) */
 .chlinks .card-h{margin-bottom:10px}
+.chlinks .card-h h2 .ch-fox{
+  width:21px;height:21px;border-radius:50%;object-fit:cover;object-position:center;
+  vertical-align:-5px;margin-right:6px;background:var(--card);border:1px solid var(--line)
+}
 .chgrid{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:760px){ .chgrid{grid-template-columns:1fr} }
 .chgrid a{
@@ -587,13 +610,14 @@ table.tbl .r{text-align:right}
 <header class="top">
   <div class="top-in">
     <div class="brand">
-      <div class="fox">🦊</div>
+      <div class="fox"><img src="assets/fox/official_1_face.png" alt="폭스시그널 여우" width="34" height="34"></div>
       <div>
         <b>FOX MARKET NOTE</b>
         <span>폭스 증시노트 · 폭스시그널</span>
       </div>
     </div>
     <div class="top-right">
+      <button class="app-install" id="installBtn" type="button" title="폭스 증시노트를 홈 화면 앱으로 설치" aria-label="앱 설치" hidden>⬇️ 앱 설치</button>
       <span class="status" id="statusChip"><span class="dot off" id="statusDot"></span><span id="statusText">연결 중</span></span>
       <button class="icon-btn" id="themeBtn" aria-label="라이트/다크 모드 전환" title="라이트/다크 모드">🌙</button>
     </div>
@@ -691,7 +715,7 @@ table.tbl .r{text-align:right}
     <!-- 🦊 채널 소개 — 1초 체커 하단과 같은 대상 (2026-12-02 사용자 지시 #84473) -->
     <div class="card chlinks" id="ckChannels">
       <div class="card-h">
-        <div><h2>🦊 폭스시그널 채널</h2><p>오늘 시황 해설은 블로그에서, 50초 요약은 쇼츠에서, 가족 혜택은 특가 레이더에서</p></div>
+        <div><h2><img class="ch-fox" src="assets/fox/official_1_face.png" alt="">폭스시그널 채널</h2><p>오늘 시황 해설은 블로그에서, 50초 요약은 쇼츠에서, 가족 혜택은 특가 레이더에서</p></div>
       </div>
       <div class="chgrid">
         <a href="https://foxsignal.tistory.com" target="_blank" rel="noopener"><span class="ch-ic">🟠</span><span class="ch-tx"><b>폭스시그널 티스토리</b><small>오늘 시황 해설 · 성적표 복기</small></span><b class="ch-go">열기 ↗</b></a>
@@ -1068,7 +1092,7 @@ function paintFoxNotes(){
   Object.keys(state.data.fox).forEach(function(k){
     var host = $('#fox-'+k); if(!host) return;
     var f = state.data.fox[k];
-    host.innerHTML = '<div class="fh"><div class="ficon">🦊</div><div class="ftitle">폭스의 해석</div></div>'+
+    host.innerHTML = '<div class="fh"><div class="ficon"><img src="assets/fox/official_1_face.png" alt="" loading="lazy"></div><div class="ftitle">폭스의 해석</div></div>'+
       '<h3>'+esc(f.head)+'</h3><p>'+esc(f.body)+'</p>'+
       '<ul>'+(f.points||[]).map(function(p){ return '<li>'+esc(p)+'</li>'; }).join('')+'</ul>';
   });
@@ -1946,7 +1970,7 @@ function renderChecker(code, name, sl, dart, alertRow, byCode, pending, chart){
   '</div>';
 
   html += '<div class="foxnote" style="margin:16px 0 0">'+
-    '<div class="fh"><div class="ficon">🦊</div><div class="ftitle">폭스의 1초 진단</div></div>'+
+    '<div class="fh"><div class="ficon"><img src="assets/fox/official_1_face.png" alt="" loading="lazy"></div><div class="ftitle">폭스의 1초 진단</div></div>'+
     '<h3>'+esc(diag.head)+'</h3><p>'+esc(diag.body)+'</p>'+
     '<ul>'+diag.points.map(function(pt){ return '<li>'+esc(pt)+'</li>'; }).join('')+'</ul></div>';
 
@@ -2682,6 +2706,45 @@ boot();
 if(location.hash && /checker|night|calendar|sentiment|lockup|exports/.test(location.hash)){
   setTimeout(function(){ setTab(location.hash.slice(1), false); }, 60);
 }
+})();
+</script>
+<script>
+/* 📲 독립 앱(PWA) — 폭스 증시노트 전용 서비스워커 등록 + 원탭 설치 버튼 (2026-12-02 #84850)
+   · scope 를 이 페이지(fox-note.html)로 좁혀 두어 관제탑(index.html)·1초 체커 등 다른 앱을
+     이 워커가 덮지 않는다(앱별 오프라인 캐시 격리).
+   · 설치 버튼은 beforeinstallprompt 를 받은 브라우저(Android Chrome·Brave 등)에서만 보이고,
+     지원하지 않는 브라우저·이미 설치된 독립 앱에서는 숨김. */
+(function(){
+  'use strict';
+  var btn = document.getElementById('installBtn');
+  var deferred = null;
+  function hideInstall(){ if (btn) btn.hidden = true; }
+  try {
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) hideInstall();
+    if (window.navigator.standalone === true) hideInstall();
+  } catch (e) {}
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./fox-note-sw.js', { scope: './fox-note.html' }).catch(function(){ /* 설치 요건 미충족·HTTPS 아님 — 조용히 넘김 */ });
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferred = e;
+    if (btn) btn.hidden = false;
+  });
+  if (btn) {
+    btn.addEventListener('click', function(){
+      if (!deferred) { hideInstall(); return; }
+      var p = deferred;
+      deferred = null;
+      try { p.prompt(); } catch (err) {}
+      try { p.userChoice.then(function(){ hideInstall(); }, function(){ hideInstall(); }); } catch (err) { hideInstall(); }
+    });
+  }
+  window.addEventListener('appinstalled', function(){ deferred = null; hideInstall(); });
 })();
 </script>
 <script src="hourly-pulse.js" defer></script>

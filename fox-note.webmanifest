@@ -1,0 +1,31 @@
+{
+  "id": "./fox-note.html",
+  "name": "폭스 증시노트",
+  "short_name": "증시노트",
+  "description": "1초 종목체커 · 야간선물·미장 · 증시일정·공모주 · 시장심리·자금 · 보호예수·밸류 · 수출입 — 폭스시그널 증시노트",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./fox-note.html",
+  "scope": "./fox-note.html",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "theme_color": "#781B33",
+  "background_color": "#F7F3E9",
+  "categories": ["finance", "news", "productivity"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./icons/fox-note-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/fox-note-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
