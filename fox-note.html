@@ -1448,7 +1448,7 @@ function shortTheme(nm){
   if(s.length>14) s=s.slice(0,14)+'…';
   return s;
 }
-var MAP={ loaded:false, at:0, p:null, tiles:null, meta:null };
+var MAP={ loaded:false, at:0, p:null, tiles:null, meta:null, tries:0 };
 var CUR_TILES=[];
 var TILE_LABELS=[];
 
@@ -1564,7 +1564,14 @@ function loadThemeMap(force){
     MAP.loaded=true; MAP.at=Date.now(); MAP.tiles=j.tiles; MAP.meta=j;
     renderThemeTiles(j);
     return j;
-  }).catch(function(){ MAP.p=null; return null; });
+  }).catch(function(){ MAP.p=null; return null; }).then(function(r){
+    /* 첫 요청이 실패·타임아웃하면 8초 뒤 한 번(최대 3회) 다시 시도한다 — 그동안에는 탭스 라이브 8테마 타일이 그대로 보인다 */
+    if(!r && !MAP.loaded && MAP.tries<2){
+      MAP.tries+=1;
+      setTimeout(function(){ if(!MAP.loaded) loadThemeMap(true); }, 8000);
+    }
+    return r;
+  });
   return MAP.p;
 }
 
