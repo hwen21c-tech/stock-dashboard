@@ -24141,7 +24141,7 @@ var CSVoice = (function () {
     s1 += inTitle ? 8 : 0;
     s1 += inHead ? 7 : 0;
     s1 += (n >= 3) ? 5 : (n >= 1 ? 2 : 0);
-    if (dens >= 0.5 && dens <= 3.5) s1 += 5; else if (dens < 0.5) s1 += 1;
+    if (dens >= 0.4 && dens <= 3.5) s1 += 5; else if (dens < 0.4) s1 += 1;
     n1.push('메인 키워드 “' + (best || '—') + '” · ' + n + '회 · 밀도 ' + out.dens + '%');
     n1.push('제목 ' + (inTitle ? 'O' : 'X') + ' · 첫 문단 ' + (inHead ? 'O' : 'X'));
     if (!inTitle) out.todo.push('제목에 메인 키워드 “' + best + '”를 넣으세요(검색 유입의 기본).');
