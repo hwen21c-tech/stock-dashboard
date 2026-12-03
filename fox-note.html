@@ -1004,6 +1004,11 @@ function boot(){
     $('#ckResult').innerHTML = '<div class="notice">데이터 파일을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>';
   });
   setInterval(function(){ if(document.visibilityState==='visible') refreshLive(); }, 60000);
+  /* 🗓 美 주요 지표 일정 — 캘린더 탭의 '폭스 해석'을 실시간 일정으로 채운다(12시간 캐시 서버측 20분) */
+  fetchJson(API+'/api/econ-calendar', 15000).then(function(d){
+    state.econ = d;
+    try{ paintLiveFox(); }catch(e){}
+  }).catch(function(){ /* 일정 응답이 없으면 일정 해석은 비우고 다른 주제만 실시간으로 둔다 */ });
   var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt=setTimeout(function(){ renderTab(state.tab, true); }, 160); });
 }
 
@@ -1071,6 +1076,7 @@ function refreshLive(){
     $('#statusText').textContent = got ? ('실시간 · '+hh) : '실시간 연결 지연';
     $('#statusDot').className = 'dot '+(got?'on':'off');
     paintTicker();
+    paintLiveFox();
     if(state.tab==='night'){ paintNightKpis(); paintMini(); paintBigCharts(); }
     if(state.tab==='checker' && state.ck.last){ runChecker(state.ck.last.code, state.ck.last.name, true); }
   });
@@ -1101,11 +1107,145 @@ function paintFoxNotes(){
   if(!state.data || !state.data.fox) return;
   Object.keys(state.data.fox).forEach(function(k){
     var host = $('#fox-'+k); if(!host) return;
+    if(state.foxLive && state.foxLive[k]) return;   /* 실시간 해석이 있으면 저장값은 쓰지 않는다 */
     var f = state.data.fox[k];
-    host.innerHTML = '<div class="fh"><div class="ficon"><img src="assets/fox/official_1_face.png" alt="" loading="lazy"></div><div class="ftitle">폭스의 해석</div></div>'+
+    var stamp = (state.data && state.data.capturedAtKst) || '저장값';
+    host.innerHTML = foxNoteHead('<span class="badge off" style="margin-left:6px">저장값 '+esc(stamp)+'</span>')+
       '<h3>'+esc(f.head)+'</h3><p>'+esc(f.body)+'</p>'+
       '<ul>'+(f.points||[]).map(function(p){ return '<li>'+esc(p)+'</li>'; }).join('')+'</ul>';
   });
+}
+
+function foxNoteHead(extra){
+  return '<div class="fh"><div class="ficon"><img src="assets/fox/official_1_face.png" alt="" loading="lazy"></div><div class="ftitle">폭스의 해석</div>'+(extra||'')+'</div>';
+}
+
+/* ============================================================================
+ * 🦊 폭스 해석 — 실시간 생성 (2026-12-03)
+ * ----------------------------------------------------------------------------
+ *  증상: fox_note_latest.json 의 '폭스의 해석'이 12/02 06:49 문구로 고정돼
+ *        오늘 열어도 "야간선물 840.05(+2.38%)" 같은 옛 숫자를 현재처럼 보여 줬다.
+ *  조치: 화면을 열 때 받는 실시간(/api/stock-live · /api/tabs-live · /api/econ-calendar)으로
+ *        **지금 시각 기준** 해석을 바로 만들고, 실시간 값이 없는 주제(보호예수·수출)만
+ *        저장값으로 남기되 '저장값 12/02 06:49' 배지를 붙인다.
+ *  · 숫자는 전부 실측값이고, 실측이 없으면 그 문장을 쓰지 않는다(추정 금지).
+ * ========================================================================== */
+function foxLiveNow(){
+  var d = new Date();
+  var p = function(x){ return (x<10?'0':'')+x; };
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())+':00+09:00';
+}
+function foxStamp(){
+  var d = new Date(), p = function(x){ return (x<10?'0':'')+x; };
+  return p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function paintLiveFox(){
+  var L = state.live || {};
+  var T = state.ck.themes || {};          /* /api/tabs-live 응답 */
+  var out = {};
+  var stampBadge = '<span class="badge on" style="margin-left:6px">실시간 '+esc(foxStamp())+'</span>';
+  var idx = (L.indices || []).filter(function(x){ return x && n(x.price) !== null; });
+  var k2 = L.kospi200Night || null;
+  var fx = L.fx || null;
+  var futs = (L.futures || []).filter(function(f){ return f && n(f.price) !== null; });
+  var sox = L.macro && L.macro.SOX ? L.macro.SOX : null;
+  var am = T.aftermarket || null;
+  var news = T.news || [];
+
+  /* ① 야간 탭 — 야간선물·환율·미장 지수 */
+  if(k2 && n(k2.price) !== null){
+    var basis = (n(k2.kospi200) !== null && n(k2.price) !== null) ? (k2.price - k2.kospi200) : null;
+    var bits = ['한국 야간선물(KIS) ' + comma(k2.price,2) + ' (' + pct(k2.changePct) + ')'];
+    if(n(k2.kospi200) !== null) bits.push('코스피200 현물 ' + comma(k2.kospi200,2));
+    if(basis !== null) bits.push('시장베이시스 ' + (basis>=0?'+':'') + basis.toFixed(2) + 'p ' + (basis>=0?'콘탱고':'백워데이션'));
+    if(fx && n(fx.price) !== null) bits.push('원/달러 ' + comma(fx.price,2) + ' (' + pct(fx.changePct) + ')');
+    if(sox && n(sox.price) !== null) bits.push('필라델피아 반도체 ' + comma(sox.price,2) + ' (' + pct(sox.changePct) + ')');
+    var futsTxt = futs.slice(0,2).map(function(f){ return f.name + ' ' + comma(f.price,2) + ' (' + pct(f.changePct) + ')'; }).join(' · ');
+    if(futsTxt) bits.push(futsTxt);
+    var points = [];
+    var np = n(k2.changePct);
+    if(np !== null){
+      points.push(np >= 0.5 ? '선물 강세 — 시초 갭업 우위지만 첫 30분 대금 소화가 확인돼야 갭이 유지됩니다'
+        : np <= -0.5 ? '선물 약세 — 시초 갭다운 경계, 반도체 대형주 지지 확인 전 추격 금지'
+        : '선물 보합 — 시초 방향은 밤사이 미장 지표·재료가 결정합니다');
+    }
+    if(sox && n(sox.changePct) !== null) points.push('반도체 지수 ' + pct(sox.changePct) + ' — 국내 반도체 시초 방향의 선행 지표');
+    points.push('값은 ' + ((L.futuresLiveAtKst || (k2.asOf) || '방금') + ' 기준 실측(KIS·네이버)입니다'));
+    out.night = { head: '지금 야간선물 ' + comma(k2.price,2) + ' (' + pct(k2.changePct) + ')', body: bits.join(' · ') + '. ' +
+      (np !== null && np >= 0.5 ? '선물이 강세라 시초 갭업이 우위입니다 — 추격보다 갭 상단 지지와 첫 30분 대금을 먼저 봅니다.'
+       : np !== null && np <= -0.5 ? '선물이 약세입니다 — 시초 갭다운을 열어 두고 지수주 지지부터 확인합니다.'
+       : '선물은 보합권입니다 — 시초 방향은 밤사이 미장 재료가 결정합니다.'), points: points.slice(0,3) };
+  }
+
+  /* ② 체커 탭 — 지수·대금 주도 테마·오늘 뉴스 */
+  if(idx.length || (T.themes && T.themes.length)){
+    var ib = idx.map(function(x){ return x.name + ' ' + comma(x.price,2) + ' (' + pct(x.changePct) + ')'; }).join(' · ');
+    var th = (T.themes || []).slice(0,2);
+    var thTxt = th.map(function(t){
+      var lead = (t.stocks || [])[0] || null;
+      return t.name + (n(t.changePct)!==null?' '+pct(t.changePct):'') + (lead && lead.name ? ' · ' + lead.name + (n(lead.changePct)!==null?' '+pct(lead.changePct):'') : '');
+    }).join(' / ');
+    var body = [];
+    if(ib) body.push(ib);
+    if(thTxt) body.push('주도 테마 ' + thTxt);
+    if(news.length) body.push('오늘 뉴스 ' + news.length + '건 중 1위 "' + String(news[0].title||'').slice(0,42) + '"');
+    out.checker = { head: '지금은 "' + (th[0] ? th[0].name : (idx[0] ? idx[0].name+' 지수' : '대금')) + '"가 돈을 받는 구간입니다',
+      body: body.join(' · ') + '. 종목은 대금부터 봅니다 — 지수보다 대금이 실린 테마·종목을 먼저 확인하세요.',
+      points: ['통합(KRX+NXT) 거래대금 기준으로 체급 확인', '테마 3개 이상 겹치면 재료가 아니라 중복입니다', '공시·시장경보 노란불이면 수량부터 줄입니다'] };
+  }
+
+  /* ③ 감성 탭 — 지수 등락·애프터 폭·수급 */
+  if(idx.length || am){
+    var up = am && am.counts ? am.counts.up : null;
+    var down = am && am.counts ? am.counts.down : null;
+    var parts = [];
+    if(idx.length) parts.push(idx.map(function(x){ return x.name + ' ' + pct(x.changePct); }).join(' · '));
+    if(up !== null && down !== null) parts.push('애프터 상승 ' + up + ' · 하락 ' + down + '종목');
+    var sup = state.ck.supply;
+    if(sup && sup.rows && sup.rows.length){
+      var s0 = sup.rows[0];
+      var bits2 = [];
+      if(n(s0.foreignEok) !== null) bits2.push('외인 ' + (s0.foreignEok>0?'+':'') + Math.round(s0.foreignEok) + '억');
+      if(n(s0.organEok) !== null) bits2.push('기관 ' + (s0.organEok>0?'+':'') + Math.round(s0.organEok) + '억');
+      if(bits2.length) parts.push('수급 1위 ' + s0.name + ' ' + bits2.join('·'));
+    }
+    out.sentiment = { head: '지금 분위기는 ' + ((idx[0] && n(idx[0].changePct) !== null) ? (idx[0].changePct >= 1 ? '강세' : idx[0].changePct <= -1 ? '약세' : '보합') : '확인 중') + '입니다',
+      body: parts.join(' · ') + '. 온도는 지수보다 수급(외인·기관)과 애프터 종목 폭이 먼저 움직입니다.',
+      points: ['외인·기관이 같은 방향인지 확인', '애프터 상승 종목이 대금 없이 많으면 단발입니다', '급등 뒤 거래량이 마르면 다음 날이 위험합니다'] };
+  }
+
+  /* ④ 캘린더 탭 — economics 일정(있으면) */
+  if(state.econ && state.econ.ok){
+    var up2 = (state.econ.upcoming || []).filter(function(e){ return e && e.impactRank >= 2; }).slice(0,3);
+    if(up2.length){
+      var lines = up2.map(function(e){ return (e.dateLabel || e.dateKst || '') + ' ' + (e.title || '') + (e.forecast ? ' (예상 ' + e.forecast + ')' : ''); });
+      out.calendar = { head: '다음 주요 지표는 ' + (up2[0].title || '') + '입니다',
+        body: '발표 일정: ' + lines.join(' / ') + '. 지표 발표 전후에는 지수 방향이 뒤집히기 쉬우니 신규 진입은 발표 후로 미루는 편이 안전합니다.',
+        points: ['발표 30분 전·후 변동성 확대 구간 피하기', '예상치 대비 상회·하회 방향이 실제 재료', '환율·금리 민감주(성장주·반도체) 먼저 반응'] };
+    }
+  }
+
+  state.foxLive = out;
+  Object.keys(out).forEach(function(k){
+    var host = $('#fox-'+k); if(!host) return;
+    var f = out[k];
+    host.innerHTML = foxNoteHead(stampBadge)+
+      '<h3>'+esc(f.head)+'</h3><p>'+esc(f.body)+'</p>'+
+      '<ul>'+(f.points||[]).map(function(p){ return '<li>'+esc(p)+'</li>'; }).join('')+'</ul>';
+    host.setAttribute('data-live','1');
+  });
+  /* 실시간으로 못 채운 주제만 저장값으로 남긴다 */
+  if(state.data && state.data.fox){
+    Object.keys(state.data.fox).forEach(function(k){
+      var host = $('#fox-'+k); if(!host) return;
+      if(out[k]) return;
+      var f = state.data.fox[k];
+      var stamp = (state.data && state.data.capturedAtKst) || '저장값';
+      host.innerHTML = foxNoteHead('<span class="badge off" style="margin-left:6px">저장값 '+esc(stamp)+'</span>')+
+        '<h3>'+esc(f.head)+'</h3><p>'+esc(f.body)+'</p>'+
+        '<ul>'+(f.points||[]).map(function(p){ return '<li>'+esc(p)+'</li>'; }).join('')+'</ul>';
+    });
+  }
 }
 
 /* ------------------------------------------------------------ renderTab */

@@ -262,6 +262,11 @@
       .then(function (body) {
         if (to) clearTimeout(to);
         var n = apply(body && body.futuresKis);
+        /* 🌙 2026-12-03: 같은 응답의 aftermarket.flow 를 정적 페이지의 '애프터마켓 흐름도'
+           (#afterFlowBody) 렌더러가 쓰도록 넘긴다 — 추가 API 호출 없이 한 번에 받는다. */
+        try {
+          window.dispatchEvent(new CustomEvent('fox-tabs-live', { detail: body || null }));
+        } catch (e) { /* CustomEvent 미지원 브라우저는 아래 console 경로로만 */ }
         try {
           console.log('[FuturesKis] ' + (body && body.generatedAtKst ? body.generatedAtKst : '') + ' 적용 ' + n + '칸',
             body && body.futuresKis ? { day: body.futuresKis.day && body.futuresKis.day.price, night: body.futuresKis.night && body.futuresKis.night.price } : null);
