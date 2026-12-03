@@ -28,6 +28,7 @@
     manju: { label: '만쥬', root: '#tabManju' },
     jongbe: { label: '종가베팅', root: '#tabJongbe' },
     rn: { label: 'RN존', root: '#tabRnzone' },
+    env: { label: '엔벨로프', root: '#tabEnvelope' },
     kk: { label: '깡토', root: '#tabKkangto' }
   };
   var TAB_KEYS = Object.keys(TABS);
@@ -320,6 +321,7 @@
     if (tab === 'bij') return Array.prototype.slice.call(root.querySelectorAll('article.card'));
     if (tab === 'hong') return Array.prototype.slice.call(root.querySelectorAll('.hi-stock-card'));
     if (tab === 'rn') return Array.prototype.slice.call(root.querySelectorAll('#stockListGrid .stock-card'));
+    if (tab === 'env') return Array.prototype.slice.call(root.querySelectorAll('#envListGrid .stock-card, #envWatchGrid .stock-card'));
     if (tab === 'kk') return Array.prototype.slice.call(root.querySelectorAll('#kkNearGrid .kk-card, #kkBreakGrid .kk-card'));
     if (tab === 'jongbe') return Array.prototype.slice.call(root.querySelectorAll('#stockListContainer .stock-card'));
     if (tab === 'manju') return manjuCards(root);
@@ -355,6 +357,15 @@
         if (mpx) snap.price = Number(String(mpx[1]).replace(/,/g, ''));
         if (mpc) snap.pct = Number(mpc[1]);
         if (mvl) snap.value = String(mvl[1]) + '억';
+      }
+      else if (tab === 'env' && window.EnvelopeTab && window.EnvelopeTab.getStocks) {
+        var env = (window.EnvelopeTab.getStocks() || []).filter(function (x) { return x && x.code === code; })[0];
+        if (env) {
+          snap.price = env.price; snap.pct = env.changePct; snap.value = (env.valueEok != null ? env.valueEok + '억' : '');
+          var pl = window.EnvelopeTab.planOf ? window.EnvelopeTab.planOf(code) : null;
+          snap.env = { ma20: env.ma20, band: env.band, gap: env.gapPct };
+          if (pl) snap.env.plan = { b1: pl.b1, b2: pl.b2, b3: pl.b3, stop: pl.stop, tp1: pl.tp1, avg: pl.avg };
+        }
       }
       else if (tab === 'kk' && window.KkangtoTab && window.KkangtoTab.getStocks) {
         var k = (window.KkangtoTab.getStocks() || []).filter(function (s) { return s && s.code === code; })[0];
@@ -495,6 +506,12 @@
         '<span>1차 타점 <b>' + nf(item.rn.buy1) + '</b></span>' +
         '<span>2차 타점 <b>' + nf(item.rn.buy2) + '</b></span>' +
         '</div>') : '') +
+      (item.env ? ('<div class="spx-row">' +
+        '<span>20일선 <b>' + nf(item.env.ma20) + '</b></span>' +
+        '<span>하단선 <b>' + nf(item.env.band) + '</b></span>' +
+        '<span>이격 <b>' + (item.env.gap != null ? (item.env.gap > 0 ? '+' : '') + Number(item.env.gap).toFixed(2) + '%' : '—') + '</b></span>' +
+        (item.env.plan ? ('<span>1차 <b>' + nf(item.env.plan.b1) + '</b></span>') : '') +
+        '</div>') : '') +
       (item.kk ? ('<div class="spx-row">' +
         '<span>전고점(타점) <b>' + nf(item.kk.basis) + '</b></span>' +
         '<span>−8% <b>' + nf(item.kk.stop) + '</b></span>' +
@@ -516,7 +533,7 @@
 
   function renderExtras(tab, root, cards) {
     if (!root) return;
-    var grid = cards.length ? cards[0].parentNode : root.querySelector(tab === 'kk' ? '#kkNearGrid' : (tab === 'manju' ? '#mjPinnedWrap' : '#stockListGrid, #stockListContainer, #hiStockGrid, #cards'));
+    var grid = cards.length ? cards[0].parentNode : root.querySelector(tab === 'env' ? '#envListGrid' : (tab === 'kk' ? '#kkNearGrid' : (tab === 'manju' ? '#mjPinnedWrap' : '#stockListGrid, #stockListContainer, #hiStockGrid, #cards')));
     if (!grid) return;
     var present = {};
     cards.forEach(function (el) {
@@ -859,7 +876,7 @@
   }
 
   /* 탭 키 → switchView() 의 화면 id */
-  var TAB_VIEW = { bij: 'bijoong', hong: 'honginki', manju: 'manju', jongbe: 'jongbe', rn: 'rnzone', kk: 'kkangto', sup: 'supply' };
+  var TAB_VIEW = { bij: 'bijoong', hong: 'honginki', manju: 'manju', jongbe: 'jongbe', rn: 'rnzone', env: 'envelope', kk: 'kkangto', sup: 'supply' };
 
   function rootOfTab(tab) {
     var cfg = TABS[tab];
@@ -921,6 +938,13 @@
         flashCard(card);
         scrollToChart(rootOfTab(tab));
       }, 90);
+      return true;
+    }
+
+    /* 📉 엔벨로프 — 목록 밖 종목도 엔벨로프 탭 차트에 올린다 (2026-12-04) */
+    if (tab === 'env' && window.EnvelopeTab && window.EnvelopeTab.selectStock) {
+      try { window.EnvelopeTab.selectStock(code); } catch (e) { /* */ }
+      setTimeout(function () { scrollToChart(rootOfTab('env')); }, 120);
       return true;
     }
 
@@ -1078,6 +1102,7 @@
     list: list,
     annotate: annotate,
     annotateAll: annotateAll,
+    annotateTab: annotate,
     refreshLive: liveRefresh,
     refreshCharts: function () { refreshVisibleCharts(true); paintManjuCharts(); },
     openChart: openChart,
