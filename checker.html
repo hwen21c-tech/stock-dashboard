@@ -1971,7 +1971,7 @@
     return 'flex:1 1 ' + w + 'px';
   }
   /* ⚡ 첫 화면 — 이미 0.05초에 받아 둔 tabs-live 의 지금 테마로 타일을 먼저 깔고,
-     상세 25개(theme_map)는 뒤에서 받아 갈아 끼운다. 상세가 늦거나 막혀도 화면은 이미 차 있다. */
+     상세 타일(최대 30개 · 대표+네이버 급등 테마 자동 합집합, theme_map)은 뒤에서 받아 갈아 끼운다. 상세가 늦거나 막혀도 화면은 이미 차 있다. */
   function loadThemeMap(){
     var host = $('themeMap'), head = $('tmapHead'), basis = $('tmapBasis');
     if (!host || mapLoaded) return;
@@ -2020,7 +2020,7 @@
       var d = String(j.tradeDate || ''), asOf = String(j.asOf || '');
       /* 서버가 '언제 값인지'(asOf)를 주면 그 시각을 그대로 적는다 — 장중 값에 '직전 거래일'이라 적지 않는다 */
       basis.textContent = (asOf ? asOf + ' 기준 · '
-        : d ? '직전 거래일 ' + d.slice(5).replace('-', '/') + ' · ' : '') + '등락률=상위 5종목 평균 · 타일 크기=거래대금';
+        : d ? '직전 거래일 ' + d.slice(5).replace('-', '/') + ' · ' : '') + '등락률=상위 5종목 평균 · 타일 크기=거래대금 · 대표+급등 테마 자동'
     }
     host.innerHTML = (j.tiles || []).map(function(t){
       var p = n(t.avgPct);

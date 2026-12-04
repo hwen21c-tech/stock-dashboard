@@ -444,7 +444,8 @@ table.tbl .r{text-align:right}
 .qt-tools .chip.on{background:var(--orange-soft);color:var(--orange);border-color:var(--orange-line)}
 .chip .x{display:inline-block;margin-left:5px;color:var(--faint);font-weight:900}
 .chip .x:hover{color:var(--up)}
-/* 테마 히트맵 — 1초 체커와 같은 바둑판 타일 (2026-12-02 사용자 지시: 세로 카드 8장 → 25개 타일) */
+/* 테마 히트맵 — 1초 체커와 같은 바둑판 타일 (2026-12-02 사용자 지시: 세로 카드 8장 → 타일)
+ *  2026-12-04: 서버가 대표 테마 + 네이버 실시간 급등 테마를 자동 합집합해 최대 30개를 준다 */
 .tmap{display:flex;flex-wrap:wrap;gap:5px}
 .tmap .tl{border-radius:10px;padding:7px 8px;border:1px solid rgba(120,27,51,.10);text-align:left;line-height:1.22;overflow:hidden;min-width:0;transition:.12s}
 .tmap .tl b{display:block;font-size:11.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -685,7 +686,7 @@ table.tbl .r{text-align:right}
 
     <div class="card">
       <div class="card-h">
-        <div><h2>🗺️ 실시간 테마 히트맵</h2><p>타일 크기=거래대금 · 등락률=테마별 <b>상위 5종목 평균</b> — 타일을 누르면 구성종목, 종목을 누르면 1초 진단</p></div>
+        <div><h2>🗺️ 실시간 테마 히트맵</h2><p>타일 크기=거래대금 · 등락률=테마별 <b>상위 5종목 평균</b> · 대표 테마 + 실시간 급등 테마 자동(최대 30개) — 타일을 누르면 구성종목, 종목을 누르면 1초 진단</p></div>
         <div class="right"><span class="badge navy" id="ckThemeBasis">—</span></div>
       </div>
       <div class="tmap" id="ckThemeGrid"><span class="loading"><span class="spin"></span>테마 불러오는 중</span></div>
@@ -1691,9 +1692,10 @@ function renderThemeTiles(j){
   }).join('');
   var foot=$('#ckThemeFoot');
   if(foot){
+    var sel=j&&j.selection;
     foot.innerHTML='<b>타일 읽는 법</b> 등락률 = 테마별 상위 5종목 평균 · 타일 크기 = '+
-      (j.source==='nxt-premarket'?'NXT 체결 거래대금':'거래대금')+' · 타일을 누르면 구성종목, 종목을 누르면 1초 진단. '+
-      (j.basisLabel?esc(j.basisLabel):'');
+      (j.source==='nxt-premarket'?'NXT 체결 거래대금':'거래대금')+' · 타일을 누르면 구성종목, 종목을 누르면 1초 진단.'+
+      (sel?(' 대표 '+sel.fixedPicks+'테마 + 실시간 급등 자동 '+sel.dynamicShown+'테마('+tiles.length+'개)'):'');
   }
   return true;
 }
@@ -1728,7 +1730,7 @@ function paintThemeBoard(tl){
     if(tl) host.innerHTML='<div class="notice">테마 데이터를 받지 못했습니다. 잠시 후 새로고침해 주세요.</div>';
     return;
   }
-  renderThemeTiles({ tiles:tiles, asOf:(tl&&(tl.sessionPhase||'')+' '+(tl.generatedAtKst||'')), source:'tabs-live', basisLabel:'실시간 테마 8개(먼저 표시) — 상세 25개 타일을 뒤에서 받아 갈아 끼웁니다.' });
+  renderThemeTiles({ tiles:tiles, asOf:(tl&&(tl.sessionPhase||'')+' '+(tl.generatedAtKst||'')), source:'tabs-live', basisLabel:'실시간 테마 8개(먼저 표시) — 상세 타일(최대 30개)을 뒤에서 받아 갈아 끼웁니다.' });
   loadThemeMap();
 }
 
