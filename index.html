@@ -17347,6 +17347,8 @@ function openDetail(title, v1, v2, desc) {
           }
         }
 
+        /* 2026-12-04 — 핫스왑 전 접힘 상태를 찍어 두고 교체 뒤 그대로 되돌린다 */
+        var __csnap = (typeof window.__collapseSnapshot === 'function') ? window.__collapseSnapshot() : null;
         for (var j = 0; j < tabIds.length; j++) {
           var curTab = document.getElementById(tabIds[j]);
           var newTab = doc.getElementById(tabIds[j]);
@@ -17372,6 +17374,8 @@ function openDetail(title, v1, v2, desc) {
           }
         }
 
+        if (__csnap && typeof window.__collapseRestore === 'function') { try { window.__collapseRestore(__csnap); } catch (eCs) {} }
+        window.__collapseSwapped = true;
         if (keepTlOpen) {
           try {
             var tbNew = document.getElementById('tlBox');
@@ -24046,6 +24050,222 @@ window.BijoongTab = {
 window.addEventListener('DOMContentLoaded', function(){
   if (window.HourlyPulse) window.HourlyPulse.mount({ mount: 'hourlyPulse' });
 });
+</script>
+<style id="collapseUxCss">
+/* ===================================================================
+   2026-12-04 — 접기/펼치기 전수 수리 (1/3): 모바일 터치 영역
+   · 기존 버튼은 45×21px 로 손가락으로 누르면 빗나가기 쉬웠다.
+   · 최소 52×32px + 6/12px 패딩 + touch-action:manipulation 으로 넓힌다.
+   · 시각적 크기만 키우고 글자·색은 그대로 둔다.
+   =================================================================== */
+.op-toggle,.pm-toggle,.se-toggle,.hf-toggle,.tl-toggle,
+#tabKkangto .kk-col-b,#tabKkangto .kk-col-b{
+  min-height:32px; min-width:52px; padding:6px 12px; box-sizing:border-box;
+  display:inline-flex; align-items:center; justify-content:center;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  position:relative; z-index:2; line-height:1.2;
+}
+.hb-fold-h{min-height:32px; touch-action:manipulation;}
+@media (max-width:430px){
+  .op-toggle,.pm-toggle,.se-toggle,.hf-toggle,.tl-toggle,
+  #tabKkangto .kk-col-b{padding:6px 10px;}
+}
+</style>
+<script id="collapseRouter">
+/* ===================================================================
+   2026-12-04 — 접기/펼치기 전수 수리 (2/3): 클릭 위임(핫스왑 내성)
+   원인: 20초 실시간 갱신이 아니라 '배포 핫스왑'(applyHotSwap)이
+         탭 innerHTML 을 통째로 갈아끼우면서, addEventListener 로
+         붙여 둔 버튼(pm·se·op·ih·hb·fk·cp)의 핸들러가 사라지고
+         접힘 클래스도 정적 HTML 기본값(펼침)으로 되돌아갔다.
+         → 새로고침 전까지 '접기'를 눌러도 아무 일이 없었다.
+   해결: 버튼 클릭을 문서 단일 위임(캡처 1회)으로 처리한다.
+         노드가 갈아끼워져도 문서 리스너는 살아 있으므로 항상 동작한다.
+   =================================================================== */
+(function () {
+  'use strict';
+  if (window.__collapseRouterReady) return;
+  window.__collapseRouterReady = true;
+
+  var MAP = {
+    pmToggleBtn: { box: 'premarketRadarBox', cls: 'pm-collapsed', ls: null },
+    seToggleBtn: { box: 'stockeasySnap',     cls: 'collapsed',    ls: null },
+    opToggleBtn: { box: 'openingPicksBox',   cls: 'collapsed',    ls: null },
+    ihToggleBtn: { box: 'intradayHongBox',   cls: 'collapsed',    ls: 'intradayHongCollapsed' },
+    hbToggleBtn: { box: 'hamburgerBox',      cls: 'collapsed',    ls: 'hamburgerCollapsed' },
+    fkToggleBtn: { box: 'fkZoneBox',         cls: 'collapsed',    ls: 'fkZoneCollapsed' },
+    cpToggleBtn: { box: 'closingPicksBox',   cls: 'collapsed',    ls: null }
+  };
+  /* 엔진이 공개한 토글을 먼저 쓴다 — 내부 상태 변수(pmCollapsed 등)까지
+     같이 뒤집혀야 15초 폴링·장 개시 시점에 화면이 되돌아가지 않는다. */
+  var ENGINE = {
+    pmToggleBtn: 'pmToggleRadar',
+    seToggleBtn: 'toggleStockeasySnap',
+    opToggleBtn: 'openPicksToggle',
+    hfToggleBtn: 'hfToggle',
+    tlToggleBtn: 'tlToggle'
+  };
+
+  function paint(btn, col) {
+    if (!btn) return;
+    btn.textContent = col ? '펼치기' : '접기';
+    btn.setAttribute('aria-expanded', col ? 'false' : 'true');
+  }
+
+  function generic(id) {
+    var m = MAP[id];
+    if (!m) return false;
+    var box = document.getElementById(m.box);
+    var btn = document.getElementById(id);
+    if (!box || !btn) return false;
+    var col = box.classList.toggle(m.cls);
+    paint(btn, col);
+    if (m.ls) { try { localStorage.setItem(m.ls, col ? '1' : '0'); } catch (e) {} }
+    /* 접힘 요약줄이 있는 박스는 즉시 한 줄을 채워 준다 */
+    if (id === 'pmToggleBtn' && col) {
+      var line = document.getElementById('pmCollapsedLine');
+      if (line && !line.textContent.trim()) line.innerHTML = '<b>접힘 요약</b> · 펼치면 실시간 3트랙이 열립니다';
+    }
+    if (id === 'cpToggleBtn') { try { if (window.ClosingPicks && window.ClosingPicks.render) window.ClosingPicks.render(); } catch (e) {} }
+    return true;
+  }
+
+  function handle(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+
+    /* ① 접기/펼치기 버튼 (pm·se·op·ih·hb·fk·cp·hf·tl) */
+    var btn = t.closest('#pmToggleBtn,#seToggleBtn,#opToggleBtn,#ihToggleBtn,#hbToggleBtn,#fkToggleBtn,#cpToggleBtn,#hfToggleBtn,#tlToggleBtn');
+    if (btn && btn.id) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var fn = ENGINE[btn.id];
+      if (fn && typeof window[fn] === 'function') { try { window[fn](); return; } catch (e) {} }
+      if (generic(btn.id)) return;
+      return;
+    }
+
+    /* ② 깡토 ①② 박스 — 헤더 전체와 '▲ 접기' 버튼 둘 다 */
+    var kkBtn = t.closest('#tabKkangto .kk-col-b');
+    var kkHead = t.closest('#tabKkangto .kk-sec[data-kkc] .kk-sec-h');
+    if (kkBtn || kkHead) {
+      var sec = t.closest('.kk-sec[data-kkc]') || (kkBtn && kkBtn.closest('.kk-sec'));
+      if (sec) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var key = sec.getAttribute('data-kkc');
+        var col = sec.classList.toggle('kk-collapsed');
+        var b2 = sec.querySelector('.kk-col-b');
+        if (b2) b2.textContent = col ? '▼ 펼치기' : '▲ 접기';
+        sec.setAttribute('data-kkcol', col ? '1' : '0');
+        try {
+          var st = JSON.parse(localStorage.getItem('kk_col_state_v1') || '{}') || {};
+          st[key] = col;
+          localStorage.setItem('kk_col_state_v1', JSON.stringify(st));
+        } catch (e) {}
+        return;
+      }
+    }
+
+    /* ③ 햄버거 박스 안 '📖 매매원칙 보기' */
+    var pb = t.closest('#hbPrincipleBtn');
+    if (pb) {
+      var pbody = document.getElementById('hbPrincipleBody');
+      if (!pbody) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      var open = pbody.hidden;
+      pbody.hidden = !open;
+      pb.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var hint = document.getElementById('hbPrincipleHint');
+      if (hint) hint.textContent = open ? '접기 ▴' : '펼치기 ▾';
+      return;
+    }
+
+    /* ④ 🆕 신규상장주 카드 — 배포 핫스왑 뒤에는 모듈이 옛 노드를 붙들고 있어
+          inline 핸들러가 새 카드를 접지 못한다. 교체가 있었으면 직접 토글한다.
+          (핫스왑 전에는 모듈이 st.touched 까지 관리하므로 건드리지 않는다) */
+    if (window.__collapseSwapped) {
+      var ih = t.closest('#ipoThemeHead');
+      if (ih) {
+        var card = document.getElementById('ipoThemeCard');
+        if (!card) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        var c = card.getAttribute('data-collapsed') !== '0';
+        card.setAttribute('data-collapsed', c ? '0' : '1');
+        ih.setAttribute('aria-expanded', c ? 'true' : 'false');
+        return;
+      }
+      var wb = t.closest('#watchBox .watch-head');
+      if (wb) {
+        var wbox = document.getElementById('watchBox');
+        if (!wbox) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        var wc = wbox.classList.toggle('collapsed');
+        wb.setAttribute('aria-expanded', wc ? 'false' : 'true');
+        try { localStorage.setItem('themeWatchCollapsed', wc ? '1' : '0'); } catch (e) {}
+        return;
+      }
+    }
+  }
+  document.addEventListener('click', handle, true);
+
+  /* ---------- 접힘 상태 스냅샷 / 복원 (핫스왑이 부른다) ---------- */
+  window.__collapseSnapshot = function () {
+    var out = { boxes: {}, kk: {} };
+    Object.keys(MAP).forEach(function (id) {
+      var m = MAP[id];
+      var el = document.getElementById(m.box);
+      if (el) out.boxes[m.box] = el.classList.contains(m.cls);
+    });
+    var wb = document.getElementById('watchBox');
+    if (wb) out.watch = wb.classList.contains('collapsed');
+    var ip = document.getElementById('ipoThemeCard');
+    if (ip) out.ipo = ip.getAttribute('data-collapsed') === '0';
+    document.querySelectorAll('#tabKkangto .kk-sec[data-kkc]').forEach(function (s) {
+      out.kk[s.getAttribute('data-kkc')] = s.classList.contains('kk-collapsed');
+    });
+    return out;
+  };
+  window.__collapseRestore = function (snap) {
+    if (!snap) return;
+    Object.keys(MAP).forEach(function (id) {
+      var m = MAP[id];
+      var box = document.getElementById(m.box);
+      var btn = document.getElementById(id);
+      if (!box) return;
+      var col = !!snap.boxes[m.box];
+      box.classList.toggle(m.cls, col);
+      paint(btn, col);
+    });
+    if (typeof snap.watch === 'boolean') {
+      var wb = document.getElementById('watchBox');
+      if (wb) {
+        wb.classList.toggle('collapsed', snap.watch);
+        var wh = wb.querySelector('.watch-head');
+        if (wh) wh.setAttribute('aria-expanded', snap.watch ? 'false' : 'true');
+      }
+    }
+    if (typeof snap.ipo === 'boolean') {
+      var ip = document.getElementById('ipoThemeCard');
+      if (ip) {
+        ip.setAttribute('data-collapsed', snap.ipo ? '0' : '1');
+        var ih = document.getElementById('ipoThemeHead');
+        if (ih) ih.setAttribute('aria-expanded', snap.ipo ? 'true' : 'false');
+      }
+    }
+    Object.keys(snap.kk || {}).forEach(function (k) {
+      var sec = document.querySelector('#tabKkangto .kk-sec[data-kkc="' + k + '"]');
+      if (!sec) return;
+      var col = !!snap.kk[k];
+      sec.classList.toggle('kk-collapsed', col);
+      var b = sec.querySelector('.kk-col-b');
+      if (b) b.textContent = col ? '▼ 펼치기' : '▲ 접기';
+    });
+  };
+})();
 </script>
 </body>
 </html>
