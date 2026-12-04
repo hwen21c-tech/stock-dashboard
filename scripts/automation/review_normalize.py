@@ -27,11 +27,12 @@ REGION_ALL = '전국·배송'
 REGION_UNKNOWN = '지역 미표기'
 
 # meta.normalizeRule 로 데이터에 남기는 설명 (수집기·후처리가 같은 문구를 쓴다)
-NORMALIZE_RULE = ('type = 원본 type → categoryRaw(기자단·원고료/페이백·구매평/배송) → 지역명 → 미확인, '
+NORMALIZE_RULE = ('type = 원본 type(스타일씨는 매장 지역 코드면 방문형) → categoryRaw(기자단·원고료/페이백·구매평/배송) → 지역명 → 미확인, '
                   'flags.extraCost = 제공내역·제목·미션·주의 문구의 배송비·초과·자부담·본인부담·페이백 자동 감지, '
                   'flags.faceRequired = 문장 단위로 얼굴 노출·공개·정면/셀카/인물 촬영/본인 출연/착용샷 요건이 '
                   '있는 경우만(부정·선택 표현과 플랫폼 초상권 동의만 있는 경우는 제외, 동의는 flags.portraitConsent), '
-                  'region = 플랫폼 지역(city) → categoryRaw 지역 표기 → 제목 지역 표기(방문형) → 전국·배송/지역 미표기, '
+                  'region = 배송형은 원문이 배송 지역을 밝힌 경우만 그 권역(아니면 전국·배송), '
+                  '그 밖에는 플랫폼 지역(city) → categoryRaw 지역 표기 → 제목 지역 표기(방문형) → 전국·배송/지역 미표기, '
                   'price = 플랫폼이 준 금액이 없을 때 제공내역 → 제목의 "N만원·N만N천원·N,NNN원" 표기에서 가장 큰 금액 '
                   '(배송비·주차비 같은 내는 돈과 "N원 이상 구매" 조건 문구는 제외, 인원·글자수·수량은 보지 않음)')
 
@@ -128,6 +129,8 @@ _PRICE_COST_PRE = ('배송비', '배송료', '택배비', '주차비', '주차',
 _PRICE_COND_POST = ('이상', '이하', '미만', '부터', '초과')
 PRICE_MIN = 1000
 PRICE_MAX = 50000000
+# 플랫폼이 준 금액이 이보다 작으면 금액이 아니라 개수·포인트·플래그 오탐으로 본다(12/04 제보)
+PRICE_PLATFORM_MIN = 500
 
 
 def parse_price(text):
@@ -167,7 +170,8 @@ def price_of(row):
         given = int(row.get('price') or 0)
     except (TypeError, ValueError):
         given = 0
-    if given > 0:
+    # 500원 미만(1·17 …)은 금액이 아니라 개수·리워드 포인트를 잘못 읽은 값이다 — 버리고 원문에서 다시 찾는다
+    if given >= PRICE_PLATFORM_MIN:
         return given, None, 'platform'
     for key in ('offer', 'title'):
         hits = parse_price(row.get(key))
@@ -292,6 +296,10 @@ def type_of(row):
     city = str(row.get('city') or '').strip()
     if city in CITY_ALL:
         return '배송형'
+    # 스타일씨: tr_it_cate_id 가 매장 지역 코드(수원시·부평 …)면 매장 체험 캠페인이다.
+    # wr_type 이 '제공/배송'이어도 방문형으로 확정한다(방문형 0건·매장 캠페인 실종 제보, 12/04).
+    if row.get('platform') == 'stylec' and city and find_region(city):
+        return '방문형'
     f = _flags(row).get('visitRequired')
     if f is True:
         return '방문형'
@@ -473,9 +481,38 @@ def detect_extra_cost(row):
     return None
 
 
+# '○○ 배송'·'지역 한정 배송'처럼 배송 지역을 밝힌 표기만 잡는다(배송비·배송료·발송은 제외).
+# 업체 이름에서 딸려 온 지역(성산봄·대전F&B …)은 배송 지역이 아니므로 쓰지 않는다.
+_DELIVERY_LOCAL = (
+    re.compile(r'([가-힣]{2,5})\s+(?:지역\s*)?(?:한정\s*)?배송(?!비|료|지)'),
+    re.compile(r'배송\s*(?:가능\s*)?(?:지역|범위)\s*[:：]\s*([가-힣]{2,8})'),
+)
+
+
+def delivery_limited_region(row):
+    """배송형인데 원문이 배송 지역을 한정해 밝혔으면 그 권역, 아니면 None."""
+    parts = [row.get('title'), row.get('offer'), row.get('categoryRaw'), row.get('note')]
+    txt = ' '.join(str(p) for p in parts if p)
+    if '배송' not in txt:
+        return None
+    for pat in _DELIVERY_LOCAL:
+        for m in pat.finditer(txt):
+            reg = find_region(m.group(1))
+            if reg:
+                return reg
+    return None
+
+
 def region_of(row, row_type=None):
-    """권역 묶음 — 플랫폼 지역 필드(city) → categoryRaw 지역 표기 → (방문형이면) 제목."""
+    """권역 묶음 — 플랫폼 지역 필드(city) → categoryRaw 지역 표기 → (방문형이면) 제목.
+
+    배송형은 배송 지역을 밝힌 경우만 그 권역을 쓰고, 아니면 '전국·배송'이다.
+    (매장 소재 지역이 지역 필드에 들어오는 플랫폼이 있어, 배송형에 지역을 붙이면
+     '📦 전국·배송' 필터에서 빠지고 '📍제주' 같은 필터에 배송 상품이 섞였다 — 12/04 수정)
+    """
     t = row_type or type_of(row)
+    if t == '배송형':
+        return delivery_limited_region(row) or REGION_ALL
     reg = city_region(row.get('city'))
     if reg:
         return reg
@@ -514,15 +551,26 @@ def region_detail(row):
 
 
 def normalize_row(row):
-    """행 하나를 제자리에서 보정한다. 원본 type 이 이미 있으면 건드리지 않는다."""
+    """행 하나를 제자리에서 보정한다. 원본 type 이 이미 있으면 건드리지 않는다.
+
+    예외 — 스타일씨에서 원본이 '제공/배송'인데 매장 지역 코드(city)가 붙은 건은
+    원본 표기가 틀린 것이라(매장 체험) 방문형으로 바로잡는다.
+    """
     t = type_of(row)
+    if (row.get('platform') == 'stylec' and row.get('type') == '배송형'
+            and str(row.get('city') or '').strip()
+            and find_region(str(row.get('city') or ''))):
+        row['type'] = '방문형'
+        t = '방문형'
     if row.get('type') not in KNOWN_TYPES:
         row['type'] = t
     flags = row.get('flags')
     if not isinstance(flags, dict):
         flags = {'aiBanned': None, 'extraCost': None, 'visitRequired': None, 'faceRequired': None}
         row['flags'] = flags
-    if flags.get('visitRequired') is None:
+    if row.get('type') == '방문형':
+        flags['visitRequired'] = True
+    elif flags.get('visitRequired') is None:
         flags['visitRequired'] = (t == '방문형')
     if flags.get('extraCost') is not True:
         hit = detect_extra_cost(row)
@@ -538,6 +586,12 @@ def normalize_row(row):
     row['region'] = region_of(row, t)
     row['regionDetail'] = region_detail(row)
     # 혜택가 — 플랫폼 값이 있으면 그대로, 없으면 원문 표기에서 (원본 금액은 덮어쓰지 않는다)
+    # 500원 미만의 플랫폼 값(1·17 …)은 개수·포인트 오탐이므로 비우고 원문에서 다시 찾는다
+    given = row.get('price')
+    if isinstance(given, (int, float)) and 0 < given < PRICE_PLATFORM_MIN:
+        row['price'] = None
+        row['priceSource'] = None
+        row.pop('priceNote', None)
     val, raw, src = price_of(row)
     if val:
         if src != 'platform':

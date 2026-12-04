@@ -986,12 +986,33 @@ html[data-theme="light"] .pubtheme{ color:#4a4438; background:#f7f3ec; border-co
   }
   function regionOf(r, t) {
     var ty = t || typeOf(r);
+    /* 배송형은 원문이 배송 지역을 밝힌 경우만 그 권역 — 아니면 전국·배송.
+       (스타일씨·원픽·리뷰노트는 매장 소재 지역이 지역 필드로 와서, 배송 상품이 '📍제주' 같은 필터에 섞이고
+        '📦 전국·배송'에서는 빠졌다. revu-studio.html·scripts/review_normalize.py 와 같은 규칙) */
+    if (ty === '배송형') return deliveryLimitedRegion(r) || REGION_ALL;
     var reg = cityRegion(r.city);
     if (reg) return reg;
     reg = findRegion(String(r.categoryRaw || ''));
     if (reg) return reg;
     if (ty === '방문형') return findRegion(String(r.title || '')) || REGION_UNKNOWN;
     return REGION_ALL;
+  }
+  /* '○○ 배송'·'지역 한정 배송'처럼 배송 지역을 밝힌 표기만 잡는다(배송비·배송료·발송 제외) */
+  var DELIVERY_LOCAL = [
+    /([가-힣]{2,5})\s+(?:지역\s*)?(?:한정\s*)?배송(?!비|료|지)/g,
+    /배송\s*(?:가능\s*)?(?:지역|범위)\s*[:：]\s*([가-힣]{2,8})/g
+  ];
+  function deliveryLimitedRegion(r) {
+    var txt = [r.title, r.offer, r.categoryRaw, r.note].filter(function (v) { return !!v; }).join(' ');
+    if (txt.indexOf('배송') < 0) return null;
+    for (var i = 0; i < DELIVERY_LOCAL.length; i++) {
+      var re = new RegExp(DELIVERY_LOCAL[i].source, 'g'), m;
+      while ((m = re.exec(txt))) {
+        var rg = findRegion(m[1]);
+        if (rg) return rg;
+      }
+    }
+    return null;
   }
 
   /* 목록에 뜨는 문구에서 '얼굴이 사진·영상에 나와야 하는' 요건을 찾는다.

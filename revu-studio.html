@@ -1084,6 +1084,11 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
         기기를 바꾸거나 앱을 지우기 전에 백업해 두세요.
       </div>
       <div class="metaline" id="bkMeta" style="margin-top:8px">백업 준비 중…</div>
+      <div class="tip info" id="syncBox" style="margin-top:8px">☁️ 클라우드 동기화 확인 중…</div>
+      <div class="toolrow">
+        <button class="btn sm" id="syncNow" type="button">☁️ 지금 동기화</button>
+        <span class="srcnote">지원함·신청 상태·내 컨셉은 저장할 때마다 자동으로 클라우드(family_sync·revu_studio_0623)에 보관됩니다</span>
+      </div>
       <textarea class="codebox" id="bkCode" readonly spellcheck="false" aria-label="백업 코드"></textarea>
       <div class="toolrow">
         <button class="btn sm pri" id="bkcopy" type="button">📋 백업 코드 복사</button>
@@ -1121,6 +1126,16 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
   var KEY_LS = 'revu_gemini_api_key';
   var KEY_LS_ALT = 'cs_gemini_api_key';   /* 콘텐츠 스튜디오 v2 키 재사용 */
   var DATA_URL = 'data/revu-campaigns.json';
+
+  /* ☁️ 클라우드 동기화 — 포켓몬 '0623'·사주 'saju_'·eBook 'ebook_' 과 같은 Supabase 프로젝트의
+     family_sync 테이블에 전용 행 하나(revu_studio_0623)만 쓴다. 저장 내용은 지원함(cart)·상태(status)·
+     내 컨셉(concepts)·체크(checks)뿐이고, 브라우저 캐시를 지우거나 기기를 바꿔도 여기서 되살린다. */
+  var SYNC = {
+    url: 'https://hiruybkapzuhjrzjoyik.supabase.co',
+    key: 'sb_publishable_e5JJbvCPDhY91uXaUEVNVA_8Byv_gI8',
+    table: 'family_sync',
+    code: 'revu_studio_0623'
+  };
 
   var API_ROOT = 'https://generativelanguage.googleapis.com/v1beta/models/';
   var MODELS = ['gemini-flash-lite-latest', 'gemini-3-flash-preview', 'gemini-3.8-flash'];
@@ -1313,12 +1328,33 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
   }
   function regionOf(r, t) {
     var ty = t || typeOf(r);
+    /* 배송형은 원문이 배송 지역을 밝힌 경우만 그 권역 — 아니면 전국·배송.
+       (매장 소재 지역이 지역 필드로 오는 플랫폼이 있어 배송 상품이 '📍제주' 같은 필터에 섞였고,
+        '📦 전국·배송'에서는 빠졌다. scripts/review_normalize.py 와 같은 규칙) */
+    if (ty === '배송형') return deliveryLimitedRegion(r) || REGION_ALL;
     var reg = cityRegion(r.city);
     if (reg) return reg;
     reg = findRegion(String(r.categoryRaw || ''));
     if (reg) return reg;
     if (ty === '방문형') return findRegion(String(r.title || '')) || REGION_UNKNOWN;
     return REGION_ALL;
+  }
+  /* '○○ 배송'·'지역 한정 배송'처럼 배송 지역을 밝힌 표기만 잡는다(배송비·배송료·발송 제외) */
+  var DELIVERY_LOCAL = [
+    /([가-힣]{2,5})\s+(?:지역\s*)?(?:한정\s*)?배송(?!비|료|지)/g,
+    /배송\s*(?:가능\s*)?(?:지역|범위)\s*[:：]\s*([가-힣]{2,8})/g
+  ];
+  function deliveryLimitedRegion(r) {
+    var txt = [r.title, r.offer, r.categoryRaw, r.note].filter(function (v) { return !!v; }).join(' ');
+    if (txt.indexOf('배송') < 0) return null;
+    for (var i = 0; i < DELIVERY_LOCAL.length; i++) {
+      var re = new RegExp(DELIVERY_LOCAL[i].source, 'g'), m;
+      while ((m = re.exec(txt))) {
+        var rg = findRegion(m[1]);
+        if (rg) return rg;
+      }
+    }
+    return null;
   }
 
   /* 목록에 뜨는 문구에서 '얼굴이 사진·영상에 나와야 하는' 요건을 찾는다.
@@ -1393,7 +1429,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     blogSpec: { posts: null, visitors: null, last: null },
     due: {}, kwCache: {}, kwBusy: {},
     daily: null, dailyPick: 0,
-    aiBusy: {}
+    aiBusy: {}, savedAt: 0, sync: null, cleanup: null
   };
 
   /* ------------------------------------------------------------------ utils */
@@ -1425,8 +1461,8 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     if (!isFinite(a) || !isFinite(b)) return null;
     return Math.round((a - b) / 86400000);
   }
-  function ddayText(d) {
-    if (d === null) return '마감 미확인';
+  function ddayText(d, r) {
+    if (d === null) return (r && r.deadlineNote) ? r.deadlineNote : '마감 미확인';
     if (d < 0) return '마감 지남';
     if (d === 0) return 'D-DAY';
     return 'D-' + d;
@@ -1442,10 +1478,10 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     if (!r.isNew) return '';
     return '<span class="flag new" title="직전 수집 이후 새로 등록된 캠페인">🆕 NEW</span>';
   }
-  function ddayChipText(d) {
+  function ddayChipText(d, r) {
     if (d === 0) return '🔥 오늘마감';
     if (d !== null && d !== undefined && d >= 1 && d <= 3) return '⏰ D-' + d;
-    return ddayText(d);
+    return ddayText(d, r);
   }
   function rateText(r) {
     if (r === null) return '경쟁 미확인';
@@ -1564,6 +1600,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
         S.blogSpec.last = o.blogSpec.last || null;
       }
       if (o.due && typeof o.due === 'object') S.due = o.due;
+      if (o.savedAt) S.savedAt = num(o.savedAt);
       if (o.ui && typeof o.ui === 'object') {
         if (o.ui.sorts) S.ui.sorts = { popular: !!o.ui.sorts.popular, rate: !!o.ui.sorts.rate, value: !!o.ui.sorts.value,
                                        benefit: o.ui.sorts.benefit === undefined ? true : !!o.ui.sorts.benefit };
@@ -1595,16 +1632,118 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     } catch (e) {}
   }
   function save() {
+    S.savedAt = Date.now();
     try {
       localStorage.setItem(LS, JSON.stringify({
         cart: S.cart, status: S.status, checks: S.checks,
         msgs: S.msgs, concepts: S.concepts, presets: S.presets,
         savings: { manual: S.savings.manual }, prices: S.prices,
-        blogSpec: S.blogSpec, due: S.due,
+        blogSpec: S.blogSpec, due: S.due, savedAt: S.savedAt,
         ui: { sorts: S.ui.sorts, cat: S.ui.cat, plat: S.ui.plat, type: S.ui.type, media: S.ui.media, region: S.ui.region,
               price: S.ui.price, flags: S.ui.flags, exclude: S.ui.exclude || [], tab: S.ui.tab, schema: UI_SCHEMA }
       }));
     } catch (e) {}
+    queueSync();
+  }
+
+  /* ------------------------------------------------------------------ ☁️ 클라우드 동기화
+     지원함·신청 상태·내 컨셉만 주고받는다(필터·AI 키는 기기에만).
+     · 앱을 열 때: 서버 값이 이 기기 저장값보다 새 것이면 서버 값을 쓰고 화면을 다시 그리고,
+       (빈 기기는 서버 기록을 먼저 받는다) 아니면 이 기기 값을 서버에 올린다.
+     · 저장할 때마다(1.2초 디바운스) 조용히 서버에 올린다. 실패해도 기기 저장은 그대로 유지된다.
+     테스트·복구용으로 window.__REVU_SYNC_CODE 를 넣으면 다른 행으로 붙는다. */
+  function syncCode() { return String((window && window.__REVU_SYNC_CODE) || SYNC.code || ''); }
+  function syncUrl(suffix) {
+    return SYNC.url + '/rest/v1/' + SYNC.table + '?code=eq.' + encodeURIComponent(syncCode()) + (suffix || '');
+  }
+  function syncHeaders(extra) {
+    var h = { apikey: SYNC.key, Authorization: 'Bearer ' + SYNC.key, 'Content-Type': 'application/json' };
+    if (extra) { for (var k in extra) { if (Object.prototype.hasOwnProperty.call(extra, k)) h[k] = extra[k]; } }
+    return h;
+  }
+  function syncPayload() {
+    return { cart: S.cart, status: S.status, concepts: S.concepts, checks: S.checks,
+             savedAt: S.savedAt || Date.now(), v: 1 };
+  }
+  function syncState(kind, msg) {
+    S.sync = { kind: kind, msg: msg, at: Date.now() };
+    var box = $('syncBox');
+    if (box) {
+      var icon = kind === 'ok' ? '☁️' : kind === 'busy' ? '⏳' : kind === 'off' ? '📴' : '⚠️';
+      box.className = 'tip ' + (kind === 'ok' ? 'ok' : kind === 'err' ? 'warn' : 'info');
+      box.innerHTML = icon + ' ' + esc(msg);
+    }
+    var b = $('syncNow');
+    if (b) b.disabled = (kind === 'busy');
+  }
+  function syncPull() {
+    return fetch(syncUrl('&select=code,data,updated_at'), { headers: syncHeaders(), cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (arr) { return (Array.isArray(arr) && arr[0] && arr[0].data) ? arr[0].data : null; });
+  }
+  function syncPush() {
+    return fetch(SYNC.url + '/rest/v1/' + SYNC.table + '?on_conflict=code', {
+      method: 'POST',
+      headers: syncHeaders({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
+      body: JSON.stringify([{ code: syncCode(), data: syncPayload() }]),
+      cache: 'no-store'
+    }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return true; });
+  }
+  var syncTimer = null;
+  function queueSync() {
+    if (!S.loaded && !S.cart.length && !Object.keys(S.status || {}).length) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () {
+      syncState('busy', '클라우드 저장 중…');
+      syncPush().then(function () {
+        syncState('ok', '클라우드에 저장됨 — 캐시를 지우거나 기기를 바꿔도 지원함·상태·컨셉이 살아납니다');
+      }, function (e) {
+        syncState('err', '클라우드 저장 실패(' + String(e.message || e).slice(0, 40) + ') — 이 기기에는 저장됨');
+      });
+    }, 1200);
+  }
+  function syncMergeRemote(remote) {
+    if (!remote || typeof remote !== 'object') return false;
+    var localTs = num(S.savedAt), remoteTs = num(remote.savedAt);
+    var localN = (S.cart || []).length + Object.keys(S.status || {}).length;
+    var remoteN = (remote.cart || []).length + Object.keys(remote.status || {}).length;
+    /* 빈 기기(캐시 삭제·새 기기)가 서버 기록을 지우지 않게 — 비어 있으면 서버 값을 먼저 받는다.
+       단 방금(5분 내) 이 기기에서 일부러 비운 것이면 이 기기 값을 올린다. */
+    var justCleared = localN === 0 && localTs && (Date.now() - localTs) < 5 * 60 * 1000;
+    var takeRemote = (remoteTs > localTs + 2000) || (remoteN > 0 && localN === 0 && !justCleared);
+    if (!takeRemote) return false;                       /* 이 기기 것이 더 새 것 — 그대로 올린다 */
+    if (Array.isArray(remote.cart)) S.cart = remote.cart.filter(function (v) { return typeof v === 'string'; });
+    if (remote.status && typeof remote.status === 'object') S.status = remote.status;
+    if (remote.concepts && typeof remote.concepts === 'object') S.concepts = remote.concepts;
+    if (remote.checks && typeof remote.checks === 'object') S.checks = remote.checks;
+    S.savedAt = remoteTs;
+    try {
+      var raw = localStorage.getItem(LS);
+      var o = raw ? (JSON.parse(raw) || {}) : {};
+      o.cart = S.cart; o.status = S.status; o.concepts = S.concepts; o.checks = S.checks; o.savedAt = S.savedAt;
+      localStorage.setItem(LS, JSON.stringify(o));
+    } catch (e) {}
+    return true;
+  }
+  function syncBoot() {
+    if (!syncCode()) return;
+    syncState('busy', '클라우드 동기화 확인 중…');
+    syncPull().then(function (remote) {
+      if (syncMergeRemote(remote)) {
+        if (S.loaded) { renderStats(); renderMain(); renderApply(); renderReview(); }
+        syncState('ok', '클라우드에서 지원함·상태·컨셉을 복원했습니다 (' + (remote && remote.savedAt ? new Date(num(remote.savedAt)).toLocaleString('ko-KR') : '최근') + ')');
+        syncPush();
+      } else {
+        syncState('ok', '클라우드 연결됨 · 이 기기 값을 서버에 올립니다');
+        syncPush().then(function () {
+          syncState('ok', '클라우드에 저장됨 — 캐시를 지우거나 기기를 바꿔도 지원함·상태·컨셉이 살아납니다');
+        }, function (e) {
+          syncState('err', '클라우드 저장 실패(' + String(e.message || e).slice(0, 40) + ') — 이 기기에는 저장됨');
+        });
+      }
+    }, function (e) {
+      syncState('off', '클라우드에 닿지 못했습니다 — 이 기기에만 저장합니다 (' + String(e.message || e).slice(0, 30) + ')');
+    });
   }
 
   function getKey() {
@@ -1648,6 +1787,10 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     row.rate = (row.capacity > 0 && row.applicants > 0) ? row.applicants / row.capacity : null;
     if (row.rate === null && row.capacity > 0 && row.applicants === 0) row.rate = 0;
     row.d = dday(c.deadline);
+    /* 링크 정리 — http(s) 가 아닌 주소·공백이 섞인 주소는 링크를 비운다(깨진 링크로 나가는 것을 막는다) */
+    row.url = goodUrl(c.url) ? c.url : null;
+    row.applyUrl = goodUrl(c.applyUrl) ? c.applyUrl : (goodUrl(c.url) ? c.url : null);
+    row.deadlineNote = c.deadlineNote || null;
     row.flags = {};
     var cf = c.flags || {};
     for (var fk in cf) { if (Object.prototype.hasOwnProperty.call(cf, fk)) row.flags[fk] = cf[fk]; }
@@ -1671,6 +1814,22 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
   function byId(id) {
     for (var i = 0; i < S.rows.length; i++) { if (S.rows[i].id === String(id)) return S.rows[i]; }
     return null;
+  }
+  function goodUrl(u) {
+    var s = String(u == null ? '' : u).trim();
+    if (!/^https?:\/\//i.test(s)) return false;
+    if (/\s/.test(s)) return false;
+    return true;
+  }
+  /* 마감이 오래 지난 캠페인 자동 정리 — 단 내가 담았거나 상태를 붙인 건은 남긴다(리뷰·발표 일정용) */
+  function pruneRows(rows) {
+    var out = [], expired = 0;
+    rows.forEach(function (r) {
+      var managed = S.status[r.id] || S.cart.indexOf(r.id) >= 0;
+      if (!managed && r.d !== null && r.d < -14) { expired++; return; }
+      out.push(r);
+    });
+    return { rows: out, expired: expired };
   }
 
   var ROWS_CACHE = 'revu_studio_rows_cache';
@@ -1706,18 +1865,26 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     var list = (j && j.campaigns) || [];
     S.meta = (j && j.meta) || {};
     S.fallback = !!isFallback;
-    S.rows = list.map(normRow).filter(function (r) { return r.id && r.title; });
-    S.rows.sort(function (a, b) {
-      if (a.d === null && b.d === null) return 0;
-      if (a.d === null) return 1;
-      if (b.d === null) return -1;
-      return a.d - b.d;
-    });
+    var badUrl = 0;
+    S.rows = list.map(function (c) {
+      var r = normRow(c);
+      if ((c.url && !r.url) || (c.applyUrl && !r.applyUrl)) badUrl++;
+      return r;
+    }).filter(function (r) { return r.id && r.title; });
     /* 첫 로드에서 서버에 '신청완료'로 표시된 캠페인은 상태값을 채워 둔다 */
     S.rows.forEach(function (r) {
       if (!S.status[r.id] && r.applied) {
         S.status[r.id] = r.status || 'applied';
       }
+    });
+    var pr = pruneRows(S.rows);
+    S.rows = pr.rows;
+    S.cleanup = { badUrl: badUrl, expired: pr.expired };
+    S.rows.sort(function (a, b) {
+      if (a.d === null && b.d === null) return 0;
+      if (a.d === null) return 1;
+      if (b.d === null) return -1;
+      return a.d - b.d;
     });
     /* 블로그 활성도 기본값: 데이터 파일 → 저장된 사용자 입력 */
     var mb = (S.meta && S.meta.blog) || {};
@@ -1745,17 +1912,18 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
   function renderCatChips() {
     var box = $('catChips');
     if (!box) return;
-    var counts = {}, order = [], total = 0;
+    /* 칩 숫자 = 지금 걸려 있는 다른 조건(제외 포함)·검색어까지 반영해 실제로 남는 건수.
+       예전에는 마감만 제외하고 세서 "식품 45"를 누르면 40건이 보이는 불일치가 있었다(12/04). */
+    var counts = {}, order = [], total = countExcept('cat');
     browseRows().forEach(function (r) {
       var c = r.category || '기타';
-      total++;
-      if (!counts[c]) { counts[c] = 0; order.push(c); }
-      counts[c]++;
+      if (order.indexOf(c) < 0) { counts[c] = 0; order.push(c); }
     });
+    order.forEach(function (c) { counts[c] = facetCount('cat', c); });
     var html = '<button class="chip' + (S.ui.cat === 'all' ? ' on' : '') + '" data-cat="all" type="button">전체 <span class="c">' + total + '</span></button>';
-    order.sort(function (a, b) { return counts[b] - counts[a]; });
+    order.sort(function (a, b) { return (counts[b] - counts[a]) || (a < b ? -1 : 1); });
     order.forEach(function (c) {
-      html += '<button class="chip' + (S.ui.cat === c ? ' on' : '') + '" data-cat="' + esc(c) + '" type="button">' +
+      html += '<button class="chip' + (S.ui.cat === c ? ' on' : (counts[c] ? '' : ' off')) + '" data-cat="' + esc(c) + '" type="button">' +
         esc(c) + ' <span class="c">' + counts[c] + '</span></button>';
     });
     box.innerHTML = html;
@@ -1764,11 +1932,11 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
   function renderPlatChips() {
     var box = $('platChips');
     if (!box) return;
-    var counts = {}, total = 0;
-    browseRows().forEach(function (r) { counts[r.platform] = (counts[r.platform] || 0) + 1; total++; });
+    /* 플랫폼 칩도 다른 조건을 반영한 건수로 통일 — "디너의여왕 283"을 누르면 145건이 나오던 불일치 해소 */
+    var total = countExcept('plat');
     var html = '<button class="chip' + (S.ui.plat === 'all' ? ' on' : '') + '" data-plat="all" type="button">🏷️ 전체 플랫폼 <span class="c">' + total + '</span></button>';
     PLAT_ORDER.forEach(function (k) {
-      var n = counts[k] || 0;
+      var n = facetCount('plat', k);
       var p = PLAT[k];
       var off = n ? '' : ' off';
       html += '<button class="chip' + (S.ui.plat === k ? ' plat-on' : off) + '" data-plat="' + k + '" type="button">' +
@@ -1919,6 +2087,8 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
       if (kind === 'media' && !mediaHit(r, val)) continue;
       if (kind === 'region' && r.region !== val) continue;
       if (kind === 'price' && !priceHit(r, val)) continue;
+      if (kind === 'plat' && r.platform !== val) continue;
+      if (kind === 'cat' && (r.category || '기타') !== val) continue;
       if (passRow(r, kind)) n++;
     }
     return n;
@@ -2522,7 +2692,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
       $('dueNote').textContent = pool.length ? '담음·신청 ' + pool.length + '건 중 급한 마감' : '담은 캠페인이 아직 없습니다';
     }
     /* counters */
-    $('nMain').textContent = String(browseRows().length);
+    $('nMain').textContent = String(visibleRows().length);
     $('nApply').textContent = String(applyRows().length);
     $('nReview').textContent = String(reviewRows().length);
     /* source line */
@@ -2568,7 +2738,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
         (function () { var ci = costInfo(r); return ci.kind === 'payback' || ci.kind === 'free'
           ? '<span class="flag ' + (ci.kind === 'payback' ? 'pay' : 'free') + '" title="' + esc(ci.tip) + '">' + ci.label + '</span>' : ''; })() +
         newBadge(r) +
-        '<span class="dday ' + ddayClass(r.d) + '">' + ddayChipText(r.d) + '</span>' +
+        '<span class="dday ' + ddayClass(r.d) + '">' + esc(ddayChipText(r.d, r)) + '</span>' +
       '</div>' +
       '<h3>' + esc(r.title) + '</h3>' +
       '<div class="offer">' + (r.offer ? '제공 · ' + esc(slice(r.offer, 46)) : (r.missionSummary ? esc(slice(r.missionSummary, 46)) : '제공내역 미확인')) + '</div>' +
@@ -2624,14 +2794,82 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     { k: 'value', t: '🏠 실속 리스트', d: '육아·식품·생활 우선 + 경쟁률·제공가치 순' },
     { k: 'benefit', t: '💰 혜택가 높은 순', d: '제공내역에 적힌 금액이 큰 순 — 금액 미표기는 뒤로' }
   ];
+  /* 0건일 때 — 막다른 길 대신 바로 탐색할 수 있게 하는 패널.
+     새 Vercel 함수를 만들지 않고(정적 GitHub Pages) 클라이언트에서 되는 경로만 쏜다:
+     ⓐ 필터를 풀어 다시 보기 ⓑ 데이터 다시 받기 ⓒ 각 플랫폼 원문 검색·목록 열기.
+     플랫폼별 검색 주소는 실제로 keyword 를 받는 곳만 '검색', 나머지는 '목록'으로 표기한다. */
+  var PLAT_LIVE = {
+    revu: { list: 'https://www.revu.net/' },
+    reviewnote: { list: 'https://www.reviewnote.co.kr/campaigns' },
+    dinnerqueen: { list: 'https://dinnerqueen.net/taste' },
+    mrblog: { list: 'https://www.mrblog.net' },
+    gangnam: { list: 'https://xn--939au0g4vj8sq.net/cp/' },
+    popomon: { list: 'https://popomon.com' },
+    ohmyblog: { search: 'https://ohmyblog.co.kr/user/search?keyword=' },
+    themukja: { search: 'https://www.themukja.com/review_campaign_list.php?keyword=' },
+    onepik: { list: 'https://onepik.kr/campaigns' },
+    reviewplace: { search: 'https://www.reviewplace.co.kr/pr/?keyword=' },
+    ringble: { list: 'https://ringble.co.kr' },
+    cloudreview: { list: 'https://www.cloudreview.co.kr/campaign/blog' },
+    metareview: { list: 'https://meta-chehumdan.com/campaign_list.php' },
+    reviewwave: { search: 'https://www.reviewwave.kr/campaign_list.php?keyword=' },
+    stylec: { list: 'https://www.stylec.co.kr' }
+  };
+  function liveUrl(key, q) {
+    var d = PLAT_LIVE[key];
+    if (!d) return null;
+    if (d.search) return d.search + encodeURIComponent(q || '');
+    return d.list;
+  }
+  function emptySearchHtml() {
+    var q = String(S.ui.q || '').trim();
+    var m = S.meta || {};
+    var chips = PLAT_ORDER.map(function (k) {
+      var d = PLAT_LIVE[k], p = PLAT[k];
+      if (!d) return '';
+      var isSearch = !!d.search && !!q;
+      return '<button class="btn xs ' + (isSearch ? 'pri' : 'ghost') + '" data-live="' + k + '" type="button"' +
+        ' title="' + esc(isSearch ? (p.name + '에서 \'' + q + '\' 검색') : (p.name + ' 원문 열기')) + '">' +
+        (isSearch ? '🔎 ' : '↗ ') + esc(p.name) + '</button>';
+    }).join('');
+    return '<div class="panel" style="margin-top:12px">' +
+      '<div class="empty" style="padding-bottom:4px">조건에 맞는 캠페인이 없습니다.<br>' +
+        '<span class="srcnote">' + (q ? '수집분에 “' + esc(q) + '”가 없을 뿐, 플랫폼에는 있을 수 있어요.' : '필터를 풀거나 검색어를 지워 보세요.') + '</span></div>' +
+      '<div class="toolrow" style="justify-content:center">' +
+        '<button class="btn sm pri" data-resetall type="button">🧹 필터·검색어 모두 풀기</button>' +
+        '<button class="btn sm ghost" data-reload type="button">🔄 데이터 다시 받기</button>' +
+        (q ? '<button class="btn sm ghost" data-copyq type="button">📋 검색어 복사</button>' : '') +
+      '</div>' +
+      '<div style="margin-top:10px;border-top:1px solid var(--line,#dfe7f1);padding-top:10px">' +
+        '<div style="font-size:12px;font-weight:800;color:var(--txt2,#4a5a70);margin-bottom:7px">🌐 실시간 플랫폼 보조 검색' +
+          (q ? ' <span style="font-weight:700;color:var(--mut,#7d8ba0)">“' + esc(q) + '”</span>' : '') + '</div>' +
+        '<div class="toolrow" style="gap:6px;flex-wrap:wrap">' + chips + '</div>' +
+        '<div class="srcnote" style="margin-top:7px">검색이 되는 곳은 검색 주소로, 나머지는 플랫폼 목록으로 새 탭에서 열립니다. ' +
+          '수집분(마지막 ' + esc(String(m.collectedAt || '').slice(5, 16).replace('T', ' ')) + ')에 아직 없는 캠페인을 바로 확인할 수 있어요.</div>' +
+      '</div>' +
+    '</div>';
+  }
+  function resetAllFilters() {
+    S.ui.q = ''; S.ui.cat = 'all'; S.ui.plat = 'all'; S.ui.type = 'all'; S.ui.media = 'all';
+    S.ui.region = 'all'; S.ui.price = 'all'; S.ui.exclude = [];
+    S.ui.flags = { cost: true, payback: true, jigan: true, face: true };
+    var qi = $('q');
+    if (qi) qi.value = '';
+    save();
+    renderAll(); renderPresetChips(); renderExcludeChips();
+    toast('필터와 검색어를 모두 풀었어요', 'ok');
+  }
+
   function renderMain() {
     if (!S.loaded) return;
     var rows = visibleRows();
+    /* 탭 배지도 지금 목록 건수로 — 필터를 바꿀 때 배지가 예전 숫자로 남지 않게 renderMain 에서 같이 맞춘다 */
+    $('nMain').textContent = String(rows.length);
     var active = SORT_DEF.filter(function (s) { return S.ui.sorts[s.k]; });
     var html = '';
 
     if (!rows.length) {
-      html = '<div class="panel" style="margin-top:12px"><div class="empty">조건에 맞는 캠페인이 없습니다.<br>필터를 풀거나 검색어를 지워 보세요.</div></div>';
+      html = emptySearchHtml();
     } else if (!active.length) {
       var flat = sortList(rows, 'popular');
       html = '<div class="panel" style="margin-top:12px"><div class="phead"><h2>📋 전체 ' + flat.length + '건</h2>' +
@@ -2666,7 +2904,15 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
       if (okList.length) bits.push('<b>' + okList.map(function (p) { return esc(p.name) + ' ' + p.count + '건'; }).join(' · ') + '</b> 수집 완료.');
       bl.forEach(function (b) { bits.push('<b>' + esc(b.name) + '</b> — ' + esc(b.reason || '수집 실패')); });
       bits.push('레뷰는 공개 목록이 10건까지, 미블은 홈페이지 공개분만, 포포몬은 홈 공개 API 분만 담깁니다(마감일은 D-day 역산).');
+      if (m.warnings && m.warnings.length) {
+        bits.push('<b>⚠️ 수집 경보 ' + m.warnings.length + '건</b> — ' + m.warnings.slice(0, 3).map(esc).join(' · '));
+      }
       warn = '<div class="tip info" style="margin-top:9px">' + bits.join('<br>') + '</div>';
+    }
+    var clean = S.cleanup || {};
+    if (clean.expired || clean.badUrl) {
+      warn += '<div class="tip info" style="margin-top:6px">🧹 자동 정리 — 마감이 오래 지난 캠페인 ' + (clean.expired || 0) +
+        '건, 주소가 잘못된 링크 ' + (clean.badUrl || 0) + '건을 목록에서 뺐습니다.</div>';
     }
     $('dataWarn').innerHTML = warn;
     $('sortHint').textContent = active.length
@@ -2708,7 +2954,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
         '<span class="cat ' + catClass(r.category) + '">' + esc(r.category || '기타') + '</span>' +
         (r.media ? '<span class="flag plain">' + esc(r.media) + '</span>' : '') +
         (r.type ? '<span class="flag plain">' + esc(r.type) + '</span>' : '') +
-        '<span class="dday ' + ddayClass(r.d) + '">' + ddayText(r.d) + '</span>' +
+        '<span class="dday ' + ddayClass(r.d) + '">' + esc(ddayText(r.d, r)) + '</span>' +
       '</div>' +
       '<h3 style="font-size:15px;margin-top:9px;letter-spacing:-.03em;line-height:1.4">' + esc(r.title) + '</h3>' +
       '<div class="flagrow" style="margin-top:8px">' + winBadge(r) +
@@ -2723,7 +2969,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
         '<dt>혜택가</dt><dd>' + (providerPrice(r) ? '<b>' + money(providerPrice(r)) + '</b>' + (r.priceNote ? ' <span style="color:var(--mut);font-weight:700">(' + esc(r.priceNote) + ')</span>' : '') : '미확인 <button class="btn xs ghost" data-price="' + esc(r.id) + '" type="button">직접 입력</button>') + '</dd>' +
         '<dt>신청/모집</dt><dd>' + (r.applicants !== null && r.applicants !== undefined ? r.applicants : '–') + '명 / ' + (r.capacity || '–') + '명 · <b>' + rateText(r.rate) + '</b></dd>' +
         '<dt>당첨 확률</dt><dd>' + winBadge(r) + ' <span style="color:var(--mut);font-weight:700;font-size:11px">' + esc(winInfo(r).why) + '</span></dd>' +
-        '<dt>접수 기간</dt><dd>' + (r.deadline ? '~ ' + esc(r.deadline) + ' (' + ddayText(r.d) + ')' + (r.deadlineDerived ? ' <span style="color:var(--mut)">· D-day 역산</span>' : '') : '미확인') + '</dd>' +
+        '<dt>접수 기간</dt><dd>' + (r.deadline ? '~ ' + esc(r.deadline) + ' (' + esc(ddayText(r.d, r)) + ')' + (r.deadlineDerived ? ' <span style="color:var(--mut)">· D-day 역산</span>' : '') : esc(r.deadlineNote || '미확인')) + '</dd>' +
         '<dt>발표일</dt><dd>' + (r.announce ? esc(r.announce) : '미확인') + '</dd>' +
         (regBy(r) ? '<dt>리뷰 마감</dt><dd>' + esc(regBy(r)) + ' <span class="duetag ' + dueInfo(r).cls + '">' + dueInfo(r).label + '</span></dd>' : '') +
       '</dl>' +
@@ -3992,6 +4238,39 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
     }
     if (el.id === 'bkrestore') { restoreFromCode($('bkRestore') ? $('bkRestore').value : ''); return; }
 
+    /* ---- ☁️ 클라우드 동기화 + 0건 보조 검색 ---- */
+    if (el.id === 'syncNow') {
+      syncState('busy', '클라우드에 올리는 중…');
+      syncPush().then(function () {
+        syncState('ok', '클라우드에 저장됨 — 캐시를 지우거나 기기를 바꿔도 지원함·상태·컨셉이 살아납니다');
+        toast('☁️ 클라우드 동기화 완료', 'ok');
+      }, function (e) {
+        syncState('err', '클라우드 저장 실패(' + String(e.message || e).slice(0, 40) + ') — 이 기기에는 저장됨');
+        toast('클라우드 저장 실패 — 이 기기에는 남아 있어요', 'bad');
+      });
+      return;
+    }
+    if ((c = closest('[data-resetall]'))) { resetAllFilters(); return; }
+    if ((c = closest('[data-reload]'))) {
+      toast('데이터를 다시 받아옵니다…');
+      loadData();
+      return;
+    }
+    if ((c = closest('[data-copyq]'))) {
+      var qq = String(S.ui.q || '').trim();
+      copyText(qq).then(function (ok) { toast(ok ? '검색어 “' + qq + '” 복사 — 플랫폼 검색창에 붙여넣으세요' : '복사 실패 — 직접 입력해 주세요', ok ? 'ok' : 'bad'); });
+      return;
+    }
+    if ((c = closest('[data-live]'))) {
+      var lk = c.getAttribute('data-live');
+      var lu = liveUrl(lk, String(S.ui.q || '').trim());
+      if (lu) {
+        window.open(lu, '_blank', 'noopener');
+        if (!PLAT_LIVE[lk].search) toast(((PLAT[lk] || {}).name || lk) + ' 원문을 열었어요 — 그곳 검색창에 “' + String(S.ui.q || '').trim() + '”를 넣어 보세요');
+      }
+      return;
+    }
+
     /* ---- v4 ④ 타임라인 · .ics ---- */
     if (el.id === 'tlBtn') {
       setTab('apply');
@@ -4402,6 +4681,7 @@ html[data-theme="light"] .gate{background:rgba(16,44,78,.04);border-color:rgba(1
   if (bootHash === 'apply' || bootHash === 'review' || bootHash === 'main') S.ui.tab = bootHash;
   syncTabUI();
   loadData();
+  syncBoot();
 })();
 </script>
 <script>

@@ -251,7 +251,7 @@ def base_row(**kw):
         'applicants': None, 'capacity': None,
         'deadline': None, 'announce': None, 'registerFrom': None, 'registerBy': None,
         'openedAt': None,          # 모집(신청) 시작일 — 플랫폼이 공개한 값만 넣는다
-        'dday': None, 'deadlineDerived': False,
+        'dday': None, 'deadlineDerived': False, 'deadlineNote': None,
         'missions': None, 'missionSummary': None, 'keywords': [],
         'flags': {'aiBanned': None, 'extraCost': None, 'visitRequired': None, 'faceRequired': None},
         'url': None, 'applyUrl': None, 'thumbnail': None,
@@ -895,10 +895,10 @@ def scan_ohmyblog():
                 flags={'aiBanned': None, 'extraCost': None,
                        'visitRequired': (ctype == '방문형') if ctype else None,
                        'faceRequired': None},
-                url='https://ohmyblog.co.kr/user/search?keyword=' + quote(title),
-                applyUrl='https://ohmyblog.co.kr/user/search?keyword=' + quote(title),
+                url='https://ohmyblog.co.kr/productDetail.apsl?app_seq=' + cid,
+                applyUrl='https://ohmyblog.co.kr/productDetail.apsl?app_seq=' + cid,
                 thumbnail=('https://ohmyblog.co.kr' + it['thumbnail']) if it.get('thumbnail') else None,
-                note='오마이블로그 공개 API 실측 · 유형 %s · 상세는 앱에서 열립니다(제목 검색 링크)'
+                note='오마이블로그 공개 API 실측 · 유형 %s · 상세 페이지는 웹에서도 열립니다'
                      % (clean(it.get('app_type_text')) or '미표기'),
                 source='ohmyblog:campaign-api',
             ))
@@ -909,7 +909,9 @@ def scan_ohmyblog():
         page += 1
         time.sleep(PAUSE)
     note = ('공개 API(/api/web/campaign/active)에서 진행 중 캠페인 %s건 중 %d건 수집. '
-            '상세 페이지는 앱 전용이라 제목 검색 링크로 연결합니다.' % (total or '?', len(rows)))
+            '상세 링크는 웹에서 열리는 상세 페이지(productDetail.apsl?app_seq=)입니다 '
+            '(2026-12-04 이전의 제목 검색 링크는 검색 결과가 비어 실제 캠페인으로 가지 못했습니다).'
+            % (total or '?', len(rows)))
     return rows, note
 
 
@@ -1093,8 +1095,20 @@ def scan_onepik():
             seen.add(cid)
             badge = re.search(r'<span class="badge[^"]*">([^<]+)</span>', blk)
             ctype = ONEPIK_TYPE.get(clean(badge.group(1)) if badge else '', None)
-            dd = re.search(r'<span class="deadline-badge"[^>]*>D-(\d+)</span>', blk)
-            dday_num = int(dd.group(1)) if dd else 0 if '오늘' in blk[:200] else None
+            dd = re.findall(r'<span class="deadline-badge[^"]*"[^>]*>([\s\S]*?)</span>', blk)
+            dday_raw, dday_num, deadline_note = None, None, None
+            for _b in dd:
+                _t = clean(_b) or ''
+                _m = re.match(r'^D\s*-\s*(\d+)$', _t)
+                if _m:
+                    dday_raw, dday_num, deadline_note = _t, int(_m.group(1)), None
+                    break
+                if '오늘' in _t or _t.upper().replace(' ', '') == 'D-DAY':
+                    dday_raw, dday_num, deadline_note = _t, 0, None
+                    break
+                if '상시' in _t:
+                    dday_raw, dday_num, deadline_note = _t, None, '상시모집'
+                    break
             promo = re.search(r'<div class="promo[^"]*">([\s\S]*?)</div>', blk)
             biz = re.search(r'<div class="biz-row">([\s\S]*?)</div>', blk)
             price = re.search(r'<div class="price">[^<]*<strong>([\d,]+)원</strong>', blk)
@@ -1117,7 +1131,8 @@ def scan_onepik():
                 price=(to_int(price.group(1)) if price else None),
                 applicants=to_int(ap.group(1)) if ap else None,
                 capacity=to_int(ap.group(2)) if ap else None,
-                deadline=deadline, deadlineDerived=deadline is not None,
+                deadline=deadline, deadlineDerived=deadline is not None, deadlineNote=deadline_note,
+                dday=dday_raw,
                 flags={'aiBanned': None, 'extraCost': None,
                        'visitRequired': (ctype == '방문형') if ctype else None,
                        'faceRequired': None},
@@ -2107,6 +2122,7 @@ def scan_stylec():
             url = link if str(link or '').startswith('http') else ('https://www.stylec.co.kr' + str(link or ''))
             wtype = clean(it.get('wr_type') or it.get('wr_type_label')) or ''
             ctype = None
+            visit_fixed = False
             for k, v in SC_TYPE.items():
                 if k in wtype:
                     ctype = v
@@ -2119,6 +2135,12 @@ def scan_stylec():
                 cname = None
             if cname and find_region(cname):
                 city, cate_raw = cname, None
+                # tr_it_cate_id 가 매장 소재 지역 코드면 매장 체험 캠페인이다.
+                # wr_type 의 '제공/배송' 표기는 제품을 준다는 뜻일 뿐, 지역 코드가 붙었으면
+                # 방문형으로 확정한다(방문형 0건·매장 캠페인 실종 제보 12/04).
+                if ctype in (None, '배송형'):
+                    ctype = '방문형'
+                    visit_fixed = True
             else:
                 city, cate_raw = None, cname
             dday = it.get('dday')
@@ -2149,7 +2171,9 @@ def scan_stylec():
                        'visitRequired': (ctype == '방문형') if ctype else None, 'faceRequired': None},
                 url=url, applyUrl=url,
                 thumbnail=it.get('img'),
-                note='스타일씨 공개 API(/v1/trial) 실측 · %s' % (wtype or '유형 미표기'),
+                note='스타일씨 공개 API(/v1/trial) 실측 · %s%s'
+                     % (wtype or '유형 미표기',
+                        (' · 매장 지역 %s(방문형)' % city) if visit_fixed else ''),
                 source='stylec:api',
             ))
             if len(rows) >= CAP_STYLEC:
@@ -2327,11 +2351,56 @@ def merge_revu_prev(prev, live_rows):
     return keep, len(keep)
 
 
+def build_warnings(report, rows, prev):
+    """수집 결과 이상 신호 — meta.warnings 에 남길 문장 목록.
+
+    · 수집이 막혔거나 0건인 플랫폼
+    · 직전에는 있었는데 배송형·방문형이 0건이 된 플랫폼(오탐 분류·원문 표기 변경 의심)
+    · 직전보다 절반 이하로 줄어든 플랫폼 / 전체 건수가 20% 넘게 줄어든 날
+    """
+    warns = []
+    prev_rows = (prev or {}).get('campaigns') or []
+    prev_by, now_by = {}, {}
+    for r in prev_rows:
+        prev_by.setdefault(r.get('platform'), []).append(r)
+    for r in rows:
+        now_by.setdefault(r.get('platform'), []).append(r)
+
+    for rep in report:
+        key, name = rep['key'], rep['name']
+        cur, old = now_by.get(key) or [], prev_by.get(key) or []
+        if rep['status'] != 'ok':
+            if sum(1 for r in cur if not r.get('carried')):
+                continue                      # (수집 실패는 아래 carry 단계에서 따로 적는다)
+            warns.append('%s 수집 실패 — %s%s' % (
+                name, rep.get('reason') or '수집 실패',
+                (' (직전 %d건 유지)' % len(cur)) if cur else ' (0건)'))
+            continue
+        if not cur:
+            warns.append('%s 수집 0건 — 페이지 구조 변경·차단 여부 확인 필요' % name)
+            continue
+        for t in ('배송형', '방문형'):
+            po = sum(1 for r in old if r.get('type') == t)
+            cn = sum(1 for r in cur if r.get('type') == t)
+            if po > 0 and cn == 0:
+                warns.append('%s %s 0건 (직전 %d건) — 유형 분류·원문 표기 변경 의심'
+                             % (name, t, po))
+        if len(old) >= 10 and len(cur) <= len(old) * 0.5:
+            warns.append('%s %d건 — 직전 %d건에서 절반 이하로 급감' % (name, len(cur), len(old)))
+
+    if len(prev_rows) >= 50 and len(rows) < len(prev_rows) * 0.8:
+        warns.append('전체 %d건 — 직전 %d건에서 20%% 넘게 감소' % (len(rows), len(prev_rows)))
+    return warns
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=DEFAULT_OUT)
     ap.add_argument('--no-detail', action='store_true')
     ap.add_argument('--only', default='')
+    # 여러 번 나눠 수집한 결과를 합쳐 마무리할 때 — 이 파일들의 플랫폼은 다시 수집하지 않는다.
+    #   예) --prefetch _b1.json,_b2.json --only stylec --out data/revu-campaigns.json
+    ap.add_argument('--prefetch', default='')
     args = ap.parse_args()
     only = [s for s in args.only.split(',') if s]
 
@@ -2340,8 +2409,27 @@ def main():
 
     all_rows, report = [], []
 
+    # 나눠 수집한 결과 파일이 있으면 먼저 채운다(그 플랫폼은 다시 긁지 않는다)
+    prefetched = set()
+    for pf in [s for s in args.prefetch.split(',') if s]:
+        got = load_prev(pf)
+        if not got:
+            log('  ⚠️ prefetch 파일을 읽지 못했습니다 — %s' % pf)
+            continue
+        rows = got.get('campaigns') or []
+        all_rows.extend(rows)
+        reps = (got.get('meta') or {}).get('platforms') or []
+        report.extend(reps)
+        # 수집에 실패해 0건인 플랫폼도 '이미 처리됨'으로 본다(다시 긁지 않게)
+        prefetched.update(r.get('platform') for r in rows)
+        prefetched.update(rep.get('key') for rep in reps)
+        log('· prefetch %s — %d건' % (os.path.basename(pf), len(rows)))
+
     def run(key, fn):
         if only and key not in only:
+            return
+        if key in prefetched:
+            log('▶ %s — prefetch 결과 사용' % key)
             return
         log('▶ %s' % key)
         _t0 = time.time()
@@ -2376,6 +2464,15 @@ def main():
     run('reviewwave', scan_reviewwave)
     run('stylec', scan_stylec)
 
+    # 같은 플랫폼 보고가 두 번 들어오면(나눠 수집·prefetch) 마지막 것만 남긴다
+    _seen, _rep = set(), []
+    for rep in report:
+        if rep['key'] in _seen:
+            _rep = [x for x in _rep if x['key'] != rep['key']]
+        _seen.add(rep['key'])
+        _rep.append(rep)
+    report = _rep
+
     # 레뷰 기존 실측분 보존
     prev = load_prev(args.out)
     prev_revu = [r for r in all_rows if r['platform'] == 'revu']
@@ -2390,6 +2487,29 @@ def main():
                 rep['count'] = len(prev_revu) + kept_n
                 rep['note'] += (' 오늘 아침 상세 페이지에서 직접 확인한 기존 실측 %d건을 합쳐 유지합니다.'
                                 % kept_n)
+
+    # 수집이 막힌 플랫폼 — 직전 수집본이 있으면 그 값을 '유지'로 표시해 같이 싣는다.
+    # (하루 네트워크 차단으로 그 플랫폼 캠페인이 통째로 사라지는 것을 막는다. 새 값은 만들지 않는다.)
+    carried_n = 0
+    if prev:
+        live_plats = {r['platform'] for r in all_rows}
+        for rep in report:
+            if rep['status'] == 'ok' or rep['key'] in live_plats:
+                continue
+            old = [dict(r) for r in (prev.get('campaigns') or []) if r.get('platform') == rep['key']]
+            if not old:
+                continue
+            for r in old:
+                r['carried'] = True
+                r['carriedFrom'] = (prev.get('meta') or {}).get('collectedAt')
+                r['note'] = ((r.get('note') or '') + ' · 수집 차단으로 %s 직전 값을 유지 중'
+                             % str(r['carriedFrom'] or '')[5:16].replace('T', ' ')).strip(' ·')
+            all_rows.extend(old)
+            carried_n += len(old)
+            rep['count'] = len(old)
+            rep['note'] = '%s (%s) — 이번 수집 실패로 직전 %d건을 유지합니다' % (
+                rep.get('note') or '', rep.get('reason') or '수집 실패', len(old))
+            log('· %s 수집 실패 — 직전 %d건 유지' % (rep['name'], len(old)))
 
     today = datetime.now(KST).date()
     for r in all_rows:
@@ -2421,6 +2541,10 @@ def main():
     price_n = sum(1 for r in uniq if (r.get('price') or 0) > 0)
     price_txt = sum(1 for r in uniq if r.get('priceSource') in ('offer', 'title'))
     log('· 정규화 — 혜택가 %d/%d건 (원문 표기에서 %d건)' % (price_n, len(uniq), price_txt))
+
+    warnings = build_warnings(report, uniq, prev)
+    for w in warnings:
+        log('  ⚠️ %s' % w)
 
     blocked = [rep['name'] for rep in report if rep['status'] != 'ok']
     ok = [rep for rep in report if rep['status'] == 'ok']
@@ -2466,12 +2590,14 @@ def main():
     notice_bits.append('레뷰는 공개 트렌딩 API 10건까지만 비로그인 조회가 가능하고 전체 목록 API는 인증이 필요합니다.')
     notice_bits.append('미블은 목록·상세가 로그인 필수여서 홈페이지 공개 섹션만 담았습니다. 마감일은 D-day 역산입니다.')
     notice_bits.append('포포몬은 홈 공개 API(플래티넘·신규·인기·오픈예정)만 수집합니다 — 전체 목록은 로그인 후에만 열립니다.')
-    notice_bits.append('오마이블로그는 상세 페이지가 앱 전용이라 제목 검색 링크로 연결합니다.')
+    notice_bits.append('오마이블로그는 상세 페이지(productDetail.apsl) 링크로 열립니다 — 제목 검색 링크는 검색 결과가 비어 있어 바꿨습니다(12/04).')
     notice_bits.append('클라우드리뷰는 모집 캠페인이 1,300건 넘어 최근 등록 55건 + 마감임박 방문형 15건만 상세까지 확인해 담습니다.')
     notice_bits.append('메타체험단은 제품 구매형(페이백) 중심이고, 혜택가는 플랫폼이 공개한 리워드 포인트(P) 값을 그대로 씁니다.')
     notice_bits.append('리뷰웨이브는 목록 JSON(전체 60여건)을 모두 담고, 혜택가는 상세 제공내역의 결제 금액 표기에서 계산합니다.')
     if closed_n:
         notice_bits.append('모집이 마감된 캠페인 %d건은 목록에서 뺐습니다(신청·관리 중인 건은 유지).' % closed_n)
+    if carried_n:
+        notice_bits.append('수집이 막힌 플랫폼 %d건은 직전 수집값을 그대로 유지했습니다.' % carried_n)
 
     out = {
         'meta': {
@@ -2489,6 +2615,7 @@ def main():
             'priceStats': {'total': len(uniq), 'withPrice': price_n, 'fromText': price_txt,
                            'fromPlatform': price_n - price_txt, 'noPrice': len(uniq) - price_n},
             'platforms': report,
+            'warnings': warnings,
             'blocked': friendly,
             'notice': ' | '.join(notice_bits),
             'noticeShort': ('체험단 %d건 · %s 실측' % (
