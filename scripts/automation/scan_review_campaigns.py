@@ -62,8 +62,9 @@ HEADERS = {
 }
 TIMEOUT = 25
 PAUSE = 0.35          # 상대 서버 예의용 최소 간격
-MAX_DQ_PAGES = 6
-MAX_DQ_DETAIL = 190
+MAX_DQ_PAGES = 6            # 기본(/taste) 목록 — 방문형·맛집 중심
+MAX_DQ_DELIVERY_PAGES = 6   # 유형 탭(/taste?ct=배송) — 배송형 전용 목록
+MAX_DQ_DETAIL = 320         # 두 목록을 합치면 280건 안팎이라 전 건 상세를 받는다(배송형 우선)
 DQ_WORKERS = 4
 NEW_CAP_PER_PLATFORM = 3   # NEW 뱃지 상한 — 회차 통째로 올리는 플랫폼에서 도배되지 않게 플랫폼별 최신 3건만
 
@@ -390,8 +391,19 @@ def _dq_city(title):
     return None
 
 
-def _dq_list_page(page_no):
-    url = 'https://dinnerqueen.net/taste' + (('?page=%d' % page_no) if page_no > 1 else '')
+def _dq_list_page(page_no, ct=None):
+    """목록 한 페이지. ct 를 주면 유형 탭(예: '배송') 목록을 받는다.
+
+    기본 /taste 는 방문형·맛집 중심 목록이라 배송형이 거의 들어오지 않는다.
+    배송형은 같은 목록의 유형 탭(/taste?ct=배송)에 따로 모여 있으므로 두 목록을
+    모두 받아 id 기준으로 합쳐야 한다(12/04 사용자 제보: 배송형 0건).
+    """
+    qs = []
+    if ct:
+        qs.append('ct=' + quote(ct))
+    if page_no > 1:
+        qs.append('page=%d' % page_no)
+    url = 'https://dinnerqueen.net/taste' + (('?' + '&'.join(qs)) if qs else '')
     r = get(url)
     r.raise_for_status()
     return r.text
@@ -522,28 +534,43 @@ def _dq_detail(cid, media=None):
 
 def scan_dinnerqueen(with_detail=True):
     seen, ordered, pages_read = set(), [], 0
-    for p in range(1, MAX_DQ_PAGES + 1):
-        try:
-            h = _dq_list_page(p)
-        except Exception as e:                       # noqa: BLE001
-            log('  · 디너의여왕 page %d 실패: %s' % (p, e))
-            break
-        items = _dq_parse_list(h)
-        pages_read += 1
-        new = 0
-        for it in items:
-            if it['id'] in seen:
-                continue
-            seen.add(it['id'])
-            ordered.append(it)
-            new += 1
-        log('  · 디너의여왕 page %d — %d건 (누적 %d)' % (p, new, len(ordered)))
-        if new == 0:
-            break
-        time.sleep(PAUSE)
+    # 기본 목록 + 배송형 유형 탭을 함께 받아 id 로 중복을 제거한다.
+    for ct, maxp, label in ((None, MAX_DQ_PAGES, '기본'), ('배송', MAX_DQ_DELIVERY_PAGES, '배송 탭')):
+        for p in range(1, maxp + 1):
+            try:
+                h = _dq_list_page(p, ct)
+            except Exception as e:                   # noqa: BLE001
+                log('  · 디너의여왕 %s page %d 실패: %s' % (label, p, e))
+                break
+            items = _dq_parse_list(h)
+            if items:
+                pages_read += 1
+            new = 0
+            for it in items:
+                if it['id'] in seen:
+                    continue
+                seen.add(it['id'])
+                if ct and not it.get('type'):
+                    # 유형 탭에서 받은 캠페인 — 탭 자체가 유형 근거다(배지가 없는 고정 카드)
+                    it['type'] = ('배송형' if ct == '배송' else it.get('type'))
+                    if ct == '배송' and '배송' not in (it.get('types') or []):
+                        it['types'] = (it.get('types') or []) + ['배송']
+                ordered.append(it)
+                new += 1
+            log('  · 디너의여왕 %s page %d — %d건 (누적 %d)' % (label, p, new, len(ordered)))
+            if new == 0:
+                break
+            if p < maxp:
+                time.sleep(PAUSE)
 
     rows, today = [], datetime.now(KST).date()
-    detail_targets = ordered[:MAX_DQ_DETAIL] if with_detail else []
+    # 상세가 상한에 걸릴 때 배송형이 먼저 잘리지 않도록 배송형을 앞세운다.
+    if with_detail:
+        priority = [it for it in ordered if it.get('type') == '배송형']
+        rest = [it for it in ordered if it.get('type') != '배송형']
+        detail_targets = (priority + rest)[:MAX_DQ_DETAIL]
+    else:
+        detail_targets = []
     details = {}
     if detail_targets:
         from concurrent.futures import ThreadPoolExecutor
@@ -597,8 +624,10 @@ def scan_dinnerqueen(with_detail=True):
             caution=det.get('caution') or (det.get('aiMention') if det.get('aiMention') and '불가' in det.get('aiMention', '') else None),
             source='dinnerqueen:taste',
         ))
-    note = ('캠페인 목록 %d페이지에서 %d건 수집. 마감일·발표일·리뷰기간·제공내역·필수 키워드는 '
-            '상세 페이지(/taste/{id})에서 확인%s.' % (pages_read, len(rows),
+    note = ('캠페인 목록 기본 탭 %d페이지 + 유형 탭(배송) %d페이지 = %d페이지에서 %d건 수집(id 중복 제거). '
+            '마감일·발표일·리뷰기간·제공내역·필수 키워드는 '
+            '상세 페이지(/taste/{id})에서 확인%s.' % (min(pages_read, MAX_DQ_PAGES),
+                                                  max(0, pages_read - MAX_DQ_PAGES), pages_read, len(rows),
                                                   '' if with_detail else ' — 이번 실행은 --no-detail 로 생략'))
     return rows, note
 
@@ -2315,6 +2344,7 @@ def main():
         if only and key not in only:
             return
         log('▶ %s' % key)
+        _t0 = time.time()
         try:
             rows, note = fn()
             for r in rows:
@@ -2323,7 +2353,7 @@ def main():
             all_rows.extend(rows)
             report.append({'key': key, 'name': dict(PLATFORMS)[key], 'status': 'ok',
                            'count': len(rows), 'note': note, 'reason': None})
-            log('  ✓ %s %d건' % (key, len(rows)))
+            log('  ✓ %s %d건 (%.1fs)' % (key, len(rows), time.time() - _t0))
         except Exception as e:                       # noqa: BLE001
             report.append({'key': key, 'name': dict(PLATFORMS)[key], 'status': 'blocked',
                            'count': 0, 'note': '%s: %s' % (type(e).__name__, str(e)[:300]),
