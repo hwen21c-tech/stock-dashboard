@@ -725,7 +725,7 @@
         '</div>' +
         '<div class="big-cta" style="margin-top:12px">' +
           '<b>🎤 마이크로 바로 말해 보세요</b>' +
-          '<p>크롬·안드로이드에서 영어·일본어·중국어 음성을 인식해요.<br/>한국어로 물어도 AI가 알아듣습니다.</p>' + +
+          '<p>크롬·안드로이드에서 영어·일본어·중국어 음성을 인식해요.<br/>한국어로 물어도 AI가 알아듣습니다.</p>' +
           '<button class="btn soft" type="button" data-act="open-settings">AI 대화·키 설정 열기</button>' +
         '</div>' +
       '</div>' +
