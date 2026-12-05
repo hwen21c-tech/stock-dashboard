@@ -603,7 +603,7 @@
         '<div class="big-cta" style="margin-top:12px">' +
           '<b>🎤 마이크로 바로 말해 보세요</b>' +
           '<p>크롬·안드로이드에서 영어·일본어 음성을 인식해요.<br/>한국어로 물어도 AI가 알아듣습니다.</p>' +
-          '<button class="btn soft" type="button" data-act="open-settings">Gemini 키 넣고 자유 대화 켜기</button>' +
+          '<button class="btn soft" type="button" data-act="open-settings">AI 대화·키 설정 열기</button>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -1108,7 +1108,7 @@
       '<div class="h-title"><div><h2>⚙️ 설정</h2><p>Fox Talk은 모두 이 브라우저 안에서 동작해요</p></div></div>' +
 
       '<div class="set-card"><h3>🔑 Gemini API 키</h3>' +
-        '<p class="hint">키는 이 브라우저(localStorage)에만 저장되고 서버로 보내지 않아요. 없어도 내장 시나리오로 연습할 수 있어요.</p>' +
+        '<p class="hint">키는 이 브라우저(localStorage)에만 저장되고 제 서버로 보내지 않아요. 키가 없어도 아래 서버 AI로 대화할 수 있어요.</p>' +
         '<div class="keybox"><input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Gemini API 키 붙여넣기" value="' + esc(S.settings.key) + '" />' +
           '<button class="btn sm soft" type="button" data-act="key-toggle" id="keyToggle">보기</button></div>' +
         '<div class="set-actions">' +
