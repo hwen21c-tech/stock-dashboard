@@ -128,7 +128,7 @@
 "adv":{
 "t":"周末我一般和家人一起过。星期六上午带孩子去公园，下午在家做点家务；星期天比较安静，我看电影、准备下一周的工作。",
 "kr":"주말은 보통 가족과 함께 보내요. 토요일 오전에는 아이들과 공원에 가고, 오후에는 집에서 집안일을 조금 해요. 일요일은 조용하게 영화를 보거나 다음 주 일을 준비합니다.",
-"r":"zhōu mò wǒ yì bān hé jiā rén yì qǐ guò xīng qī liù shàng wǔ dài hái zi qù gōng yuán xià wǔ zài jiā zuò diǎn jiā wù xīng qī tiān bǐ jiào ān jìng wǒ kàn diàn yǐng zhǔn bèi xià yī zhōu de gōng zuò · 저우모워이반허쟈런이치궈싱치리우상우다이하이쯔취공위안샤우짜이쟈쪼디엔쟈우싱치티엔비쟈오안징워칸디엔잉ㅈㄴ베이샤이저우더공쪼"
+"r":"zhōu mò wǒ yì bān hé jiā rén yì qǐ guò xīng qī liù shàng wǔ dài hái zi qù gōng yuán xià wǔ zài jiā zuò diǎn jiā wù xīng qī tiān bǐ jiào ān jìng wǒ kàn diàn yǐng zhǔn bèi xià yī zhōu de gōng zuò · 저우모워이반허쟈런이치궈싱치리우상우다이하이쯔취공위안샤우짜이쟈쪼디엔쟈우싱치티엔비쟈오안징워칸디엔잉준베이샤이저우더공쪼"
 }
 },
 "points":[
@@ -155,7 +155,7 @@
 "mid":{
 "t":"我一般六点半起床，先喝一杯水，然后准备上班。",
 "kr":"보통 여섯 시 반에 일어나서 물 한 잔을 마시고 출근 준비를 해요.",
-"r":"wǒ yì bān liù diǎn bàn qǐ chuáng xiān hē yī bēi shuǐ rán hòu zhǔn bèi shàng bān · 워이반리우디엔반치창시엔허이베이쉐이란허우ㅈㄴ베이상반"
+"r":"wǒ yì bān liù diǎn bàn qǐ chuáng xiān hē yī bēi shuǐ rán hòu zhǔn bèi shàng bān · 워이반리우디엔반치창시엔허이베이쉐이란허우준베이상반"
 },
 "adv":{
 "t":"我一般六点半起床。起来以后先喝一杯水，简单运动一下，再吃早饭。七点半左右出门，这样上班不会太赶。",
@@ -388,7 +388,7 @@
 "adv":{
 "t":"这是在餐厅里。靠窗的位子上坐着一对夫妻，他们正在看菜单。服务员站在旁边，手里拿着小本子，准备记下他们点的菜。桌上已经放了水和餐巾纸。",
 "kr":"식당 안이에요. 창가 자리에 부부가 앉아 메뉴를 보고 있어요. 종업원이 옆에 서서 작은 수첩을 들고 주문을 받을 준비를 하고 있어요. 테이블에는 물과 냅킨이 놓여 있습니다.",
-"r":"zhè shì zài cān tīng lǐ kào chuāng de wèi zi shàng zuò zhe yī duì fū qī tā men zhèng zài kàn cài dān fú wù yuán zhàn zài páng biān shǒu lǐ ná zhe xiǎo běn zi zhǔn bèi jì xià tā men diǎn de cài zhuō shàng yǐ jīng fàng le shuǐ hé cān jīn zhǐ · 저스짜이찬팅리카오창더웨이쯔상쪼저이뒈이푸치타먼젱짜이칸차이단푸우위안잔짜이팡비엔서우리나저샤오번쯔ㅈㄴ베이지샤타먼디엔더차이조상이징팡러쉐이허찬진즈"
+"r":"zhè shì zài cān tīng lǐ kào chuāng de wèi zi shàng zuò zhe yī duì fū qī tā men zhèng zài kàn cài dān fú wù yuán zhàn zài páng biān shǒu lǐ ná zhe xiǎo běn zi zhǔn bèi jì xià tā men diǎn de cài zhuō shàng yǐ jīng fàng le shuǐ hé cān jīn zhǐ · 저스짜이찬팅리카오창더웨이쯔상쪼저이뒈이푸치타먼젱짜이칸차이단푸우위안잔짜이팡비엔서우리나저샤오번쯔준베이지샤타먼디엔더차이조상이징팡러쉐이허찬진즈"
 }
 },
 "points":[
