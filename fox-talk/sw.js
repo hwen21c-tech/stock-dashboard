@@ -1,19 +1,21 @@
 /* Fox Talk service worker */
-var CACHE = 'foxtalk-v13';
+var CACHE = 'foxtalk-v14';
 var SHELL = [
   './',
   './index.html',
-  './assets/styles.css?v=1205m',
-  './assets/content-ext.js?v=1205m',
-  './assets/content.js?v=1205m',
-  './assets/study.js?v=1205m',
-  './assets/scenes.js?v=1205m',
-  './assets/art.js?v=1205m',
-  './assets/exam.css?v=1205m',
-  './assets/exam-opic.js?v=1205m',
-  './assets/exam-sjpt.js?v=1205m',
-  './assets/exam-ext.js?v=1205m',
-  './assets/app.js?v=1205m',
+  './assets/styles.css?v=1206a',
+  './assets/content-ext.js?v=1206a',
+  './assets/content.js?v=1206a',
+  './assets/study.js?v=1206a',
+  './assets/scenes.js?v=1206a',
+  './assets/art.js?v=1206a',
+  './assets/exam.css?v=1206a',
+  './assets/exam-opic.js?v=1206a',
+  './assets/exam-sjpt.js?v=1206a',
+  './assets/exam-ext.js?v=1206a',
+  './assets/exam-tsc.js?v=1206a',
+  './assets/lang-zh.js?v=1206a',
+  './assets/app.js?v=1206a',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png'

@@ -568,3 +568,12 @@ select.mini{border:1px solid var(--line); border-radius:10px; padding:8px 10px; 
 .qresult p{margin:2px 0 10px; font-size:12px; color:#8A6A55; line-height:1.6}
 .qr-actions{display:flex; gap:8px; width:100%}
 .qr-actions .btn{flex:1}
+
+/* ---------- ZH · 읽기 표기 · 계속 듣기 (2026-12-05) ---------- */
+.chip .chip-rd{display:block; font-size:10.5px; color:#A78A6E; line-height:1.45; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+.chip b{white-space:normal}
+.msg .bubble.zh, .expr.zh, .pat-body .target.zh, .kid-sentence.zh, .q-text.zh, .m-text.zh, .qask.zh{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei","Malgun Gothic",system-ui,sans-serif; letter-spacing:0}
+.composer .mic-hint{margin:6px 2px 0; font-size:11px; color:var(--burg); background:#FBEFE9; border:1px dashed #E7C9BE; border-radius:9px; padding:5px 9px}
+.composer.listening .cbox{box-shadow:0 0 0 2px rgba(179,59,59,.18)}
+.composer .mic.on{background:var(--burg); color:#fff}
+.composer .mic-hint b{font-weight:800}

@@ -14,10 +14,11 @@
   /* ---------- 튜터 아바타 ---------- */
   function tutor(lang) {
     var en = lang === 'en';
+    var zh = lang === 'zh';
     var hair = en ? '#8A5A3B' : '#2E2624';
     var hair2 = en ? '#A06E4A' : '#443A36';
-    var shirt = en ? '#4F7F7B' : '#8C3A46';
-    var name = en ? 'Emma' : 'みか';
+    var shirt = en ? '#4F7F7B' : zh ? '#3F6E6A' : '#8C3A46';
+    var name = en ? 'Emma' : zh ? '小雨' : 'みか';
     var body = en
       ? '<path d="M34 152 q0 -30 26 -34 h20 q26 4 26 34 z" fill="' + shirt + '"/>' +
         '<path d="M66 118 h8 v16 h-8z" fill="#E9B98F"/>' +
@@ -38,7 +39,7 @@
       '<path d="M44 82 q6 -26 26 -26 q20 0 26 26 q-14 -10 -26 -10 q-12 0 -26 10z" fill="' + hair + '"/>' +
       (en
         ? '<path d="M44 82 q-6 6 -2 16 q4 -8 6 -12z" fill="' + hair2 + '"/><path d="M96 82 q6 6 2 16 q-4 -8 -6 -12z" fill="' + hair2 + '"/>'
-        : '<path d="M44 82 q-4 10 0 16 q2 -8 6 -12z" fill="' + hair2 + '"/><path d="M96 82 q4 10 0 16 q-2 -8 -6 -12z" fill="' + hair2 + '"/><rect x="86" y="60" width="16" height="5" rx="2.5" fill="#E0A85C" transform="rotate(-18 94 62)"/>') +
+        : '<path d="M44 82 q-4 10 0 16 q2 -8 6 -12z" fill="' + hair2 + '"/><path d="M96 82 q4 10 0 16 q-2 -8 -6 -12z" fill="' + hair2 + '"/>' + (zh ? '<path d="M52 62 q18 -8 36 0" fill="none" stroke="#7FB3A8" stroke-width="3" stroke-linecap="round"/>' : '<rect x="86" y="60" width="16" height="5" rx="2.5" fill="#E0A85C" transform="rotate(-18 94 62)"/>')) +
       '<g class="eyes"><ellipse class="eye" cx="59" cy="94" rx="3.4" ry="4.2" fill="#3A2A25"/><ellipse class="eye" cx="81" cy="94" rx="3.4" ry="4.2" fill="#3A2A25"/>' +
       '<circle cx="60.4" cy="92.6" r="1.1" fill="#FFF"/><circle cx="82.4" cy="92.6" r="1.1" fill="#FFF"/></g>' +
       '<path d="M52 88 q6 -4 12 -1" fill="none" stroke="#6B4A3A" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>' +
