@@ -365,7 +365,14 @@
       var idx = Math.min(S.session.scriptIdx || 0, script.length - 1);
       var turn = script[idx];
       if (isKo) {
-        out.coach = {
+        var pc = bestPatternCoach(userText, topic);
+        out.coach = pc ? {
+          kind: 'translate',
+          expression: pc[S.lang],
+          reading: S.lang === 'ja' ? pc.jaR : '',
+          korean: pc.kr,
+          why: '이 상황에서 가장 자연스러운 표현이에요. 그대로 따라 말해 보세요.'
+        } : {
           kind: 'translate',
           expression: turn.you[S.lang],
           reading: S.lang === 'ja' ? turn.you.jaR : '',
@@ -393,6 +400,26 @@
       }
     }
     return out;
+  }
+
+  /* 데모 모드: 한글 질문과 가장 비슷한 주제 패턴 찾기 */
+  function bestPatternCoach(text, topic) {
+    if (!topic || !topic.patterns) return null;
+    var q = String(text).toLowerCase().replace(/[^가-힣a-z0-9]/g, '');
+    if (!q) return null;
+    var best = null, bestScore = 0;
+    topic.patterns.forEach(function (p) {
+      var t = String(p.kr || '').toLowerCase().replace(/[^가-힣a-z0-9]/g, '');
+      if (!t) return;
+      var s = lcsRatio(q, t);
+      // 핵심 단어가 겹치면 가산
+      var words = ['짐', '수하물', '체크인', '예약', '조식', '추천', '계산', '메뉴', '사이즈', '입어', '환불', '카드', '현금', '택시', '역', '주차', '회의', '자료', '날씨', '주식', '커피', '화장실', '물', '봉투', '데워', '창가', '자리', '늦', '일찍'];
+      var bonus = 0;
+      words.forEach(function (w) { if (q.indexOf(w) >= 0 && t.indexOf(w) >= 0) bonus += 0.06; });
+      var score = s + bonus;
+      if (score > bestScore) { bestScore = score; best = p; }
+    });
+    return bestScore >= 0.24 ? best : null;
   }
 
   /* ================= render: home ================= */
