@@ -67,6 +67,26 @@
         '今日はよく晴れていて空が青いですが、気温が低くて風が強いです。こういう日は温かいコーヒーを飲みたくなりますね。', '오늘은 맑고 하늘이 파랗지만 기온이 낮고 바람이 강해요. 이런 날은 따뜻한 커피가 마시고 싶어지네요.', 'きょうはよくはれていてそらがあおいですが、きおんがひくくてかぜがつよいです。こういうひはあたたかいこーひーがのみたくなりますね (kyō wa yoku harete ite sora ga aoi desu ga, kion ga hikukute kaze ga tsuyoi desu. kō iu hi wa atatakai kōhī ga nomitaku narimasu ne)'
       ),
       points: ['날씨는 晴れ(맑음)·曇り(흐림)·雨(비)·寒い/暑い로 말해요.', '“~ですが”로 반대 내용을 이어 붙이면 자연스러워요.']
+    },
+    {
+      id: 'sj-d7', kind: '일상 응답', limit: 40,
+      q: { ja: '昨日の夜は何をしましたか？', jaR: 'きのうのよるはなにをしましたか (kinō no yoru wa nani o shimashita ka)', kr: '어젯밤에는 무엇을 했나요?' },
+      models: J(
+        '家でテレビを見ました。', '집에서 TV를 봤어요.', 'いえでてれびをみました (ie de terebi o mimashita)',
+        '昨日の夜は家族と晩ごはんを食べて、それからテレビを見ました。', '어젯밤에는 가족과 저녁을 먹고 TV를 봤어요.', 'きのうのよるはかぞくとばんごはんをたべて、それからてれびをみました (kinō no yoru wa kazoku to bangohan o tabete, sorekara terebi o mimashita)',
+        '昨日の夜は、家族と一緒に晩ごはんを食べてから、テレビを少しだけ見ました。そのあと、明日の準備をして早めに寝ました。', '어젯밤에는 가족과 저녁을 먹은 뒤 TV를 잠깐 봤어요. 그다음 내일 준비를 하고 일찍 잤습니다.', 'きのうのよるは、かぞくといっしょにばんごはんをたべてから、てれびをすこしだけみました。そのあと、あしたのじゅんびをしてはやめにねました (kinō no yoru wa, kazoku to issho ni bangohan o tabete kara, terebi o sukoshi dake mimashita. sono ato, ashita no junbi o shite hayame ni nemashita)'
+      ),
+      points: ['과거형(しました)으로 대답하고, “그다음에”로 순서를 이어 가세요.', '毎日(まいにち)·晩ごはん(ばんごはん)처럼 자주 쓰는 단어를 정확히 발음해 보세요.']
+    },
+    {
+      id: 'sj-d8', kind: '일상 응답', limit: 40,
+      q: { ja: '日本の食べ物で、好きなものは何ですか？', jaR: 'にほんのたべもので、すきなものはなんですか (nihon no tabemono de, suki na mono wa nan desu ka)', kr: '일본 음식 중에 좋아하는 것은 무엇인가요?' },
+      models: J(
+        'すしが好きです。', '초밥을 좋아해요.', 'すしがすきです (sushi ga suki desu)',
+        'すしも好きですが、たこ焼きが一番好きです。', '초밥도 좋아하지만 타코야키를 가장 좋아해요.', 'すしもすきですが、たこやきがいちばんすきです (sushi mo suki desu ga, takoyaki ga ichiban suki desu)',
+        '日本食はどれも好きですが、特にたこ焼きが好きです。外はカリッとしていて、中はとろっとしているところがいいと思います。', '일본 음식은 다 좋아하는데 특히 타코야키를 좋아해요. 겉은 바삭하고 속은 부드러운 점이 좋아요.', 'にほんしょくはどれもすきですが、とくにたこやきがすきです。そとはかりっとしていて、なかはとろっとしているところがいいとおもいます (nihonshoku wa dore mo suki desu ga, toku ni takoyaki ga suki desu. soto wa karitto shite ite, naka wa torotto shite iru tokoro ga ii to omoimasu)'
+      ),
+      points: ['好きな 음식 → 이유(맛·식감) → 언제 먹는지 순서로 말해 보세요.', '“一番好きです”처럼 가장 좋아하는 것을 하나 정하면 답변이 분명해져요.']
     }
   ];
 
@@ -114,6 +134,17 @@
         'ホテルのロビーで、お客さんがフロントでチェックインをしているところです。スタッフが笑顔で対応していて、お客さんの横には大きなスーツケースがあります。奥にはソファと観葉植物が見えます。', '호텔 로비에서 손님이 프런트에서 체크인을 하는 중이에요. 직원이 웃으며 응대하고 있고 손님 옆에는 큰 여행 가방이 있어요. 안쪽에는 소파와 관엽식물이 보입니다.', 'ほてるのろびーで、おきゃくさんがふろんとでちぇっくいんをしているところです。すたっふがえがおでおうたいしていて、おきゃくさんのよこにはおおきなすーつけーすがあります。おくにはそふぁとかんようしょくぶつがみえます (hoteru no robī de, okyaku-san ga furonto de chekkuin o shite iru tokoro desu. sutaffu ga egao de ōtai shite ite, okyaku-san no yoko ni wa ōkina sūtsukēsu ga arimasu. oku ni wa sofa to kan’yō shokubutsu ga miemasu)'
       ),
       points: ['사람 + 장소 + 사물 위치(横に・奥に)를 넣으면 묘사가 풍부해져요.', '“~しているところです”는 그림 묘사에 가장 유용한 표현이에요.']
+    },
+    {
+      id: 'sj-p5', kind: '그림 묘사', scene: 'shopping', limit: 60,
+      q: { ja: 'この絵を見て、状況を説明してください。', jaR: 'このえをみて、じょうきょうをせつめいしてください (kono e o mite, jōkyō o setsumei shite kudasai)', kr: '이 그림을 보고 상황을 설명해 주세요.' },
+      hint: '장소(옷 가게) · 옷걸이와 옷 · 계산대 · 쇼핑백',
+      models: J(
+        'お店です。服がたくさんあります。人が服を見ています。', '가게예요. 옷이 많이 있어요. 사람이 옷을 보고 있어요.', 'おみせです。ふくがたくさんあります。ひとがふくをみています (omise desu. fuku ga takusan arimasu. hito ga fuku o mite imasu)',
+        'ここは服のお店です。ハンガーに服が並んでいて、お客さんが色を選んでいます。レジの近くに袋もあります。', '여기는 옷 가게예요. 옷걸이에 옷이 걸려 있고 손님이 색을 고르고 있어요. 계산대 근처에 봉투도 있어요.', 'ここはふくのおみせです。はんがーにふくがならんでいて、おきゃくさんがいろをえらんでいます。れじのちかくにふくろもあります (koko wa fuku no omise desu. hangā ni fuku ga narande ite, okyaku-san ga iro o erande imasu. reji no chikaku ni fukuro mo arimasu)',
+        '服屋さんの店内の絵です。壁のハンガーにシャツが何枚も掛けてあって、お客さんが一枚手に取って色を比べています。右側のレジの前には紙袋が置いてあり、店員が会計の準備をしているようです。', '옷가게 매장 그림이에요. 벽 옷걸이에 셔츠가 여러 장 걸려 있고 손님이 한 장을 들어 색을 비교하고 있어요. 오른쪽 계산대 앞엔 종이봉투가 놓여 있고 점원이 계산 준비를 하는 것 같아요.', 'ふくやさんのてんないのえです。かべのはんがーにしゃつがなんまいもかけてあって、おきゃくさんがいちまいとって、いろをくらべています。みぎがわのれじのまえにはかみぶくろがおいてあり、てんいんがかいけいのじゅんびをしているようです (fukuya-san no tennai no e desu. kabe no hangā ni shatsu ga nanmai mo kakete atte, okyaku-san ga ichimai totte, iro o kurabete imasu. migigawa no reji no mae ni wa kamibukuro ga oite ari, tenin ga kaikei no junbi o shite iru yō desu)'
+      ),
+      points: ['장소 → 사람 → 물건 → 오른쪽·왼쪽 순서로 나눠 말하면 묘사가 풍부해져요.', '“掛けてある(걸려 있다)”처럼 상태를 나타내는 표현도 시험에서 자주 나와요.']
     }
   ];
 
@@ -157,6 +188,16 @@
         'イー・テスで予約しているのですが、予定より早く着いてしまいました。部屋の準備ができていれば、先にチェックインできますか？', '이태수로 예약했는데 예정보다 일찍 도착했어요. 방 준비가 됐다면 먼저 체크인할 수 있을까요?', 'いー・てすでよやくしているのですが、よていよりはやくついてしまいました。へやのじゅんびができていれば、さきにちぇっくいんできますか (Ī Tesu de yoyaku shite iru no desu ga, yotei yori hayaku tsuite shimaimashita. heya no junbi ga dekite ireba, saki ni chekkuin dekimasu ka)'
       ),
       points: ['먼저 예약자임을 밝히면 상황 설명이 쉬워져요.', '“できていれば(준비돼 있다면)” 같은 조건 표현을 써 보세요.']
+    },
+    {
+      id: 'sj-s5', kind: '상황 대처', limit: 40,
+      q: { ja: '電車の中で、席を譲りたいとき、何と言いますか？', jaR: 'でんしゃのなかで、せきをゆずりたいとき、なんといいますか (densha no naka de, seki o yuzuritai toki, nan to iimasu ka)', kr: '전철 안에서 자리를 양보하고 싶을 때 뭐라고 말하나요?' },
+      models: J(
+        'どうぞ、座ってください。', '여기 앉으세요.', 'どうぞ、すわってください (dōzo, suwatte kudasai)',
+        'すみません、どうぞお座りください。私はすぐ降りますから。', '저기요, 앉으세요. 저는 곧 내려요.', 'すみません、どうぞおすわりください。わたしはすぐおりますから (sumimasen, dōzo osuwari kudasai. watashi wa sugu orimasu kara)',
+        'すみません、よろしければどうぞお座りください。私は次の駅で降りますので、大丈夫です。', '저기요, 괜찮으시면 앉으세요. 저는 다음 역에서 내려서 괜찮아요.', 'すみません、よろしければどうぞおすわりください。わたしはつぎのえきでおりますので、だいじょうぶです (sumimasen, yoroshikereba dōzo osuwari kudasai. watashi wa tsugi no eki de orimasu node, daijōbu desu)'
+      ),
+      points: ['양보할 때는 “どうぞ” + “お座りください”가 가장 정중해요.', '“私はすぐ降りますから”처럼 상대가 부담 없게 만드는 한마디를 붙이세요.']
     }
   ];
 
@@ -200,6 +241,26 @@
         '一番いい方法は、毎日少しずつ声に出して話すことだと思います。教科書だけでは言葉が身につかないので、好きな映画や旅行の場面を使って練習するといいです。間違えても気にせず、続けることが一番大切です。', '가장 좋은 방법은 매일 조금씩 소리 내어 말하는 거라고 생각해요. 교과서만으로는 말이 익지 않으니 좋아하는 영화나 여행 상황으로 연습하면 좋습니다. 틀려도 신경 쓰지 않고 계속하는 게 가장 중요해요.', 'いちばんいいほうほうは、まいにちすこしずつこえにだしてはなすことだとおもいます。きょうかしょだけではことばがみにつかないので、すきなえいがやりょこうのばめんをつかってれんしゅうするといいです。まちがえてもきにせず、つづけることがいちばんだいせつです (ichiban ii hōhō wa, mainichi sukoshizutsu koe ni dashite hanasu koto da to omoimasu. kyōkasho dake de wa kotoba ga mi ni tsukanai node, suki na eiga ya ryokō no bamen o tsukatte renshū suru to ii desu. machigaete mo ki ni sezu, tsuzukeru koto ga ichiban taisetsu desu)'
       ),
       points: ['의견 + 이유 + 구체적인 방법 + 마지막 한마디로 마무리하세요.', '“~ことが一番大切です”는 의견 문장을 깔끔하게 끝내 줍니다.']
+    },
+    {
+      id: 'sj-o5', kind: '의견 말하기', limit: 60,
+      q: { ja: '子どもにスマホを持たせることについて、どう思いますか？', jaR: 'こどもにすまほをもたせることについて、どうおもいますか (kodomo ni sumaho o motaseru koto ni tsuite, dō omoimasu ka)', kr: '아이에게 스마트폰을 들려주는 것에 대해 어떻게 생각하나요?' },
+      models: J(
+        '便利だと思います。でも、使いすぎはよくないです。', '편리하다고 생각해요. 하지만 너무 많이 쓰는 건 좋지 않아요.', 'べんりだとおもいます。でも、つかいすぎはよくないです (benri da to omoimasu. demo, tsukaisugi wa yokunai desu)',
+        '必要だと思いますが、家族でルールを決めることが大切です。', '필요하다고 생각하지만 가족이 규칙을 정하는 게 중요해요.', 'ひつようだとおもいますが、かぞくでるーるをきめることがたいせつです (hitsuyō da to omoimasu ga, kazoku de rūru o kimeru koto ga taisetsu desu)',
+        '安全のために持たせるのは必要だと思います。ただ、時間や場所のルールを家族で決めてから渡すべきです。私の家では、夜九時以降は使わないと決めています。', '안전을 위해 들려주는 건 필요하다고 생각해요. 다만 시간과 장소 규칙을 가족이 정한 뒤에 줘야 해요. 우리 집은 밤 9시 이후엔 쓰지 않기로 했어요.', 'あんぜんのためにもたせるのはひつようだとおもいます。ただ、じかんやばしょのるーるをかぞくできめてからわたすべきです。わたしのいえでは、よるくじいこうはつかわないときめています (anzen no tame ni motaseru no wa hitsuyō da to omoimasu. tada, jikan ya basho no rūru o kazoku de kimete kara watasu beki desu. watashi no ie de wa, yoru kuji ikō wa tsukawanai to kimete imasu)'
+      ),
+      points: ['찬성·반대 한쪽만 말하기보다 “다만 ~”으로 균형을 잡으면 고급 답변이 돼요.', '自分の家では…처럼 구체적인 예를 하나 붙이세요.']
+    },
+    {
+      id: 'sj-o6', kind: '의견 말하기', limit: 60,
+      q: { ja: '在宅勤務について、どう思いますか？', jaR: 'ざいたくきんむについて、どうおもいますか (zaitaku kinmu ni tsuite, dō omoimasu ka)', kr: '재택근무에 대해 어떻게 생각하나요?' },
+      models: J(
+        'いいと思います。家で働くと、時間を節約できます。', '좋다고 생각해요. 집에서 일하면 시간을 아낄 수 있어요.', 'いいとおもいます。いえではたらくと、じかんをせつやくできます (ii to omoimasu. ie de hataraku to, jikan o setsuyaku dekimasu)',
+        '通勤がなくなるので便利ですが、集中しにくいこともあります。', '통근이 없어져 편리하지만 집중하기 어려울 때도 있어요.', 'つうきんがなくなるのでべんりですが、しゅうちゅうしにくいこともあります (tsūkin ga nakunaru node benri desu ga, shūchū shinikui koto mo arimasu)',
+        '通勤時間が減って家族と過ごす時間が増えるので、良い面が多いと思います。ただ、仕事と休みの切り替えが難しいので、決まった場所と時間を決めて働くようにしています。', '통근 시간이 줄고 가족과 보내는 시간이 늘어서 좋은 점이 많다고 생각해요. 다만 일과 휴식의 전환이 어려워서 정해진 장소와 시간을 정해 일하려고 해요.', 'つうきんじかんがへってかぞくとすごすじかんがふえるので、よいめんがおおいとおもいます。ただ、しごととやすみのきりかえがむずかしいので、きまったばしょとじかんをきめてはたらくようにしています (tsūkin jikan ga hette kazoku to sugosu jikan ga fueru node, yoi men ga ōi to omoimasu. tada, shigoto to yasumi no kirikae ga muzukashii node, kimatta basho to jikan o kimete hataraku yō ni shite imasu)'
+      ),
+      points: ['장점 → 단점 → 내가 하는 방법 순서로 말하면 60초를 채울 수 있어요.', '“良い面が多い”처럼 평가하는 말을 넣으면 의견이 분명해져요.']
     }
   ];
 

@@ -131,3 +131,10 @@
   .model{display:flex;flex-direction:column}
   .m-acts{margin-top:auto;padding-top:8px}
 }
+
+/* 💡 모범 답안 패널 — 시험 중 토글로 바로 보고, 결과 화면에서도 기본으로 펼쳐 둔다 */
+.q-models{margin-top:12px;border-radius:16px;border:1px dashed #E3CFAE;background:linear-gradient(160deg,#FFFBEE,#FFF7F1);padding:11px 12px}
+.q-models .qm-head,.qres .qm-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:#8A5A2B;letter-spacing:-.2px}
+.q-models .qm-head span{font-weight:600;color:var(--muted);font-size:10.5px}
+.q-models .models{margin-top:8px}
+.qres .qm-head{margin-top:10px;padding-top:9px;border-top:1px dashed #E7D8C2}

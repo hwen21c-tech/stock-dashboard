@@ -327,6 +327,58 @@
         '안녕하세요, 오늘 오후 역에서 택시를 탔는데 뒷좌석에 가방을 두고 내린 것 같아요. 노트북이 든 갈색 가방입니다. 차량 번호가 적힌 영수증도 있어요. 기사님께 연락할 수 있게 도와주시겠어요?'
       ),
       points: ['가방의 색·내용물·차량 번호 같은 단서를 구체적으로 말하세요.', '마지막에 “어떻게 찾을 수 있는지”를 반드시 물어보세요.']
+    },
+    {
+      id: 'rp-4', kind: '롤플레이', limit: 90,
+      q: { en: 'You made a dinner reservation for four people, but two more friends are coming. Call the restaurant, explain the change, and ask if they can seat six.', kr: '네 명으로 저녁 예약을 했는데 친구 둘이 더 옵니다. 식당에 전화해 상황을 설명하고 여섯 명이 앉을 수 있는지 물어보세요.' },
+      models: M(
+        'Hello, I have a reservation for four at seven. Two more people are coming. Can we have a table for six?',
+        '안녕하세요, 7시에 네 명 예약이 있는데 두 명이 더 와요. 여섯 명 자리로 가능할까요?',
+        'Hello, this is Lee. I have a reservation for four at seven tonight. Two friends are joining us, so we will be six. Is it possible to change the table?',
+        '안녕하세요, 이태수입니다. 오늘 7시에 네 명 예약이 있어요. 친구 둘이 더 와서 여섯 명이 됩니다. 자리를 바꿀 수 있을까요?',
+        'Hello, this is Lee. I booked a table for four at seven tonight, but two more friends just joined us, so we will be a party of six. I’m sorry for the short notice. Would it be possible to set up a table for six, or should we come a little later?',
+        '안녕하세요, 이태수입니다. 오늘 7시에 네 명으로 예약했는데 친구 둘이 갑자기 합류해서 여섯 명이 됐어요. 늦게 말씀드려 죄송합니다. 여섯 명 자리를 마련해 주실 수 있을까요, 아니면 조금 늦게 가는 게 좋을까요?'
+      ),
+      points: ['인사 → 예약 정보(이름·시간·인원) → 변경 요청 순서로 말하세요.', '“a party of six”, “change the table” 같은 예약 표현을 써 보세요.'] 
+    },
+    {
+      id: 'rp-5', kind: '롤플레이', limit: 90,
+      q: { en: 'You lost your wallet in a shopping mall. Go to the information desk, describe the wallet, and ask what you should do next.', kr: '쇼핑몰에서 지갑을 잃어버렸습니다. 안내 데스크에 가서 지갑을 설명하고 다음에 무엇을 해야 하는지 물어보세요.' },
+      models: M(
+        'Excuse me, I lost my wallet. It is a small black wallet. What should I do?',
+        '실례합니다, 지갑을 잃어버렸어요. 작은 검은색 지갑이에요. 어떻게 해야 하나요?',
+        'Excuse me, I think I lost my wallet in this mall. It is a small black wallet with my ID card inside. Did anyone bring one to the desk?',
+        '실례합니다, 이 쇼핑몰에서 지갑을 잃어버린 것 같아요. 신분증이 든 작은 검은색 지갑입니다. 혹시 이 데스크에 맡겨진 게 있나요?',
+        'Excuse me, I think I lost my wallet somewhere in this mall, probably on the second floor. It is a small black wallet with a driver’s license and two cards inside. Could you check if anyone turned one in, and could you tell me where I can report it or cancel my cards?',
+        '실례합니다, 이 쇼핑몰 어딘가에서 지갑을 잃어버린 것 같아요. 아마 2층이요. 운전면허증과 카드 두 장이 든 작은 검은색 지갑입니다. 혹시 맡겨진 지갑이 있는지 확인해 주시고, 신고는 어디서 하고 카드는 어떻게 정지하는지 알려 주시겠어요?'
+      ),
+      points: ['지갑의 색·크기·내용물을 구체적으로 설명하세요.', '마지막에 “다음에 무엇을 해야 하는지”를 물으면 답변이 완성됩니다.'] 
+    },
+    {
+      id: 'rp-6', kind: '롤플레이', limit: 90,
+      q: { en: 'You have a sore throat and a fever. Call a clinic, explain your symptoms, and ask for an appointment today.', kr: '목이 아프고 열이 납니다. 병원에 전화해 증상을 설명하고 오늘 진료 예약을 요청하세요.' },
+      models: M(
+        'Hello, I have a sore throat and a fever. Can I see a doctor today?',
+        '안녕하세요, 목이 아프고 열이 나요. 오늘 진료받을 수 있을까요?',
+        'Hello, I have had a sore throat and a fever since yesterday. Can I make an appointment for today? I can come in the afternoon.',
+        '안녕하세요, 어제부터 목이 아프고 열이 나요. 오늘 예약할 수 있을까요? 오후에는 갈 수 있어요.',
+        'Hello, I have had a sore throat and a fever since yesterday, and it is hard to swallow. I would like to see a doctor today if possible. I can come any time after two. Could you also tell me what I should bring for my first visit?',
+        '안녕하세요, 어제부터 목이 아프고 열이 나는데 삼키기가 힘들어요. 가능하면 오늘 진료를 받고 싶습니다. 두 시 이후면 언제든 갈 수 있어요. 첫 방문에 무엇을 가져가야 하는지도 알려 주시겠어요?'
+      ),
+      points: ['증상 → 언제부터 → 원하는 시간 순서로 짧게 말하세요.', '병원에서는 “make an appointment”, “see a doctor”가 자연스러운 표현이에요.'] 
+    },
+    {
+      id: 'rp-7', kind: '롤플레이', limit: 90,
+      q: { en: 'You want to borrow books from the city library. Ask the librarian how to get a card, and how long you can keep a book.', kr: '시립도서관에서 책을 빌리고 싶습니다. 사서에게 카드를 만드는 방법과 책을 빌릴 수 있는 기간을 물어보세요.' },
+      models: M(
+        'Hello, I want to borrow books. How can I get a library card?',
+        '안녕하세요, 책을 빌리고 싶어요. 도서관 카드는 어떻게 만드나요?',
+        'Hello, this is my first time here. How can I get a library card? And how long can I keep a book?',
+        '안녕하세요, 처음 왔어요. 도서관 카드는 어떻게 만들 수 있나요? 그리고 책은 얼마나 빌릴 수 있어요?',
+        'Hello, this is my first visit. I would like to borrow some books, so could you tell me how to get a card? Do I need an ID or a proof of address? And how many books can I borrow at once, and for how long?',
+        '안녕하세요, 처음 와 봤어요. 책을 좀 빌리고 싶은데 카드는 어떻게 만드는지 알려 주시겠어요? 신분증이나 주소 증명이 필요한가요? 한 번에 몇 권까지, 얼마 동안 빌릴 수 있나요?'
+      ),
+      points: ['가입 조건(ID·주소)과 대출 기간·권수를 함께 물어보세요.', '“first visit”, “proof of address” 같은 표현이 자연스러워요.'] 
     }
   ];
 
@@ -382,6 +434,58 @@
         '친구들과는 보통 단체 채팅으로 약속을 잡아요. 누군가 날짜를 제안하면 장소를 투표로 정하죠. 정해지면 한 명이 예약합니다. 시간은 막판에 자주 조정하지만 결국엔 만나요.'
       ),
       points: ['약속 잡는 과정을 단계별로 말하면 자연스러운 루틴 설명이 돼요.', '마지막에 웃음 포인트(자주 바꾸지만 결국 만난다)를 넣으면 좋아요.']
+    },
+    {
+      id: 'sp-transport', kind: '돌발 · 교통', limit: 90,
+      q: { en: 'Tell me about how you usually get around your city. What kind of transportation do you use, and why?', kr: '보통 도시에서 어떻게 이동하는지 말해 주세요. 어떤 교통수단을 쓰고, 왜 그런가요?' },
+      models: M(
+        'I usually drive my car. It is fast and easy. I drive to work every day.',
+        '저는 보통 차를 운전해요. 빠르고 편해요. 매일 차로 출근해요.',
+        'I usually drive my car to work, because my office is far from the subway station. It takes about forty minutes. On weekends I sometimes take the bus with my family.',
+        '사무실이 지하철역에서 멀어서 보통 차로 출근해요. 40분쯤 걸려요. 주말에는 가끔 가족과 버스를 타요.',
+        'I usually drive to work because my office is far from the subway station, and it takes about forty minutes. Driving is convenient, but parking is expensive, so on weekends I take the bus or the subway with my family. When I go downtown, I prefer the subway because traffic is heavy.',
+        '사무실이 지하철역에서 멀고 40분쯤 걸려서 보통 차로 출근해요. 운전이 편하지만 주차비가 비싸서 주말에는 가족과 버스나 지하철을 이용해요. 시내에 갈 때는 교통이 막혀서 지하철을 더 선호해요.'
+      ),
+      points: ['교통수단 → 걸리는 시간 → 이유(편리·비용) 순서로 말하면 길어져요.', '“take the bus/subway”, “drive to work” 같은 동사를 정확히 쓰세요.'] 
+    },
+    {
+      id: 'sp-hometown', kind: '돌발 · 고향', limit: 90,
+      q: { en: 'Describe the town or city where you grew up. What was special about it?', kr: '자라난 동네나 도시를 묘사해 주세요. 어떤 점이 특별했나요?' },
+      models: M(
+        'I grew up in a small town. It was quiet. There were many mountains and a river.',
+        '작은 동네에서 자랐어요. 조용했어요. 산과 강이 많았어요.',
+        'I grew up in a small town near the mountains. It was quiet and safe, and everybody knew each other. There was a river where I played with my friends in summer.',
+        '산 근처 작은 동네에서 자랐어요. 조용하고 안전했고, 모두 서로를 알았어요. 여름에는 친구들과 놀던 강이 있었어요.',
+        'I grew up in a small town near the mountains, about two hours from Seoul. It was quiet and safe, and people knew their neighbors well. In summer I used to play by the river with my friends, and in winter we went hiking. Now it is bigger than before, but it still feels like home.',
+        '서울에서 두 시간쯤 떨어진 산 근처 작은 동네에서 자랐어요. 조용하고 안전했고 이웃끼리 잘 알았죠. 여름엔 친구들과 강가에서 놀고, 겨울엔 등산을 갔어요. 지금은 예전보다 커졌지만 여전히 고향처럼 느껴져요.'
+      ),
+      points: ['위치 → 분위기 → 어릴 적 기억 순서로 말하면 자연스러워요.', '“used to + 동사”로 어릴 적 습관을 말해 보세요.'] 
+    },
+    {
+      id: 'sp-shopping', kind: '돌발 · 쇼핑', limit: 90,
+      q: { en: 'Do you prefer shopping online or in stores? Tell me about the last thing you bought.', kr: '온라인 쇼핑과 매장 쇼핑 중 어느 쪽을 선호하나요? 마지막으로 산 물건에 대해 말해 주세요.' },
+      models: M(
+        'I like shopping online. It is easy. Last week I bought shoes.',
+        '온라인 쇼핑을 좋아해요. 편해요. 지난주에 신발을 샀어요.',
+        'I usually shop online because it saves time. Last week I bought running shoes on my phone. The price was good and delivery was fast.',
+        '보통 온라인으로 쇼핑해요, 시간이 절약돼서요. 지난주에 폰으로 운동화를 샀어요. 가격도 괜찮고 배송도 빨랐어요.',
+        'I prefer shopping online for everyday things, because I can compare prices and it saves time. But for clothes I go to a store, since I need to try them on. Last week I bought running shoes online. They arrived in two days, and the size was right.',
+        '생활용품은 가격 비교가 되고 시간이 절약돼서 온라인을 선호해요. 하지만 옷은 입어 봐야 해서 매장에 가요. 지난주에는 운동화를 온라인으로 샀는데 이틀 만에 왔고 사이즈도 맞았어요.'
+      ),
+      points: ['선호 + 이유를 먼저 말하고, 최근 경험으로 이어가세요.', '온라인·매장의 장단점을 하나씩 비교하면 고급 답변이 됩니다.'] 
+    },
+    {
+      id: 'sp-cooking', kind: '돌발 · 요리', limit: 90,
+      q: { en: 'Tell me about a dish you can cook well. How do you make it?', kr: '잘 만드는 요리 한 가지를 말해 주세요. 어떻게 만드나요?' },
+      models: M(
+        'I can cook kimchi fried rice. It is easy. I put rice, kimchi and an egg in a pan.',
+        '김치볶음밥을 잘해요. 쉬워요. 팬에 밥, 김치, 달걀을 넣어요.',
+        'I can cook kimchi fried rice. First I fry kimchi for a minute, then I add rice and mix it. At the end I put a fried egg on top.',
+        '김치볶음밥을 잘해요. 먼저 김치를 1분 볶고 밥을 넣어 섞어요. 마지막에 달걀프라이를 올려요.',
+        'One dish I can cook well is kimchi fried rice. First I fry chopped kimchi with a little oil, then I add cold rice and mix it well. I season it with soy sauce instead of salt. At the end I put a fried egg on top. My kids like it, so I make it once a week.',
+        '제가 잘하는 요리는 김치볶음밥이에요. 먼저 잘게 썬 김치를 기름에 볶고, 찬밥을 넣어 잘 섞어요. 소금 대신 간장으로 간을 해요. 마지막에 달걀프라이를 올리죠. 아이들이 좋아해서 일주일에 한 번은 만들어요.'
+      ),
+      points: ['요리 이름 → 순서(first, then, at the end) → 마무리 순서로 말하세요.', '계량·시간 표현을 하나 넣으면 훨씬 구체적으로 들려요.'] 
     }
   ];
 

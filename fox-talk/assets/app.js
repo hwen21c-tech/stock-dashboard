@@ -23,10 +23,11 @@
     examOpts: { topics: [] },
     settings: {
       key: '', model: 'gemini-3.5-flash-lite', rate: 1, showReading: true, showKr: true,
-      voiceEn: '', voiceJa: '', micMode: 'speech'
+      voiceEn: '', voiceJa: '', micMode: 'speech', serverAi: true
     },
     phrases: [],
     kidStars: 0, kidDone: {},
+    serverStatus: '',
     busy: false
   };
 
@@ -38,6 +39,7 @@
       var k = JSON.parse(localStorage.getItem(LS.kids) || '{}');
       S.kidStars = k.stars || 0; S.kidDone = k.done || {};
     } catch (e) { /* ignore */ }
+    if (S.settings.serverAi === undefined) S.settings.serverAi = true;
   }
   function saveSettings() { try { localStorage.setItem(LS.settings, JSON.stringify(S.settings)); } catch (e) {} }
   function savePhrases() { try { localStorage.setItem(LS.phrases, JSON.stringify(S.phrases)); } catch (e) {} }
@@ -336,79 +338,174 @@
     try { return JSON.parse(text); } catch (e) { throw new Error('PARSE'); }
   }
 
-  /* ================= demo (키 없음/오류) ================= */
-  var GENERIC = {
-    en: [
-      { text: 'That sounds interesting. Tell me more!', kr: '흥미롭네요. 더 이야기해 주세요!', reading: '',
-        hints: [{ text: 'Sure, I can explain.', korean: '네, 설명해 드릴게요.' }, { text: 'It happened last week.', korean: '지난주에 있었어요.' }] },
-      { text: 'I see. How did that make you feel?', kr: '그렇군요. 그때 기분이 어땠어요?', reading: '',
-        hints: [{ text: 'I felt really happy.', korean: '정말 기뻤어요.' }, { text: 'It was a bit hard.', korean: '조금 힘들었어요.' }] },
-      { text: 'Nice. What are you planning next?', kr: '좋네요. 다음엔 뭘 계획하고 있어요?', reading: '',
-        hints: [{ text: 'I want to travel to Japan.', korean: '일본에 여행 가고 싶어요.' }, { text: "I'm not sure yet.", korean: '아직 잘 모르겠어요.' }] }
-    ],
-    ja: [
-      { text: 'それは面白いですね。もっと聞かせてください。', kr: '흥미롭네요. 더 들려주세요.', reading: 'それはおもしろいですね。もっときかせてください (sore wa omoshiroi desu ne. motto kikasete kudasai)',
-        hints: [{ text: 'もちろんです。', korean: '물론이죠.' }, { text: '先週のことです。', korean: '지난주 일이에요.' }] },
-      { text: 'なるほど。どう感じましたか？', kr: '그렇군요. 어떻게 느꼈어요?', reading: 'なるほど。どうかんじましたか (naruhodo. dō kanjimashita ka)',
-        hints: [{ text: 'とてもうれしかったです。', korean: '정말 기뻤어요.' }, { text: '少し大変でした。', korean: '조금 힘들었어요.' }] },
-      { text: 'いいですね。次は何を考えていますか？', kr: '좋네요. 다음엔 뭘 생각하고 있어요?', reading: 'いいですね。つぎはなにをかんがえていますか (ii desu ne. tsugi wa nani o kangaete imasu ka)',
-        hints: [{ text: '日本に旅行したいです。', korean: '일본에 여행 가고 싶어요.' }, { text: 'まだ決めていません。', korean: '아직 정하지 않았어요.' }] }
-    ]
-  };
+  /* ================= fox-api 서버 AI (개인 키 없이 대화) ================= */
+  var SERVER_AI = 'https://fox-api.hwen21c.workers.dev/api/content-ai';
+  var serverDownUntil = 0;
+  function serverAiOn() { return S.settings.serverAi !== false; }
+  function aiMode() {
+    if (apiKey()) return 'key';
+    if (serverAiOn() && Date.now() >= serverDownUntil) return 'server';
+    return 'demo';
+  }
+  function serverFail(code, status, detail) {
+    var e = new Error(code || 'SERVER');
+    e.server = true; e.status = status || 0; e.detail = detail || '';
+    return e;
+  }
+  function talkHistory(msgs) {
+    var rows = [];
+    (msgs || []).forEach(function (m) {
+      if (m && m.role && m.text) rows.push({ role: m.role, text: String(m.text).slice(0, 480) });
+    });
+    return rows.slice(-13);
+  }
+  async function callServerTalk(msgs, ctx, opener) {
+    var rows = talkHistory(msgs);
+    var last = '';
+    if (!opener && rows.length) { last = rows[rows.length - 1].text; rows = rows.slice(0, -1); }
+    var body = { action: 'talk', lang: S.lang, tutor: tutorName(), scene: ctx || '', history: rows, text: last };
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 18000) : null;
+    var res, j = null;
+    try {
+      res = await fetch(SERVER_AI, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      try { j = await res.json(); } catch (e) { j = null; }
+    } catch (e) {
+      serverDownUntil = Date.now() + 60000;
+      throw serverFail('NETWORK');
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+    if (!j) throw serverFail('BAD_JSON', res.status);
+    if (!j.ok) {
+      serverDownUntil = Date.now() + (j.reason === 'quota_exceeded' ? 300000 : 120000);
+      throw serverFail(j.reason || 'SERVER_FAIL', j.reason === 'quota_exceeded' ? 429 : res.status, j.message || '');
+    }
+    var d = j.data || {};
+    if (!d.reply) throw serverFail('EMPTY', res.status);
+    return {
+      heard: d.heard || '', reply: d.reply, reply_kr: d.reply_kr || '',
+      reply_reading: d.reply_reading || '', coach: d.coach || null, hints: d.hints || []
+    };
+  }
+  function askAi(msgs, ctx) {
+    if (apiKey()) return callGemini(msgs, ctx);
+    if (!serverAiOn()) return Promise.reject(new Error('NO_KEY'));
+    return callServerTalk(msgs, ctx, false);
+  }
+  function serverErrText(e) {
+    if (!e) return '연결하지 못했어요.';
+    if (e.message === 'NETWORK') return '네트워크에 연결하지 못했어요.';
+    if (e.status === 429 || /quota/i.test(e.message || '')) return '서버 AI가 지금 한도에 걸렸어요. 잠시 뒤 다시 이어 갈게요.';
+    if (e.message === 'EMPTY') return '응답이 비어 왔어요. 한 번 더 말해 주세요.';
+    return String(e.detail || e.message || '연결하지 못했어요.').slice(0, 90);
+  }
 
+  /* ================= demo (키 없음/오류) ================= */
     var GENERIC_OPENER = {
       en: { text: 'Hi! I’m Emma. What would you like to talk about today?', kr: '안녕하세요! 저는 Emma예요. 오늘은 어떤 이야기를 해 볼까요?', reading: '', hints: [{ text: 'I’d like to talk about my trip.', korean: '제 여행에 대해 이야기하고 싶어요.' }, { text: 'Can we start with something easy?', korean: '쉬운 것부터 시작할까요?' }] },
       ja: { text: 'こんにちは、みかです。今日は何について話しましょうか？', kr: '안녕하세요, 미카예요. 오늘은 무엇에 대해 이야기할까요?', reading: 'こんにちは、みかです。きょうはなにについてはなしましょうか (konnichiwa, Mika desu. kyō wa nani ni tsuite hanashimashō ka)', hints: [{ text: '旅行について話したいです。', korean: '여행에 대해 이야기하고 싶어요.' }, { text: '簡単なことから始めましょう。', korean: '쉬운 것부터 시작해요.' }] }
     };
 
     function demoRespond(userText) {
-    var topic = topicById(S.session.topicId);
-    var script = topic && !S.session.custom ? topic.script : null;
-    var isKo = /[가-힣]/.test(userText || '');
+    var s = S.session;
+    if (!s) return null;
+    var topic = topicById(s.topicId);
+    var script = (topic && !s.custom && topic.script && topic.script.length) ? topic.script : null;
+    var rolePlay = !!(topic && !s.custom && topic.id !== 'free');
     var out = { reply: '', reply_kr: '', reply_reading: '', hints: [], coach: null };
-    if (script) {
-      var idx = Math.min(S.session.scriptIdx || 0, script.length - 1);
-      var turn = script[idx];
-      if (isKo) {
-        var pc = bestPatternCoach(userText, topic);
-        out.coach = pc ? {
-          kind: 'translate',
-          expression: pc[S.lang],
-          reading: S.lang === 'ja' ? pc.jaR : '',
-          korean: pc.kr,
-          why: '이 상황에서 가장 자연스러운 표현이에요. 그대로 따라 말해 보세요.'
-        } : {
-          kind: 'translate',
-          expression: turn.you[S.lang],
-          reading: S.lang === 'ja' ? turn.you.jaR : '',
-          korean: turn.you.kr,
-          why: '이 상황에서 가장 자연스러운 표현이에요. 그대로 따라 말해 보세요.'
+    var pick = null;
+    /* ① 주제 스크립트가 남아 있으면 그다음 장면 — 끝나면 같은 대사를 반복하지 않고 아래 엔진으로 넘어간다 */
+    if (script && (s.scriptIdx || 0) < script.length) {
+      var turn = script[s.scriptIdx];
+      if (turn && turn.ai && !wasSaid(turn.ai[S.lang])) {
+        pick = {
+          t: turn.ai[S.lang], kr: turn.ai.kr,
+          r: S.lang === 'ja' ? turn.ai.jaR : '',
+          h: (turn.say || []).map(function (x) { return [x[S.lang === 'en' ? 0 : 1], x[2]]; })
         };
       }
-      var next = script[Math.min(idx + 1, script.length - 1)];
-      out.reply = next.ai[S.lang];
-      out.reply_kr = next.ai.kr;
-      out.reply_reading = S.lang === 'ja' ? next.ai.jaR : '';
-      out.hints = (next.say || []).map(function (s) { return { text: s[S.lang === 'en' ? 0 : 1], korean: s[2] }; });
-      S.session.scriptIdx = Math.min(idx + 1, script.length - 1);
-    } else {
-      var g = GENERIC[S.lang];
-      var turnG = g[(S.session.demoTurn || 0) % g.length];
-      S.session.demoTurn = (S.session.demoTurn || 0) + 1;
-      out.reply = turnG.text; out.reply_kr = turnG.kr; out.reply_reading = turnG.reading;
-      out.hints = turnG.hints;
-      if (isKo) {
-        var gp = bestPatternCoachGlobal(userText);
-        out.coach = gp ? {
-          kind: 'translate', expression: gp[S.lang], reading: S.lang === 'ja' ? gp.jaR : '', korean: gp.kr,
-          why: '비슷한 상황에서 쓰는 표현이에요. 이 문장으로 말해 보세요.'
-        } : {
-          kind: 'translate', expression: '', reading: '', korean: '',
-          why: 'AI 키를 넣으면 이 문장을 정확히 ' + langName() + '로 바꿔 드려요. 아래 추천 표현부터 말해 보세요.'
-        };
-      }
+      s.scriptIdx = (s.scriptIdx || 0) + 1;
     }
+    /* ② 스크립트가 끝났거나 없으면 — 키워드 반응 + 아직 안 쓴 질문 */
+    if (!pick) pick = rolePlay ? demoPickScene(userText) : demoPickTurn(userText);
+    if (!pick) return null;
+    out.reply = pick.t;
+    out.reply_kr = pick.kr || '';
+    out.reply_reading = pick.r || '';
+    out.hints = (pick.h || []).map(function (x) { return { text: x[0], korean: x[1] }; });
+    out.coach = demoCoach(userText, topic);
     return out;
+  }
+
+  /* ---- 데모 대화 엔진: 이미 한 말은 다시 하지 않는다 + 사용자 말의 키워드에 반응 ---- */
+  function demoPool() {
+    return (D.demo && (S.lang === 'ja' ? D.demo.ja : D.demo.en)) || { turns: [], generic: [], scene: [] };
+  }
+  function sayKey(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9가-힣]/g, ''); }
+  function markSaid(t) {
+    if (!S.session) return;
+    var k = sayKey(t);
+    if (!k) return;
+    if (!S.session.said) S.session.said = [];
+    S.session.said.push(k);
+  }
+  function wasSaid(t) {
+    var k = sayKey(t);
+    return !!(S.session && S.session.said && k && S.session.said.indexOf(k) >= 0);
+  }
+  function prevSaid(t) {
+    return !!(S.session && (S.session.lastAi === t || S.session.prevAi === t));
+  }
+  function pickDemo(list, userText, base) {
+    if (!list || !list.length) return null;
+    var open = list.filter(function (it) { return it && it.t && !wasSaid(it.t); });
+    if (!open.length) open = list.filter(function (it) { return it && it.t && !prevSaid(it.t); });
+    if (!open.length) open = list.filter(function (it) { return it && it.t; });
+    var q = String(userText || '').toLowerCase();
+    var best = null, bestScore = -1;
+    open.forEach(function (it) {
+      var sc = base || 0;
+      (it.k || []).forEach(function (kw) { if (kw && q.indexOf(String(kw).toLowerCase()) >= 0) sc += 3; });
+      sc += Math.random() * 0.7;
+      if (sc > bestScore) { bestScore = sc; best = it; }
+    });
+    return best;
+  }
+  function shortAnswer(t) {
+    var q = String(t || '').replace(/[^a-zA-Z가-힣]/g, '');
+    return q.length > 0 && q.length <= 6;
+  }
+  function demoPickTurn(userText) {
+    var p = demoPool();
+    if (shortAnswer(userText)) {
+      var g = pickDemo(p.generic, userText, 1);
+      if (g) return g;
+    }
+    return pickDemo((p.turns || []).concat(p.generic || []), userText, 0) || pickDemo(p.generic, userText, 0);
+  }
+  function demoPickScene(userText) {
+    var p = demoPool();
+    return pickDemo(p.scene, userText, 0) || demoPickTurn(userText);
+  }
+  function demoCoach(userText, topic) {
+    if (!/[가-힣]/.test(userText || '')) return null;
+    var pc = bestPatternCoach(userText, topic) || bestPatternCoachGlobal(userText);
+    if (pc) {
+      return {
+        kind: 'translate', expression: pc[S.lang], reading: S.lang === 'ja' ? pc.jaR : '',
+        korean: pc.kr, why: '이 상황에서 가장 자연스러운 표현이에요. 그대로 따라 말해 보세요.'
+      };
+    }
+    return {
+      kind: 'translate', expression: '', reading: '', korean: '',
+      why: '지금은 내장 연습이라 번역 카드가 짧아요. 「서버 AI」를 켜면 이 문장을 정확히 ' + langName() + '로 바꿔 드려요. 아래 추천 표현부터 말해 보세요.'
+    };
   }
 
   /* 데모 모드: 한글 질문과 가장 비슷한 주제 패턴 찾기 */
@@ -555,11 +652,13 @@
 
   function renderChat() {
     var s = S.session;
-    var demo = !apiKey();
+    var mode = aiMode();
+    var modeText = mode === 'key' ? 'AI 대화' : mode === 'server' ? '서버 AI' : '내장 연습';
+    var tip = mode === 'demo' ? '<div class="tip-strip" id="demoTip" style="margin:10px 14px 0"><span class="ti">🦊</span><p><b>지금은 내장 연습 대화예요</b> — 같은 질문을 다시 하지 않고, 말한 내용에 맞춰 다음 질문이 이어져요. 서버 AI를 켜면 어떤 주제든 자유 대화가 돼요. <button class="link-btn" type="button" data-act="open-settings">설정 →</button></p></div>' : '';
     return '<div class="wrap chat-wrap">' +
       '<div class="chat-head">' +
         '<button class="back" type="button" data-act="leave" aria-label="나가기">←</button>' +
-        '<div class="ct"><b>' + esc(s.title) + '</b><i>' + langName() + ' · ' + tutorName() + (demo ? ' · 데모 모드' : ' · AI 대화') + '</i></div>' +
+        '<div class="ct"><b>' + esc(s.title) + '</b><i>' + langName() + ' · ' + tutorName() + ' · ' + modeText + '</i></div>' +
         '<button class="head-btn" type="button" data-act="to-study">📚 표현</button>' +
       '</div>' +
       '<div class="stage" id="stage">' +
@@ -568,7 +667,7 @@
           '<span class="live-badge"><span class="dot"></span>말하는 중</span></div>' +
         '<div class="stage-tutor" id="stageTutor">' + ART.tutor(S.lang) + '</div>' +
       '</div>' +
-      (demo ? '<div class="tip-strip" id="demoTip" style="margin:10px 14px 0"><span class="ti">🔑</span><p><b>지금은 내장 시나리오 연습 중</b>이에요. Gemini 키를 넣으면 어떤 주제든 자유 대화와 정확한 번역 카드가 켜져요. <button class="link-btn" type="button" data-act="open-settings">키 넣기 →</button></p></div>' : '') +
+      tip +
       '<div class="msgs" id="msgs"></div>' +
       '<div class="suggest" id="suggest"></div>' +
       '<div class="composer" id="composer">' +
@@ -604,6 +703,12 @@
   function pushMsg(m) {
     m.i = S.session.msgs.length;
     S.session.msgs.push(m);
+    /* AI 가 한 말은 따로 적어 둔다 — 내장 엔진이 “이미 한 말”을 다시 꺼내지 않게 */
+    if (m.role === 'ai' && m.text) {
+      S.session.prevAi = S.session.lastAi || '';
+      S.session.lastAi = m.text;
+      markSaid(m.text);
+    }
     return m;
   }
   function appendMsg(m) {
@@ -661,7 +766,7 @@
       custom: opts.custom || null,
       title: title,
       scene: topic ? topic.scene : 'free',
-      msgs: [], scriptIdx: 0, demoTurn: 0, busy: false
+      msgs: [], scriptIdx: 0, said: [], lastAi: '', prevAi: '', busy: false
     };
     S.view = 'talk';
     setNav('talk');
@@ -671,18 +776,32 @@
     S.session.ctx = ctx;
 
     if (topic && !opts.custom) {
+      /* 첫 장면은 스크립트로 바로 보여 주고, 다음 턴부터는 스크립트 1번째부터 */
       var first = topic.script[0];
+      S.session.scriptIdx = 1;
       openWith({ text: first.ai[S.lang], kr: first.ai.kr, reading: first.ai.jaR, hints: first.say.map(function (x) { return { text: x[S.lang === 'en' ? 0 : 1], korean: x[2] }; }) });
-    } else if (!apiKey()) {
+      return;
+    }
+    var mode = aiMode();
+    if (mode === 'demo') {
       var g = GENERIC_OPENER[S.lang];
       openWith({ text: g.text, kr: g.kr, reading: g.reading, hints: g.hints });
-    } else {
-      typingOn();
-      S.session.busy = true;
-      callGemini([{ role: 'user', text: '(Start the conversation naturally in character, as if we just met in this situation. Greet briefly and ask one easy question.)' }], ctx)
-        .then(function (d) { typingOff(); busy(false); openWith({ text: d.reply, kr: d.reply_kr, reading: d.reply_reading || '', hints: d.hints || [] }); })
-        .catch(function (e) { typingOff(); busy(false); var g2 = GENERIC_OPENER[S.lang]; openWith({ text: g2.text, kr: g2.kr, reading: g2.reading, hints: g2.hints }); toast(errMsg(e), 'err'); });
+      return;
     }
+    typingOn();
+    S.session.busy = true;
+    var openingReq = mode === 'key'
+      ? callGemini([{ role: 'user', text: '(Start the conversation naturally in character, as if we just met in this situation. Greet briefly and ask one easy question.)' }], ctx)
+      : callServerTalk([], ctx, true);
+    openingReq
+      .then(function (d) { typingOff(); busy(false); openWith({ text: d.reply, kr: d.reply_kr, reading: d.reply_reading || '', hints: d.hints || [] }); })
+      .catch(function (e) {
+        typingOff(); busy(false);
+        var g2 = GENERIC_OPENER[S.lang];
+        openWith({ text: g2.text, kr: g2.kr, reading: g2.reading, hints: g2.hints });
+        if (mode === 'server') toast('서버 AI 연결이 잠시 안 돼 내장 연습으로 시작할게요.');
+        else toast(errMsg(e), 'err');
+      });
   }
   function openWith(d) {
     var m = pushMsg({ role: 'ai', text: d.text, kr: d.kr, reading: d.reading || '', hints: d.hints || [] });
@@ -715,43 +834,48 @@
     appendMsg(m);
     var input = $('msgInput'); if (input) input.value = '';
     setSuggest([]);
-    if (!audio) speakUserEcho(text);
+    var mode = aiMode();
+    if (mode === 'demo') {
+      if (audio && !m.text) { m.text = '🎙 (음성)'; rerenderMsg(m.i); }
+      finishDemo(m);
+      return;
+    }
+    if (mode === 'server' && audio && !m.text) {
+      m.text = '🎙 (음성)'; rerenderMsg(m.i);
+      toast('녹음 모드는 개인 Gemini 키가 필요해요. “말로” 모드로 말하면 서버 AI가 답해요.');
+      finishDemo(m);
+      return;
+    }
     typingOn();
     S.session.busy = true;
-    ensureKeyThen(function (ok) {
-      if (!ok) { typingOff(); S.session.busy = false; finishDemo(m); return; }
-      callGemini(S.session.msgs, S.session.ctx)
-        .then(function (d) {
-          typingOff(); S.session.busy = false;
-          if (audio && d.heard) { m.text = d.heard; rerenderMsg(m.i); }
-          else if (audio && !m.text) { m.text = '🎙 (음성)'; rerenderMsg(m.i); }
-          var a = pushMsg({ role: 'ai', text: d.reply, kr: d.reply_kr, reading: d.reply_reading || '', coach: d.coach || null, hints: d.hints || [] });
-          m.audio = null;
-          appendMsg(a);
-          setSuggest(a.hints);
-          speak(d.reply);
-        })
-        .catch(function (e) {
-          typingOff(); S.session.busy = false;
-          toast(errMsg(e), 'err');
-          if (audio && !m.text) { m.text = '🎙 (음성 메시지)'; rerenderMsg(m.i); }
-          finishDemo(m);
-        });
-    });
-  }
-  function ensureKeyThen(cb) {
-    if (apiKey()) { cb(true); return; }
-    cb(false);
+    askAi(S.session.msgs, S.session.ctx)
+      .then(function (d) {
+        typingOff(); S.session.busy = false;
+        if (audio && d.heard) { m.text = d.heard; rerenderMsg(m.i); }
+        else if (audio && !m.text) { m.text = '🎙 (음성)'; rerenderMsg(m.i); }
+        var a = pushMsg({ role: 'ai', text: d.reply, kr: d.reply_kr, reading: d.reply_reading || '', coach: d.coach || null, hints: d.hints || [] });
+        m.audio = null;
+        appendMsg(a);
+        setSuggest(a.hints);
+        speak(d.reply);
+      })
+      .catch(function (e) {
+        typingOff(); S.session.busy = false;
+        if (audio && !m.text) { m.text = '🎙 (음성 메시지)'; rerenderMsg(m.i); }
+        if (e && e.server) toast('서버 AI가 잠시 쉬는 중이라 내장 연습으로 이어 갈게요.');
+        else if (!e || e.message !== 'NO_KEY') toast(errMsg(e), 'err');
+        finishDemo(m);
+      });
   }
   function finishDemo(m) {
     if (!S.session) return;
     var d = demoRespond(m.text || '');
+    if (!d) return;
     var a = pushMsg({ role: 'ai', text: d.reply, kr: d.reply_kr, reading: d.reply_reading, coach: d.coach, hints: d.hints });
     appendMsg(a);
     setSuggest(a.hints);
     speak(d.reply);
   }
-  function speakUserEcho() { /* 사용자 발화는 재생하지 않음 */ }
 
   /* ================= mic in chat ================= */
   var listenState = false;
@@ -984,13 +1108,21 @@
           '<button class="btn sm ghost" type="button" data-act="key-test" id="keyTest">연결 테스트</button>' +
           '<button class="btn sm soft" type="button" data-act="key-clear">삭제</button>' +
         '</div>' +
-        '<div class="key-status" id="keyStatus">' + (apiKey() ? '키가 저장되어 있어요 · 자유 대화가 켜집니다' : '아직 키가 없어요 · 내장 시나리오 모드로 연습 중') + '</div>' +
+        '<div class="key-status" id="keyStatus">' + (apiKey() ? '키가 저장되어 있어요 · 자유 대화가 켜집니다' : (serverAiOn() ? '키가 없어요 · 서버 AI가 대신 답해요' : '키도 서버 AI도 꺼져 있어요 · 내장 연습으로 대화해요')) + '</div>' +
         '<div class="set-row"><div class="sr-t"><b>모델</b><i>기본 gemini-3.5-flash-lite · 회화에 충분히 빠르고 가벼워요</i></div>' +
           '<select class="mini" data-act="model">' +
             ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest'].map(function (m) {
               return '<option value="' + m + '"' + (S.settings.model === m ? ' selected' : '') + '>' + m + '</option>';
             }).join('') +
           '</select></div>' +
+      '</div>' +
+
+      '<div class="set-card"><h3>🦊 서버 AI (키 없이 대화)</h3>' +
+        '<p class="hint">내 Gemini 키가 없어도 Fox 운영 서버(fox-api)의 AI로 대화를 이어 가요. 서버가 한도에 걸리면 앱 안의 연습 대화로 자동으로 바꾼다요. 대화 글만 서버로 보내고, 녹음 파일은 보내지 않아요.</p>' +
+        '<div class="set-row"><div class="sr-t"><b>서버 AI 사용</b><i>' + (serverAiOn() ? '켜짐 · 키가 없으면 서버 AI가 답해요' : '꺼짐 · 내장 연습으로만 대화해요') + '</i></div>' +
+          '<button class="toggle ' + (serverAiOn() ? 'on' : '') + '" type="button" data-act="server-toggle" aria-label="서버 AI 사용"></button></div>' +
+        '<div class="set-actions" style="margin-top:10px"><button class="btn sm ghost" type="button" data-act="server-test" id="serverTest">서버 AI 연결 테스트</button></div>' +
+        '<div class="key-status" id="serverStatus">' + esc(S.serverStatus || '대화를 시작하면 서버 AI에 자동으로 연결해요.') + '</div>' +
       '</div>' +
 
       '<div class="set-card"><h3>🔊 말하기 · 발음</h3>' +
@@ -1089,14 +1221,28 @@
     '</div>';
   }
 
+  /* 최근 회차에 나온 문제는 뒤로 미룬다 — 매 회차 문제가 달라지게 */
+  function pickFresh(list, n) {
+    var recent = S.examOpts.recent || [];
+    var fresh = list.filter(function (q) { return q && recent.indexOf(q.id) < 0; });
+    var pool = fresh.length >= n ? fresh : list;
+    return shuffle(pool).slice(0, n);
+  }
+  function rememberQs(qs) {
+    var ids = qs.map(function (q) { return q && q.id; }).filter(Boolean);
+    S.examOpts.recent = ids.concat(S.examOpts.recent || []).slice(0, 12);
+  }
+
   function buildOpicQuestions(mode) {
     var OP = window.FT_EXAM_OPIC;
     var all = OP.topics;
     var picked = (S.examOpts.topics || []).slice(0, 2);
-    if (!picked.length) picked = shuffle(all.map(function (t) { return t.id; })).slice(0, mode === 'full' ? 2 : 1);
+    if (!picked.length) {
+      picked = pickFresh(all, mode === 'full' ? 2 : 1).map(function (t) { return t.id; });
+    }
     if (mode === 'full' && picked.length === 1) {
       var rest = all.map(function (t) { return t.id; }).filter(function (id) { return picked.indexOf(id) < 0; });
-      picked.push(shuffle(rest)[0]);
+      if (rest.length) picked.push(shuffle(rest)[0]);
     }
     if (mode !== 'full') picked = picked.slice(0, 1);
     var qs = [OP.intro];
@@ -1104,14 +1250,19 @@
       var t = all.filter(function (x) { return x.id === id; })[0];
       if (t) t.combos.forEach(function (c) { qs.push(c); });
     });
-    qs.push(shuffle(OP.rollplay)[0]);
-    if (mode === 'full') qs.push(shuffle(OP.surprise)[0]);
+    qs = qs.concat(pickFresh(OP.rollplay, 1));
+    if (mode === 'full') qs = qs.concat(pickFresh(OP.surprise, 1));
+    rememberQs(qs);
     return qs;
   }
   function buildSjptQuestions() {
     var SJ = window.FT_EXAM_SJPT;
-    var daily = shuffle(SJ.daily).slice(0, 2);
-    return [daily[0], daily[1], shuffle(SJ.picture)[0], shuffle(SJ.situation)[0], shuffle(SJ.opinion)[0]];
+    var qs = pickFresh(SJ.daily, 2)
+      .concat(pickFresh(SJ.picture, 1))
+      .concat(pickFresh(SJ.situation, 1))
+      .concat(pickFresh(SJ.opinion, 1));
+    rememberQs(qs);
+    return qs;
   }
 
   function startExam(type, mode) {
@@ -1156,7 +1307,13 @@
         (ja && S.settings.showReading && p.reading ? '<p class="q-reading">' + esc(p.reading) + '</p>' : '') +
         (p.kr ? '<p class="q-kr">' + esc(p.kr) + '</p>' : '') +
         hint + picture +
-        '<div class="q-tools"><button class="btn soft" type="button" data-act="exam-replay">🔊 질문 다시 듣기</button><small>실전은 1회 재생 · 연습은 반복 가능</small></div>' +
+        '<div class="q-tools"><button class="btn soft" type="button" data-act="exam-replay">🔊 질문 다시 듣기</button>' +
+          '<button class="btn soft" type="button" data-act="exam-peek" id="examPeek">💡 모범 답안 3단계 보기</button>' +
+          '<small>실전은 1회 재생 · 연습은 반복 가능</small></div>' +
+        '<div class="q-models" id="qModels" style="display:none">' +
+          '<div class="qm-head">💡 모범 답안 3단계 <span>지금 봐도 되고, 답한 뒤에 비교해도 돼요</span></div>' +
+          '<div class="models">' + modelCards(q, ja) + '</div>' +
+        '</div>' +
       '</div></div>' +
       '<div class="exam-answer">' +
         '<div class="timer-row"><span>답변 제한 시간</span><b id="examTime">' + fmtTime(q.limit) + '</b></div>' +
@@ -1181,6 +1338,18 @@
     var p = qParts(q);
     speak(p.text, { lang: examLang() });
   }
+  function modelCards(q, ja) {
+    if (!q || !q.models) return '';
+    return ['basic', 'mid', 'adv'].map(function (lv) {
+      var m = q.models[lv];
+      if (!m || !m.t) return '';
+      return '<div class="model ' + lv + '"><span class="m-lv">' + levelLabel(lv) + '</span>' +
+        '<p class="m-text ' + (ja ? 'ja' : 'en') + '">' + esc(m.t) + '</p>' +
+        (ja && S.settings.showReading && m.r ? '<p class="m-rd">' + esc(m.r) + '</p>' : '') +
+        '<p class="m-kr">' + esc(m.kr) + '</p></div>';
+    }).join('');
+  }
+
   function bindExamInput() {
     var ta = $('examText');
     if (!ta) return;
@@ -1337,7 +1506,9 @@
           (fixed ? '<div class="fixed"><b>이렇게 말하면 더 좋아요</b>' + esc(fixed) + '</div>' : '') +
           (tip ? '<p style="margin-top:6px;color:#6E8B72;font-size:11px">💡 ' + esc(tip) + '</p>' : '') +
         '</div>' +
-        '<div class="models">' + ['basic', 'mid', 'adv'].map(function (lv) {
+        '<div class="qm-head">💡 모범 답안 3단계</div>' +
+        '<div class="models" data-qmodels="' + i + '">' +
+          ['basic', 'mid', 'adv'].map(function (lv) {
           var m = q.models[lv];
           return '<div class="model ' + lv + '"><span class="m-lv">' + levelLabel(lv) + '</span>' +
             '<p class="m-text ' + (lang === 'ja' ? 'ja' : 'en') + '">' + esc(m.t) + '</p>' +
@@ -1356,7 +1527,8 @@
       '<div class="summary-card"><p>' + esc(summary) + '</p>' +
         (tips.length ? '<ul>' + tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
         '<div class="eval-line">' + (ex.evaluating ? '<span class="spinner"></span> AI가 답변을 채점하고 있어요…' : (ai ? '✅ AI 피드백 반영됨' : (ex.aiError ? '⚠️ AI 채점을 못 했어요 · 내장 기준으로 평가' : '내장 기준으로 평가했어요'))) + '</div></div>' +
-      '<div class="h-title"><div><h2>문항별 피드백</h2><p>내 답변 → 교정 포인트 → 3단계 모범 답안 순서로 복습해요</p></div></div>' +
+      '<div class="h-title"><div><h2>문항별 피드백</h2><p>내 답변 → 교정 포인트 → 3단계 모범 답안 순서로 복습해요</p></div>' +
+        '<button class="link-btn" type="button" data-act="exam-models-all" id="modelsAllBtn">모범 답안 접기</button></div>' +
       qhtml +
       '<div class="exam-foot"><button class="btn primary" type="button" data-act="exam-restart">같은 시험 다시 보기</button><button class="btn ghost" type="button" data-act="exam-new">다른 시험 보기</button></div>' +
     '</div>';
@@ -1552,6 +1724,26 @@
       return;
     }
     if (act === 'exam-replay') { examSpeakQuestion(); return; }
+    if (act === 'exam-peek') {
+      var qm = $('qModels');
+      if (!qm) return;
+      var opened = qm.style.display === 'none';
+      qm.style.display = opened ? '' : 'none';
+      el.textContent = opened ? '🙈 모범 답안 접기' : '💡 모범 답안 3단계 보기';
+      if (opened) {
+        try { qm.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+      }
+      return;
+    }
+    if (act === 'exam-models-all') {
+      var boxes = document.querySelectorAll('.qres .models');
+      if (!boxes.length) return;
+      var hideAll = false;
+      for (var bi = 0; bi < boxes.length; bi++) { if (boxes[bi].style.display !== 'none') { hideAll = true; break; } }
+      for (var bj = 0; bj < boxes.length; bj++) boxes[bj].style.display = hideAll ? 'none' : '';
+      el.textContent = hideAll ? '모범 답안 펼치기' : '모범 답안 접기';
+      return;
+    }
     if (act === 'exam-answer') { examStartAnswer(); return; }
     if (act === 'exam-next') { examNext(); return; }
     if (act === 'exam-restart') {
@@ -1764,6 +1956,16 @@
       return;
     }
     if (act === 'key-test') { testKey(el); return; }
+    if (act === 'server-toggle') {
+      S.settings.serverAi = !serverAiOn();
+      saveSettings();
+      serverDownUntil = 0;
+      S.serverStatus = '';
+      render();
+      toast(S.settings.serverAi ? '서버 AI를 켰어요 · 키 없이도 AI와 대화해요' : '서버 AI를 껐어요 · 내장 연습으로 대화해요', 'ok');
+      return;
+    }
+    if (act === 'server-test') { testServer(el); return; }
     if (act === 'test-voice') {
       var msg = S.lang === 'ja' ? 'こんにちは。いっしょに話しましょう。' : 'Hi! Let’s practice speaking together.';
       speak(msg);
@@ -1781,6 +1983,23 @@
       saveSettings(); toast('음성을 바꿨어요.');
     }
   });
+
+  /* ================= server AI test ================= */
+  function testServer(btn) {
+    var st = $('serverStatus');
+    if (!serverAiOn()) { if (st) { st.className = 'key-status err'; st.textContent = '서버 AI가 꺼져 있어요. 위 토글을 켜 주세요.'; } return; }
+    if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+    callServerTalk([], 'connection test', true).then(function (d) {
+      if (btn) { btn.disabled = false; btn.textContent = '서버 AI 연결 테스트'; }
+      S.serverStatus = '✅ 연결 성공 · “' + String(d.reply || '').slice(0, 40) + '”';
+      if (st) { st.className = 'key-status ok'; st.textContent = S.serverStatus; }
+      toast('서버 AI 연결 성공!', 'ok');
+    }).catch(function (e) {
+      if (btn) { btn.disabled = false; btn.textContent = '서버 AI 연결 테스트'; }
+      S.serverStatus = '❌ ' + serverErrText(e);
+      if (st) { st.className = 'key-status err'; st.textContent = S.serverStatus; }
+    });
+  }
 
   /* ================= key test ================= */
   function testKey(btn) {
