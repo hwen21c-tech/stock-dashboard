@@ -303,6 +303,10 @@
   var DEMO = {
     en: {
       turns: [
+        { k: ['spring', 'cherry', 'blossom', '봄', '벚꽃', '계절'],
+          t: 'Spring is the best time to go — the cherry blossoms are beautiful. Have you seen them before?',
+          kr: '봄이 가기 가장 좋은 때예요. 벚꽃이 정말 아름답죠. 벚꽃을 본 적 있어요?',
+          h: [['No, this will be my first time.', '아니요, 이번이 처음이에요.'], ['Yes, I saw them in Seoul.', '네, 서울에서 봤어요.']] },
         { k: ['japan', '일본', 'trip', '여행', 'travel', 'tokyo', '도쿄', 'osaka', '오사카', 'kyoto', '후쿠오카'],
           t: 'A family trip to Japan sounds exciting! Are you flying into Tokyo or Osaka?',
           kr: '가족 일본 여행이라니 신나겠네요! 도쿄로 가세요, 오사카로 가세요?',
@@ -335,7 +339,7 @@
           t: 'What do you usually do to relax at home?',
           kr: '집에서 쉴 때 보통 뭐 하세요?',
           h: [['I watch movies with my kids.', '아이들과 영화를 봐요.'], ['I read a book before bed.', '자기 전에 책을 읽어요.']] },
-        { k: ['weather', 'cold', 'hot', 'rain', 'snow', '날씨', '춥', '덥', '비'],
+        { k: ['weather', 'cold', 'hot', 'rain', 'snow', 'summer', 'winter', 'autumn', 'warm', '날씨', '춥', '덥', '비', '여름', '겨울'],
           t: 'The weather has been strange this week. Do you like cold weather?',
           kr: '이번 주 날씨가 이상하네요. 추운 날씨 좋아하세요?',
           h: [['I like winter better than summer.', '여름보다 겨울이 더 좋아요.'], ['I do not like the cold.', '추위는 싫어요.']] },
@@ -367,7 +371,7 @@
           t: 'That is good to hear. What made your day good?',
           kr: '듣기 좋네요. 뭐가 좋은 하루로 만들었어요?',
           h: [['I finished my work early.', '일을 일찍 끝냈어요.'], ['I had a nice lunch.', '맛있는 점심을 먹었어요.']] },
-        { k: ['tomorrow', 'next', 'plan', '내일', '다음', '계획'],
+        { k: ['tomorrow', 'next week', '내일', '다음 주', '다음주', 'later'],
           t: 'That sounds like a good plan. What time will you start tomorrow?',
           kr: '좋은 계획이네요. 내일은 몇 시에 시작해요?',
           h: [['Around nine in the morning.', '아침 아홉 시쯤이요.'], ['Right after breakfast.', '아침 먹고 바로요.']] },
@@ -415,6 +419,11 @@
     },
     ja: {
       turns: [
+        { k: ['spring', 'cherry', 'blossom', '봄', '벚꽃', '계절'],
+          t: '春が一番いい季節ですね。桜がとてもきれいです。桜を見たことはありますか？',
+          kr: '봄이 가장 좋은 계절이에요. 벚꽃이 정말 예뻐요. 벚꽃을 본 적 있어요?',
+          r: 'はるがいちばんいいきせつですね。さくらがとてもきれいです。さくらをみたことはありますか (haru ga ichiban ii kisetsu desu ne. sakura ga totemo kirei desu. sakura o mita koto wa arimasu ka)',
+          h: [['いいえ、初めてです。', '아니요, 처음이에요.'], ['はい、韓国で見ました。', '네, 한국에서 봤어요.']] },
         { k: ['japan', '일본', 'trip', '여행', 'travel', 'tokyo', '도쿄', 'osaka', '오사카', 'kyoto', '후쿠오카'],
           t: '家族で日本旅行ですか、いいですね！東京と大阪、どちらに行きますか？',
           kr: '가족 일본 여행이라니 좋네요! 도쿄와 오사카, 어디로 가세요?',
@@ -455,7 +464,7 @@
           kr: '집에서 쉴 때는 뭐 해요?',
           r: 'いえでゆっくりするときは、なにをしますか (ie de yukkuri suru toki wa, nani o shimasu ka)',
           h: [['子どもと映画を見ます。', '아이들과 영화를 봐요.'], ['寝る前に本を読みます。', '자기 전에 책을 읽어요.']] },
-        { k: ['weather', 'cold', 'hot', 'rain', 'snow', '날씨', '춥', '덥', '비'],
+        { k: ['weather', 'cold', 'hot', 'rain', 'snow', 'summer', 'winter', 'autumn', 'warm', '날씨', '춥', '덥', '비', '여름', '겨울'],
           t: '今週は天気が変ですね。寒いのは好きですか？',
           kr: '이번 주는 날씨가 이상하네요. 추운 건 좋아해요?',
           r: 'こんしゅうはてんきがへんですね。さむいのはすきですか (konshū wa tenki ga hen desu ne. samui no wa suki desu ka)',
@@ -495,7 +504,7 @@
           kr: '잘됐네요. 뭐가 좋은 하루였어요?',
           r: 'それはよかったですね。なにがいいいちにちでしたか (sore wa yokatta desu ne. nani ga ii ichinichi deshita ka)',
           h: [['仕事が早く終わりました。', '일이 일찍 끝났어요.'], ['おいしい昼ごはんを食べました。', '맛있는 점심을 먹었어요.']] },
-        { k: ['tomorrow', 'next', 'plan', '내일', '다음', '계획'],
+        { k: ['tomorrow', 'next week', '내일', '다음 주', '다음주', 'later'],
           t: 'いい予定ですね。明日は何時に始めますか？',
           kr: '좋은 계획이네요. 내일은 몇 시에 시작해요?',
           r: 'いいよていですね。あしたはなんじにはじめますか (ii yotei desu ne. ashita wa nanji ni hajimemasu ka)',

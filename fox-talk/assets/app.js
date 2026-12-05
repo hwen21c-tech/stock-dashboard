@@ -471,11 +471,19 @@
     var best = null, bestScore = -1;
     open.forEach(function (it) {
       var sc = base || 0;
-      (it.k || []).forEach(function (kw) { if (kw && q.indexOf(String(kw).toLowerCase()) >= 0) sc += 3; });
+      (it.k || []).forEach(function (kw) { if (kwHit(q, kw)) sc += 3; });
       sc += Math.random() * 0.7;
       if (sc > bestScore) { bestScore = sc; best = it; }
     });
     return best;
+  }
+  /* 키워드 매칭 — 짧은 영어 단어는 단어 경계로만 본다(“next”가 “next spring”에 걸려 엉뚱한 질문이 나오지 않게) */
+  function kwHit(q, kw) {
+    var k = String(kw || '').toLowerCase();
+    if (!k) return false;
+    if (/[가-힣]/.test(k)) return q.indexOf(k) >= 0;
+    if (k.length <= 5) return new RegExp('(^|[^a-z])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)').test(q);
+    return q.indexOf(k) >= 0;
   }
   function shortAnswer(t) {
     var q = String(t || '').replace(/[^a-zA-Z가-힣]/g, '');
@@ -1118,7 +1126,7 @@
       '</div>' +
 
       '<div class="set-card"><h3>🦊 서버 AI (키 없이 대화)</h3>' +
-        '<p class="hint">내 Gemini 키가 없어도 Fox 운영 서버(fox-api)의 AI로 대화를 이어 가요. 서버가 한도에 걸리면 앱 안의 연습 대화로 자동으로 바꾼다요. 대화 글만 서버로 보내고, 녹음 파일은 보내지 않아요.</p>' +
+        '<p class="hint">내 Gemini 키가 없어도 Fox 운영 서버(fox-api)의 AI로 대화를 이어 가요. 서버가 한도에 걸리면 앱 안의 연습 대화로 자동으로 바뀌어요. 대화 글만 서버로 보내고, 녹음 파일은 보내지 않아요.</p>' +
         '<div class="set-row"><div class="sr-t"><b>서버 AI 사용</b><i>' + (serverAiOn() ? '켜짐 · 키가 없으면 서버 AI가 답해요' : '꺼짐 · 내장 연습으로만 대화해요') + '</i></div>' +
           '<button class="toggle ' + (serverAiOn() ? 'on' : '') + '" type="button" data-act="server-toggle" aria-label="서버 AI 사용"></button></div>' +
         '<div class="set-actions" style="margin-top:10px"><button class="btn sm ghost" type="button" data-act="server-test" id="serverTest">서버 AI 연결 테스트</button></div>' +
