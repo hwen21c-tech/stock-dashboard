@@ -4,14 +4,6 @@
  *  · 뉴스: Google 뉴스 RSS (hl=ko&gl=KR&ceid=KR:ko) — 제목·언론사·발행일·링크
  *  · 블로그: 네이버 블로그 검색 실측 — 제목·블로거·작성일·원문 URL
  *  · 원칙: 수집한 것만 돌려준다(가짜·더미 0건). 실패하면 errors[] 에 사유를 남긴다.
- *  · 배포: https://fox-newsroom-search.hwen21c.workers.dev (Cloudflare Workers, 무료 티어)
- *    - 계정 CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN 으로 아래처럼 올린다(키는 저장소에 두지 않는다):
- *      curl -X PUT "https://api.cloudflare.com/client/v4/accounts/$ID/workers/scripts/fox-newsroom-search" \
- *        -H "Authorization: Bearer $TOKEN" \
- *        -F 'metadata={"main_module":"worker.mjs","compatibility_date":"2026-05-01","workers_dev":true};type=application/json' \
- *        -F 'worker.mjs=@fox-newsroom-worker.mjs;type=application/javascript+module'
- *    - 구글 뉴스 RSS 가 잠시 503/지연이면 다음(Daum) 뉴스로 보완하고, 그래도 모자라면 화면(fox-newsroom.js)이
- *      축적 실측(1시간 파이프라인)으로 채운다(📦 표기). 같은 조건은 5분 캐시.
  */
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 
@@ -97,7 +89,7 @@ async function rssQuery(q, n) {
   let lastErr = null;
   for (const host of ['https://news.google.com', 'https://news.google.co.kr']) {
     try {
-      xml = await getText(host + path, { 'User-Agent': UA, 'Accept-Language': 'ko-KR,ko;q=0.9', Accept: 'application/rss+xml,text/xml' }, 7000, 1);
+      xml = await getText(host + path, { 'User-Agent': UA, 'Accept-Language': 'ko-KR,ko;q=0.9', Accept: 'application/rss+xml,text/xml' }, 6000, 1);
       if (xml && xml.indexOf('<item>') >= 0) break;
     } catch (e) { lastErr = e; xml = ''; }
   }
@@ -122,7 +114,7 @@ async function rssQuery(q, n) {
 
 /* 🔁 구글 뉴스 RSS 가 막힐 때(503·지연) 다음(Daum) 뉴스 검색으로 보완 — 실측 제목·언론사·날짜·원문 링크 */
 async function daumNewsQuery(q, n) {
-  const url = 'https://search.daum.net/search?w=news&sort=recency&q=' + encodeURIComponent(q);
+  const url = 'https://search.daum.net/search?w=news&sort=accuracy&q=' + encodeURIComponent(q);
   const html = await getText(url, { 'User-Agent': UA, 'Accept-Language': 'ko-KR,ko;q=0.9', Accept: 'text/html,application/xhtml+xml' }, 8000, 1);
   const out = [];
   String(html).split('<li data-docid="').slice(1).forEach((b) => {
@@ -142,8 +134,7 @@ async function daumNewsQuery(q, n) {
   return out.slice(0, n);
 }
 
-async function newsSearch(cat, q, n, budgetMs) {
-  const deadline = Date.now() + (budgetMs || 13000);
+async function googleNews(cat, q, n, deadline) {
   const c = CATS[cat] || CATS.economy;
   const kw = String(q || '').trim();
   const tries = [];
@@ -151,7 +142,6 @@ async function newsSearch(cat, q, n, budgetMs) {
     tries.push(kw + ' ' + c.ctx);        /* 키워드 × 카테고리 문맥 (예: 만쥬 주식) */
     tries.push(kw + ' when:7d');         /* 최근 7일 */
     tries.push(kw);                      /* 키워드 그대로 */
-    (c.news || []).slice(0, 1).forEach((b) => tries.push(kw + ' ' + b.split(/\s+/)[0]));
   } else {
     tries.push((c.news[0] || '') + ' when:7d');
     (c.news || []).forEach((b) => tries.push(b));
@@ -159,13 +149,12 @@ async function newsSearch(cat, q, n, budgetMs) {
   const uniq = [];
   const seen = new Set();
   const errors = [];
-  const maxAge = kw ? 400 : 90;   /* 키워드가 있으면 그 주제 기사는 조금 오래돼도 살린다(개인·도서 주제는 기사가 드물다) */
+  const maxAge = kw ? 400 : 90;
   const ladder = Array.from(new Set(tries)).slice(0, 3);
   for (let i = 0; i < ladder.length; i++) {
     const t = ladder[i];
     if (!t.trim()) continue;
-    if (Date.now() > deadline) break;   /* 폰이 기다리다 지치지 않게 — 시간이 다 되면 지금까지 것만 */
-    if (uniq.length >= n * 3) break;
+    if (Date.now() > deadline) break;   /* 폰이 기다리다 지치지 않게 */
     let got = [];
     try { got = await rssQuery(t, Math.max(n, 8)); } catch (e) { errors.push('뉴스 RSS(' + t + '): ' + String((e && e.message) || e).slice(0, 70)); continue; }
     for (const x of got) {
@@ -173,41 +162,66 @@ async function newsSearch(cat, q, n, budgetMs) {
       if (seen.has(key) || seen.has(x.url)) continue;
       seen.add(key); seen.add(x.url);
       if (x.ageDays != null && x.ageDays > maxAge) continue;
-      x._r = i;                                   /* 어떤 검색어에서 나왔는지 — 문맥 검색(0)이 먼저 */
+      x._r = i;
       uniq.push(x);
     }
   }
-  /* 구글이 모자라면 다음 뉴스로 채운다 */
-  if (uniq.length < n) {
-    for (const t of ladder.slice(0, 2)) {
-      if (Date.now() > deadline + 8000) break;
-      if (uniq.length >= n) break;
-      let got = [];
-      try { got = await daumNewsQuery(t, Math.max(n, 8)); } catch (e) { errors.push('다음 뉴스(' + t + '): ' + String((e && e.message) || e).slice(0, 60)); continue; }
-      const gate = (x) => {
-        const t = x.title || '';
-        if (kw && t.includes(kw)) return true;                  /* 키워드가 제목에 있으면 통과 */
-        return (c.require || []).some((w) => t.includes(w));    /* 아니면 카테고리 관련 단어가 있어야 */
-      };
-      for (const x of got) {
-        const key = x.title.replace(/\s/g, '').slice(0, 40);
-        if (seen.has(key) || seen.has(x.url)) continue;
-        seen.add(key); seen.add(x.url);
-        if (x.ageDays != null && x.ageDays > maxAge) continue;
-        if (!gate(x)) continue;
-        x._r = 9;
-        uniq.push(x);
-      }
+  return { items: uniq, errors };
+}
+
+/* 다음(Daum) 뉴스 — 구글이 막혀도 실측 기사를 확보하는 보완 경로. 카테고리 관련 단어로 거른다. */
+async function daumNews(cat, q, n) {
+  const c = CATS[cat] || CATS.economy;
+  const kw = String(q || '').trim();
+  const tries = kw ? [kw + ' ' + c.ctx, kw] : (c.news || []).slice(0, 2);
+  const out = [];
+  const seen = new Set();
+  const errors = [];
+  const maxAge = kw ? 400 : 90;
+  const gate = (x) => {
+    const t = x.title || '';
+    if (kw && t.includes(kw)) return true;
+    return (c.require || []).some((w) => t.includes(w));
+  };
+  for (const t of tries) {
+    if (!t || !t.trim() || out.length >= n) continue;
+    let got = [];
+    try { got = await daumNewsQuery(t, n); } catch (e) { errors.push('다음 뉴스(' + t + '): ' + String((e && e.message) || e).slice(0, 60)); continue; }
+    for (const x of got) {
+      const key = x.title.replace(/\s/g, '').slice(0, 40);
+      if (seen.has(key) || seen.has(x.url)) continue;
+      seen.add(key); seen.add(x.url);
+      if (x.ageDays != null && x.ageDays > maxAge) continue;
+      if (!gate(x)) continue;
+      x._r = 9;
+      out.push(x);
     }
   }
-  /* ① 제목에 키워드가 있는 기사 ② 카테고리 문맥 검색 결과 ③ 최신순 */
-  uniq.sort((a, b) => {
+  return { items: out, errors };
+}
+
+async function newsSearch(cat, q, n, budgetMs) {
+  const t0 = Date.now();
+  const [gr, dr] = await Promise.all([
+    googleNews(cat, q, n, t0 + (budgetMs || 12000)),
+    daumNews(cat, q, Math.max(n, 5)).catch(() => ({ items: [], errors: [] })),
+  ]);
+  const kw = String(q || '').trim();
+  const seen = new Set();
+  const all = [];
+  for (const x of gr.items.concat(dr.items)) {
+    const key = x.title.replace(/\s/g, '').slice(0, 40);
+    if (seen.has(key) || seen.has(x.url)) continue;
+    seen.add(key); seen.add(x.url);
+    all.push(x);
+  }
+  all.sort((a, b) => {
     const kh = (x) => (kw && x.title.includes(kw) ? 1 : 0);
     if (kh(b) !== kh(a)) return kh(b) - kh(a);
     if ((a._r || 0) !== (b._r || 0)) return (a._r || 0) - (b._r || 0);
     return (b._ts || 0) - (a._ts || 0);
   });
-  return { items: uniq.slice(0, Math.max(n * 2, n)), errors };
+  return { items: all.slice(0, n), errors: gr.errors.concat(dr.errors) };
 }
 
 /* ── 네이버 블로그 검색 ─────────────────────────────────────── */
@@ -302,6 +316,7 @@ export default {
       const out = { ok: true, probe: 'v1' };
       try { out.rss = (await rssQuery('경제', 2)).length; } catch (e) { out.rss = 'ERR ' + String((e && e.message) || e).slice(0, 60); }
       try { out.blog = (await blogQuery('재테크', 2)).length; } catch (e) { out.blog = 'ERR ' + String((e && e.message) || e).slice(0, 60); }
+      try { out.daum = (await daumNewsQuery('만쥬 주식', 5)).length; } catch (e) { out.daum = 'ERR ' + String((e && e.message) || e).slice(0, 60); }
       out.elapsedMs = Date.now() - t0;
       return new Response(JSON.stringify(out), { headers: { ...CORS, ...JSON_HEAD } });
     }
