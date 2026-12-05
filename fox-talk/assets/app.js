@@ -2121,6 +2121,13 @@
   }
   function switchView(name) {
     if (name === 'talk' && S.session && !S.session.msgs.length) S.session = null;
+    /* 진행 중인 모의시험을 두고 다른 탭으로 가면 그 회차는 끝난 것으로 본다 —
+       타이머·마이크를 끄지 않으면 다른 탭에서도 마이크가 살아 있고 언어 전환도 막힌다. */
+    if (name !== 'exam' && S.exam && S.exam.phase === 'run') {
+      examStopAnswer();
+      stopSpeak();
+      S.exam = null;
+    }
     S.view = name;
     render();
   }
