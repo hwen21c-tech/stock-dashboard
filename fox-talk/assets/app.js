@@ -427,7 +427,7 @@
         pick = {
           t: turn.ai[S.lang], kr: turn.ai.kr,
           r: S.lang === 'ja' ? turn.ai.jaR : '',
-          h: (turn.say || []).map(function (x, xi) { return [x[S.lang === 'en' ? 0 : 1], x[2], x[3] || (xi === 0 ? 'b' : 'm')]; })
+          h: (turn.say || []).map(function (x) { return [x[S.lang === 'en' ? 0 : 1], x[2], x[3] || '']; })
         };
       }
       s.scriptIdx = (s.scriptIdx || 0) + 1;
@@ -514,7 +514,7 @@
         t: it[S.lang] || it.en || '', kr: it.kr || '',
         r: S.lang === 'ja' ? (it.jaR || '') : '',
         k: it.k || [],
-        h: (it.h || []).map(function (x, xi) { return [x[S.lang === 'en' ? 0 : 1], x[2], x[3] || (xi === 0 ? 'b' : 'm')]; })
+        h: (it.h || []).map(function (x) { return [x[S.lang === 'en' ? 0 : 1], x[2], x[3] || '']; })
       };
     }).filter(function (x) { return x.t; });
   }
@@ -784,6 +784,7 @@
     if (h && (h.lvl === 'b' || h.lvl === 'm')) return h.lvl;
     var t = String((h && h.text) || '');
     if (/[가-힣]/.test(t)) return t.length <= 18 ? 'b' : 'm';
+    if (/[\u3040-\u30ff]/.test(t)) return t.length <= 12 ? 'b' : 'm';
     var words = t.trim().split(/\s+/).filter(Boolean).length;
     return words <= 5 ? 'b' : 'm';
   }
