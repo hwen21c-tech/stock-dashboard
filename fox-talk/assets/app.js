@@ -1505,7 +1505,6 @@
 
   function practice(text, reading, lang, onResult) {
     if (!SR) { toast('따라 말하기는 크롬 마이크에서 동작해요.', 'err'); return; }
-    toast('🎤 듣고 있어요. 또박또박 말해 보세요.');
     startRecognition(function (heard) {
       var sim = similarity(heard, text, reading, lang);
       var pct = Math.round(sim * 100);
@@ -1686,7 +1685,13 @@
         var sc = document.getElementById('score-' + idx);
         if (sc) { sc.innerHTML = scoreInner(res); sc.classList.add('show'); }
         if (card && res.pct >= 45) card.classList.add('done');
-        if (res.pct >= 45) confetti(el, 8);
+        if (res.pct >= 45) {
+          var steps = document.querySelectorAll('.steps .step');
+          if (steps[1]) steps[1].classList.add('on');
+          var doneN = Object.keys(S.study.practiced).filter(function (k) { return S.study.practiced[k]; }).length;
+          if (doneN >= 3 && steps[2]) steps[2].classList.add('on');
+          confetti(el, 8);
+        }
         toast(res.pct >= 80 ? '🤩 ' + res.pct + '% · 완벽해요!' : res.pct >= 55 ? '😄 ' + res.pct + '% · 좋아요!' : '💪 ' + res.pct + '% · 한 번 더!', res.pct >= 55 ? 'ok' : '');
       });
       return;
