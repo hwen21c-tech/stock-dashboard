@@ -2328,6 +2328,9 @@
     if (act === 'toggle-reading') {
       S.settings.showReading = !S.settings.showReading; saveSettings();
       document.body.classList.toggle('hide-reading', !S.settings.showReading);
+      document.querySelectorAll('[data-act="toggle-reading"]').forEach(function (b) {
+        if (/발음/.test(b.textContent)) b.textContent = '발음 ' + (S.settings.showReading ? 'ON' : 'OFF');
+      });
       if (S.view === 'talk' && S.session) rebuildChat(); else render();
       toast('발음 표기 ' + (S.settings.showReading ? 'ON' : 'OFF'));
       return;
