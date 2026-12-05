@@ -337,6 +337,98 @@
     '<path d="M420 70 q40 20 60 60" stroke="#FFF6EA" stroke-width="2" opacity=".4" stroke-dasharray="6 8"/>'
   );
 
+  /* ---------------- 병원 · 약국 ---------------- */
+  S.clinic = scene('clinic', '약국 카운터에서 증상을 말하는 장면',
+    '<rect width="800" height="300" fill="#F4F0E6"/>' +
+    '<rect y="206" width="800" height="94" fill="#E3DAC8"/>' +
+    '<g><rect x="40" y="30" width="330" height="150" rx="10" fill="#FFFDF7" stroke="#E7DCC9" stroke-width="4"/>' +
+      '<g fill="#9C3A46" opacity=".85"><rect x="56" y="48" width="298" height="8" rx="4"/></g>' +
+      [0,1,2].map(function (r) { return [0,1,2,3,4,5,6].map(function (c) {
+        var x = 62 + c * 42, y = 70 + r * 34;
+        return '<g transform="translate(' + x + ' ' + y + ')"><rect x="0" y="0" width="22" height="26" rx="4" fill="' + ['#D8E4DA','#F3DFC9','#E5D9E8','#F6E7CF'][(r + c) % 4] + '"/><rect x="3" y="4" width="16" height="7" rx="2" fill="#FFFDF7" opacity=".85"/></g>';
+      }).join(''); }).join('') + '</g>' +
+    '<g transform="translate(560 96)"><rect x="-34" y="-34" width="68" height="68" rx="14" fill="#FFFDF7" stroke="#7B2433" stroke-width="4"/><path d="M-12 0 h24 M0 -12 v24" stroke="#7B2433" stroke-width="9" stroke-linecap="round"/></g>' +
+    '<g><rect x="420" y="150" width="330" height="58" rx="12" fill="#7B2433"/><rect x="420" y="150" width="330" height="11" rx="6" fill="#9C3A46"/></g>' +
+    globals.person(660, 206, 1.05, { shirt: '#FFFDF7', style: 'bun', arm: 'down' }) +
+    '<g transform="translate(470 148)"><rect x="-40" y="-26" width="80" height="26" rx="6" fill="#FFF6EA"/><rect x="-32" y="-20" width="34" height="4" rx="2" fill="#7B2433" opacity=".5"/><rect x="-32" y="-12" width="54" height="4" rx="2" fill="#7B2433" opacity=".32"/></g>' +
+    globals.fox(300, 262, 1.02) +
+    '<g transform="translate(200 250)">' + globals.plant(0, 0, 1.0, '#7E9B6B') + '</g>' +
+    '<g opacity=".5"><rect x="600" y="26" width="140" height="8" rx="4" fill="#FFFDF7"/></g>'
+  );
+
+  /* ---------------- 택시 · 지하철 ---------------- */
+  S.taxi = scene('taxi', '택시를 타고 목적지를 말하는 장면',
+    '<rect width="800" height="300" fill="#F7E7D2"/>' + city(300, .12) +
+    '<rect y="214" width="800" height="86" fill="#CFB79B"/>' +
+    '<g stroke="#F6E7CF" stroke-width="5" opacity=".8"><path d="M0 258 h800" stroke-dasharray="44 34"/></g>' +
+    '<g transform="translate(120 40)"><rect x="0" y="0" width="150" height="26" rx="6" fill="#7B2433"/><rect x="12" y="7" width="90" height="5" rx="2.5" fill="#FFF6EA" opacity=".7"/></g>' +
+    '<g transform="translate(250 150)">' +
+      '<path d="M-120 40 h240 q16 0 16 -16 v-24 q0 -14 -16 -18 l-40 -22 h-124 q-14 0 -18 14 l-16 26 q-6 10 -6 20 v4 q0 16 14 16z" fill="#E8C24E"/>' +
+      '<path d="M-96 -34 h56 v26 h-70z" fill="#E7F1EE" opacity=".9"/>' +
+      '<path d="M-32 -34 h52 v26 h-52z" fill="#E7F1EE" opacity=".9"/>' +
+      '<rect x="-118" y="-2" width="228" height="10" rx="5" fill="#D9B13E" opacity=".8"/>' +
+      '<circle cx="-74" cy="42" r="17" fill="#3A2A25"/><circle cx="-74" cy="42" r="7" fill="#E8CDAE"/>' +
+      '<circle cx="76" cy="42" r="17" fill="#3A2A25"/><circle cx="76" cy="42" r="7" fill="#E8CDAE"/>' +
+    '</g>' +
+    '<g transform="translate(120 190)"><rect x="-4" y="-30" width="26" height="20" rx="4" fill="#FFFDF7"/><rect x="0" y="-26" width="18" height="4" rx="2" fill="#7B2433"/></g>' +
+    globals.person(148, 214, 1.0, { shirt: '#4E5B6E', style: 'short', arm: 'point' }) +
+    '<g transform="translate(560 60)"><rect x="0" y="0" width="200" height="120" rx="10" fill="#7B2433"/><rect x="14" y="16" width="172" height="8" rx="4" fill="#FFF6EA" opacity=".55"/><g fill="#FFF6EA" opacity=".35"><rect x="14" y="36" width="70" height="66" rx="6"/><rect x="96" y="36" width="90" height="30" rx="6"/><rect x="96" y="72" width="90" height="30" rx="6"/></g></g>' +
+    globals.fox(680, 268, 1.05, { flip: true }) +
+    '<g opacity=".35" fill="#7B2433"><rect x="330" y="286" width="60" height="6" rx="3"/></g>'
+  );
+
+  /* ---------------- 전화 통화 ---------------- */
+  S.phonecall = scene('phonecall', '전화로 예약을 바꾸는 장면',
+    '<rect width="800" height="300" fill="#F3E8DA"/>' +
+    '<rect y="210" width="800" height="90" fill="#E0C7A8"/>' +
+    '<g><rect x="60" y="36" width="250" height="150" rx="10" fill="#FBEFD9" stroke="#FFFDF7" stroke-width="6"/><rect x="76" y="140" width="90" height="36" rx="6" fill="#B9754A"/><rect x="176" y="140" width="118" height="36" rx="6" fill="#8C4A2A"/><g opacity=".3" fill="#7B2433"><rect x="80" y="54" width="60" height="46" rx="3"/><rect x="170" y="50" width="50" height="52" rx="3"/></g></g>' +
+    '<g><rect x="430" y="150" width="300" height="60" rx="12" fill="#B9754A"/><rect x="430" y="150" width="300" height="10" rx="5" fill="#C98A5A"/><rect x="452" y="186" width="8" height="28" rx="4" fill="#8C4A2A"/><rect x="700" y="186" width="8" height="28" rx="4" fill="#8C4A2A"/></g>' +
+    '<g transform="translate(470 132)">' + globals.cup(0, 0, 1.0, true) + '</g>' +
+    '<g transform="translate(600 120)"><rect x="-16" y="-30" width="32" height="56" rx="8" fill="#4E5B6E"/><rect x="-11" y="-24" width="22" height="40" rx="3" fill="#E7F1EE"/><circle cx="0" cy="20" r="3" fill="#E7F1EE"/></g>' +
+    globals.person(660, 210, 1.12, { shirt: '#6E8B8A', style: 'bob', arm: 'point' }) +
+    '<g stroke="#7B2433" stroke-width="2" fill="none" opacity=".35"><path d="M596 96 q-20 -22 0 -40"/><path d="M616 96 q-20 -22 0 -40"/></g>' +
+    globals.fox(330, 264, 1.05) +
+    '<g transform="translate(120 250)">' + globals.plant(0, 0, 1.05, '#7E9B6B') + '</g>' +
+    '<g opacity=".5"><rect x="430" y="28" width="130" height="8" rx="4" fill="#FFFDF7"/></g>'
+  );
+
+  /* ---------------- 공원 · 가족 나들이 ---------------- */
+  S.park = scene('park', '공원에서 아이들과 나들이하는 장면',
+    '<rect width="800" height="300" fill="#EAF3EC"/>' +
+    '<circle cx="690" cy="54" r="30" fill="#FFE7B8" opacity=".9"/>' +
+    '<g opacity=".55" fill="#FFFFFF"><ellipse cx="120" cy="52" rx="48" ry="16"/><ellipse cx="158" cy="44" rx="30" ry="13"/></g>' +
+    '<rect y="196" width="800" height="104" fill="#CFDFC4"/>' +
+    '<path d="M0 196 q120 -22 260 0 q140 22 300 -4 q120 -20 240 0 v8 H0z" fill="#BFD4B4"/>' +
+    '<g>' + [0,1,2].map(function (i) {
+      var x = 90 + i * 250, y = 196 - i * 4;
+      return '<g transform="translate(' + x + ' ' + y + ')"><rect x="-6" y="-46" width="12" height="46" rx="5" fill="#8C6A4A"/><circle cx="0" cy="-66" r="30" fill="#7E9B6B"/><circle cx="-20" cy="-54" r="20" fill="#8FAE79"/><circle cx="22" cy="-56" r="22" fill="#8FAE79"/></g>';
+    }).join('') + '</g>' +
+    '<g transform="translate(360 214)"><rect x="0" y="-10" width="120" height="12" rx="5" fill="#B9754A"/><rect x="6" y="2" width="8" height="22" rx="3" fill="#8C4A2A"/><rect x="106" y="2" width="8" height="22" rx="3" fill="#8C4A2A"/><rect x="4" y="-40" width="112" height="8" rx="4" fill="#B9754A"/></g>' +
+    '<g transform="translate(300 300)">' + globals.person(0, 0, 1.02, { shirt: '#7B2433', style: 'short', arm: 'wave' }) + '</g>' +
+    '<g transform="translate(410 300)">' + globals.person(0, 0, .62, { shirt: '#E0A85C', style: 'bob', arm: 'wave' }) + '</g>' +
+    '<g transform="translate(470 300)">' + globals.person(0, 0, .54, { shirt: '#6E8B8A', style: 'short' }) + '</g>' +
+    '<g transform="translate(650 300)">' + globals.person(0, 0, 1.0, { shirt: '#6E8B8A', style: 'bob' }) + '</g>' +
+    '<g transform="translate(600 250)"><circle cx="0" cy="0" r="12" fill="#FFFDF7" stroke="#E0A85C" stroke-width="3"/><path d="M0 -12 q10 -12 20 -6" stroke="#E0A85C" stroke-width="2" fill="none"/></g>' +
+    globals.fox(200, 288, 1.0) +
+    '<g opacity=".55"><circle cx="180" cy="250" r="7" fill="#F6C9C9"/><circle cx="700" cy="262" r="5" fill="#F6D9A8"/><circle cx="540" cy="272" r="4" fill="#E7C7E0"/></g>'
+  );
+
+  /* ---------------- 분실 · 안내소 ---------------- */
+  S.lost = scene('lost', '역 안내소에서 물건을 찾는 장면',
+    '<rect width="800" height="300" fill="#EDF1F2"/>' +
+    '<rect y="204" width="800" height="96" fill="#DCD3C4"/>' +
+    '<g><rect x="30" y="30" width="270" height="150" rx="10" fill="#E3EDEF" stroke="#FFFDF7" stroke-width="6"/><g stroke="#FFFDF7" stroke-width="4"><path d="M120 30 v150"/><path d="M210 30 v150"/></g></g>' +
+    '<g transform="translate(400 60)"><rect x="-90" y="-22" width="180" height="44" rx="10" fill="#7B2433"/><text x="0" y="7" font-size="22" text-anchor="middle" fill="#FFF6EA" font-family="sans-serif" font-weight="700">INFORMATION</text></g>' +
+    '<g transform="translate(400 110)"><rect x="-70" y="-14" width="140" height="28" rx="8" fill="#4E5B6E"/><text x="0" y="6" font-size="15" text-anchor="middle" fill="#FFF6EA" font-family="sans-serif">LOST &amp; FOUND</text></g>' +
+    '<g><rect x="470" y="150" width="300" height="58" rx="12" fill="#4E5B6E"/><rect x="470" y="150" width="300" height="11" rx="6" fill="#5F7184"/></g>' +
+    globals.person(700, 204, 1.1, { shirt: '#8C3A46', style: 'short', arm: 'down' }) +
+    '<g transform="translate(520 146)"><rect x="-34" y="-24" width="68" height="24" rx="5" fill="#FFFDF7"/><rect x="-26" y="-18" width="26" height="4" rx="2" fill="#4E5B6E" opacity=".5"/><rect x="-26" y="-11" width="44" height="4" rx="2" fill="#4E5B6E" opacity=".3"/></g>' +
+    globals.person(300, 204, 1.06, { shirt: '#C4703F', style: 'short', arm: 'point' }) +
+    globals.fox(390, 262, 1.02, { flip: true }) +
+    '<g transform="translate(150 262)"><rect x="-26" y="-22" width="52" height="34" rx="8" fill="#8C4A2A"/><path d="M-12 -22 v-8 q0 -6 6 -6 h12 q6 0 6 6 v8" stroke="#8C4A2A" stroke-width="4" fill="none"/><rect x="-4" y="-30" width="8" height="8" rx="2" fill="#7B2433"/></g>' +
+    '<g opacity=".45" fill="#7B2433"><rect x="620" y="26" width="120" height="8" rx="4"/></g>'
+  );
+
   /* ---------------- 자유 회화 ---------------- */
   S.free = scene('free', '아늑한 거실에서 자유 회화 장면',
     '<rect width="800" height="300" fill="#F9E7D2"/>' +

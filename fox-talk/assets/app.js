@@ -16,7 +16,7 @@
     lang: 'en',
     view: 'talk',
     session: null,
-    study: { topicId: null, practiced: {}, score: {} },
+    study: { topicId: null, mode: '', uCat: 0, bundleId: null, practiced: {}, score: {}, quiz: null, cur: null },
     kids: { cat: 0, idx: 0 },
     notesFilter: 'all',
     exam: null,
@@ -55,7 +55,7 @@
   function tutorName() { return S.lang === 'en' ? 'Emma' : 'みか'; }
   function ttsLang() { return S.lang === 'ja' ? 'ja-JP' : 'en-US'; }
   function voiceKey() { return S.lang === 'ja' ? 'voiceJa' : 'voiceEn'; }
-  function catOf(id) { return ({ business: '비즈니스' }[id]) || (['smalltalk', 'stock', 'free'].indexOf(id) >= 0 ? '일상' : '여행'); }
+  function catOf(id) { return ({ business: '비즈니스', meeting: '비즈니스', battery: '비즈니스', phonecall: '비즈니스' }[id]) || (['smalltalk', 'stock', 'free', 'hobby', 'family'].indexOf(id) >= 0 ? '일상' : '여행'); }
   function sceneOf(id) { return SC[id] || SC.free; }
 
   function toast(msg, kind) {
@@ -427,18 +427,23 @@
         pick = {
           t: turn.ai[S.lang], kr: turn.ai.kr,
           r: S.lang === 'ja' ? turn.ai.jaR : '',
-          h: (turn.say || []).map(function (x) { return [x[S.lang === 'en' ? 0 : 1], x[2]]; })
+          h: (turn.say || []).map(function (x, xi) { return [x[S.lang === 'en' ? 0 : 1], x[2], x[3] || (xi === 0 ? 'b' : 'm')]; })
         };
       }
       s.scriptIdx = (s.scriptIdx || 0) + 1;
     }
-    /* ② 스크립트가 끝났거나 없으면 — 키워드 반응 + 아직 안 쓴 질문 */
+    /* ② 주제 전용 이어가기 풀 — 스크립트 뒤에도 그 상황에 맞는 대사가 이어진다 */
+    if (!pick) {
+      var mp = topicMorePool(topic);
+      if (mp && mp.length) pick = pickDemo(mp, userText, rolePlay ? 2 : 0);
+    }
+    /* ③ 그래도 없으면 — 키워드 반응 + 아직 안 쓴 질문 */
     if (!pick) pick = rolePlay ? demoPickScene(userText) : demoPickTurn(userText);
     if (!pick) return null;
     out.reply = pick.t;
     out.reply_kr = pick.kr || '';
     out.reply_reading = pick.r || '';
-    out.hints = (pick.h || []).map(function (x) { return { text: x[0], korean: x[1] }; });
+    out.hints = (pick.h || []).map(function (x) { return { text: x[0], korean: x[1], lvl: x[2] || '' }; });
     out.coach = demoCoach(userText, topic);
     return out;
   }
@@ -501,6 +506,18 @@
     var p = demoPool();
     return pickDemo(p.scene, userText, 0) || demoPickTurn(userText);
   }
+  /* 주제별 이어가기 풀(more)을 지금 학습 언어에 맞춰 데모 엔진 형태로 바꾼다 */
+  function topicMorePool(topic) {
+    if (!topic || !topic.more || !topic.more.length) return null;
+    return topic.more.map(function (it) {
+      return {
+        t: it[S.lang] || it.en || '', kr: it.kr || '',
+        r: S.lang === 'ja' ? (it.jaR || '') : '',
+        k: it.k || [],
+        h: (it.h || []).map(function (x, xi) { return [x[S.lang === 'en' ? 0 : 1], x[2], x[3] || (xi === 0 ? 'b' : 'm')]; })
+      };
+    }).filter(function (x) { return x.t; });
+  }
   function demoCoach(userText, topic) {
     if (!/[가-힣]/.test(userText || '')) return null;
     var pc = bestPatternCoach(userText, topic) || bestPatternCoachGlobal(userText);
@@ -552,7 +569,7 @@
       return '<button class="topic-card" type="button" data-act="start-topic" data-id="' + t.id + '">' +
         '<span class="thumb">' + sceneOf(t.scene) + '</span><span class="shade"></span>' +
         '<span class="tc-go">→</span>' +
-        '<span class="tc-body"><span class="tc-kicker">' + catOf(t.id) + '</span><b>' + esc(t.name) + '</b><i>' + esc(t.sub) + '</i></span>' +
+        '<span class="tc-body"><span class="tc-kicker">' + (t.group || catOf(t.id)) + '</span><b>' + esc(t.name) + '</b><i>' + esc(t.sub) + '</i></span>' +
         '</button>';
     }).join('');
   }
@@ -758,8 +775,17 @@
     if (!hints || !hints.length) { box.innerHTML = ''; return; }
     box.innerHTML = '<div class="lbl"><span>💬 이렇게 답해 볼까요?</span><span>탭하면 읽어줘요</span></div>' +
       '<div class="chips">' + hints.map(function (h) {
-        return '<button class="chip" type="button" data-act="chip" data-text="' + esc(h.text) + '"><b>' + esc(h.text) + '</b><i>' + esc(h.korean || '') + '</i></button>';
+        var lvl = hintLevel(h);
+        return '<button class="chip" type="button" data-act="chip" data-text="' + esc(h.text) + '"><b><em class="hlv ' + lvl + '">' + (lvl === 'b' ? '초급' : '중급') + '</em>' + esc(h.text) + '</b><i>' + esc(h.korean || '') + '</i></button>';
       }).join('') + '</div>';
+  }
+  /* 답변 칩 난이도 — 콘텐츠에 표시가 없으면 길이·단어 수로 초급/중급을 나눈다 */
+  function hintLevel(h) {
+    if (h && (h.lvl === 'b' || h.lvl === 'm')) return h.lvl;
+    var t = String((h && h.text) || '');
+    if (/[가-힣]/.test(t)) return t.length <= 18 ? 'b' : 'm';
+    var words = t.trim().split(/\s+/).filter(Boolean).length;
+    return words <= 5 ? 'b' : 'm';
   }
 
   function coachCardFor(m) { return m.coach ? coachCard(m.coach, m.i) : ''; }
@@ -940,22 +966,31 @@
   }
 
   /* ================= render: study ================= */
-  function renderStudy() {
-    if (!S.study.topicId) {
-      return '<div class="wrap">' +
-        '<div class="kids-hero" style="background:linear-gradient(150deg,#FFF6E9,#FDEDE6)">' +
-          '<span class="kh-emo">📚</span><h2>3단계로 익히는 실전 표현</h2>' +
-          '<p>① 그림으로 상황 보기 → ② 마이크로 따라 말하기 → ③ 그 주제로 실제 대화. 주제를 고르면 6개 핵심 패턴부터 시작해요.</p>' +
-        '</div>' +
-        '<div class="steps" style="margin-top:12px;border-radius:14px;background:var(--card);border:1px solid var(--line)">' +
-          '<div class="step on"><b>1</b><span>핵심 패턴 보기</span></div>' +
-          '<div class="step"><b>2</b><span>따라 말하기</span></div>' +
-          '<div class="step"><b>3</b><span>실전 대화</span></div>' +
-        '</div>' +
-        '<div class="h-title"><div><h2>어떤 상황을 공부할까요?</h2><p>표현을 익힌 뒤 바로 롤플레이로 이어져요</p></div></div>' +
-        '<div class="topic-grid">' + topicCards(D.topics) .replace(/data-act="start-topic"/g, 'data-act="study-topic"') + '</div>' +
-      '</div>';
+  function studyData() { return window.FT_STUDY || { universal: [], bundles: [] }; }
+  function bundleById(id) {
+    var b = studyData().bundles || [];
+    for (var i = 0; i < b.length; i++) if (b[i].id === id) return b[i];
+    return null;
+  }
+  /* 모든 공부 문장을 한데 모은 풀 — 1초 퀴즈가 이 풀에서 문제를 만든다 */
+  function studyPool() {
+    var out = [], seen = {};
+    function add(it) {
+      if (!it || !it.en || !it.ja || !it.kr) return;
+      var key = it.en + '|' + it.ja;
+      if (seen[key]) return;
+      seen[key] = 1; out.push(it);
     }
+    (studyData().universal || []).forEach(function (c) { (c.items || []).forEach(add); });
+    (studyData().bundles || []).forEach(function (b) { (b.items || []).forEach(add); });
+    D.topics.forEach(function (t) { (t.patterns || []).forEach(add); });
+    return out;
+  }
+  function renderStudy() {
+    if (S.study.mode === 'quiz' && S.study.quiz) return renderQuiz();
+    if (S.study.mode === 'pattern') return renderPhraseList('pattern');
+    if (S.study.mode === 'bundle') return renderPhraseList('bundle');
+    if (!S.study.topicId) return renderStudyHome();
     var t = topicById(S.study.topicId);
     var doneCount = Object.keys(S.study.practiced).filter(function (k) { return S.study.practiced[k]; }).length;
     var cards = t.patterns.map(function (p, i) {
@@ -1008,6 +1043,173 @@
       '</div>' +
     '</div>';
   }
+  function renderStudyHome() {
+    var ST = studyData();
+    var uniN = 0; (ST.universal || []).forEach(function (c) { uniN += (c.items || []).length; });
+    var bunN = 0; (ST.bundles || []).forEach(function (b) { bunN += (b.items || []).length; });
+    return '<div class="wrap">' +
+      '<div class="kids-hero" style="background:linear-gradient(150deg,#FFF6E9,#FDEDE6)">' +
+        '<span class="kh-emo">📚</span><h2>3단계로 익히는 실전 표현</h2>' +
+        '<p>① 그림으로 상황 보기 → ② 마이크로 따라 말하기 → ③ 그 주제로 실제 대화.<br/>만능 패턴 ' + uniN + '개 · 상황별 뭉치 ' + bunN + '개 · 1초 퀴즈까지 한곳에서.</p>' +
+      '</div>' +
+      '<div class="steps" style="margin-top:12px;border-radius:14px;background:var(--card);border:1px solid var(--line)">' +
+        '<div class="step on"><b>1</b><span>핵심 패턴 보기</span></div>' +
+        '<div class="step"><b>2</b><span>따라 말하기</span></div>' +
+        '<div class="step"><b>3</b><span>실전 대화</span></div>' +
+      '</div>' +
+
+      '<div class="study-modes">' +
+        '<button class="sm-card" type="button" data-act="study-pattern">' +
+          '<span class="sm-ic">🧩</span><b>만능 패턴 ' + uniN + '</b><i>어디서나 쓰는 40가지 뼈대 문장</i>' +
+          '<span class="sm-go">열기 →</span></button>' +
+        '<button class="sm-card" type="button" data-act="study-bundle">' +
+          '<span class="sm-ic">🧳</span><b>상황별 뭉치 ' + bunN + '</b><i>여행 · 비즈니스 · 일상 · 감정 · 응급</i>' +
+          '<span class="sm-go">열기 →</span></button>' +
+        '<button class="sm-card quiz" type="button" data-act="quiz-start">' +
+          '<span class="sm-ic">⚡</span><b>1초 퀴즈</b><i>10문항 · 뜻↔표현 바로 고르기</i>' +
+          '<span class="sm-go">시작 →</span></button>' +
+        '<button class="sm-card" type="button" data-act="study-topics">' +
+          '<span class="sm-ic">🗺️</span><b>주제별 회화</b><i>' + D.topics.length + '개 상황으로 롤플레이까지</i>' +
+          '<span class="sm-go">보기 →</span></button>' +
+      '</div>' +
+
+      '<div class="h-title"><div><h2>만능 패턴 미리보기</h2><p>상황이 바뀌어도 그대로 쓰는 문장</p></div>' +
+        '<button class="link-btn" type="button" data-act="study-pattern">전체 →</button></div>' +
+      '<div class="phrase-mini">' + (((studyData().universal || [])[0] || {}).items || []).slice(0, 3).map(function (it) {
+        var txt = S.lang === 'en' ? it.en : it.ja;
+        return '<button class="pmini" type="button" data-act="say" data-t="' + esc(txt) + '">' +
+          '<b>' + esc(txt) + '</b><i>' + esc(it.kr) + '</i><span>🔊</span></button>';
+      }).join('') + '</div>' +
+
+      '<div class="h-title"><div><h2>어떤 상황을 공부할까요?</h2><p>표현을 익힌 뒤 바로 롤플레이로 이어져요</p></div></div>' +
+      '<div class="topic-grid">' + topicCards(D.topics) .replace(/data-act="start-topic"/g, 'data-act="study-topic"') + '</div>' +
+    '</div>';
+  }
+
+  /* ---------- 문장 목록(만능 패턴 · 상황별 뭉치) ---------- */
+  function renderPhraseList(kind) {
+    var ST = studyData();
+    var cats = kind === 'bundle' ? (ST.bundles || []) : (ST.universal || []);
+    if (!cats.length) return renderStudyHome();
+    var idx = 0;
+    if (kind === 'bundle') {
+      if (S.study.bundleId == null) S.study.bundleId = cats[0].id;
+      for (var b = 0; b < cats.length; b++) if (cats[b].id === S.study.bundleId) idx = b;
+    } else {
+      idx = Math.min(S.study.uCat || 0, cats.length - 1);
+      S.study.uCat = idx;
+    }
+    var cat = cats[idx];
+    var list = cat.items || [];
+    S.study.cur = list;
+    var rows = list.map(function (it, i) {
+      var txt = S.lang === 'en' ? it.en : it.ja;
+      var rd = S.lang === 'ja' ? it.jaR : '';
+      return '<article class="phr" data-p="' + i + '">' +
+        '<div class="phr-head"><span class="phr-no">' + (i + 1) + '</span>' +
+          '<div class="phr-txt"><b class="' + (S.lang === 'ja' ? 'ja' : 'en') + '">' + esc(txt) + '</b>' +
+          (rd && S.settings.showReading ? '<span class="reading">' + esc(rd) + '</span>' : '') +
+          '<i>' + esc(it.kr) + '</i></div></div>' +
+        '<div class="phr-acts">' +
+          '<button type="button" data-act="phr-play" data-i="' + i + '">🔊 듣기</button>' +
+          '<button type="button" data-act="phr-mic" data-i="' + i + '">🎤 따라 말하기</button>' +
+          '<button type="button" data-act="phr-save" data-i="' + i + '">⭐ 저장</button>' +
+        '</div>' +
+        '<div class="score" id="phrscore-' + i + '"></div>' +
+      '</article>';
+    }).join('');
+    var tabs = cats.map(function (c, i) {
+      return '<button class="kid-cat' + (i === idx ? ' on' : '') + '" type="button" data-act="' + (kind === 'bundle' ? 'bundle-pick' : 'uni-cat') + '" data-id="' + c.id + '" data-i="' + i + '"><span>' + (c.emoji || '🧩') + '</span>' + esc(c.name) + '</button>';
+    }).join('');
+    return '<div class="wrap">' +
+      '<div class="study-head">' +
+        '<div class="sh-row"><button class="link-btn" type="button" data-act="study-home">← 공부 홈</button>' +
+          '<span class="pill">' + (kind === 'bundle' ? '상황별 뭉치' : '만능 패턴') + ' · ' + list.length + '문장</span></div>' +
+        '<h2 class="sh-t">' + (kind === 'bundle' ? '🧳 ' : '🧩 ') + esc(cat.name) + '</h2>' +
+        '<p class="sh-d">' + esc(cat.desc || '') + '</p>' +
+      '</div>' +
+      '<div class="kid-cats">' + tabs + '</div>' +
+      '<div class="phr-list">' + rows + '</div>' +
+      '<div class="big-cta" style="background:linear-gradient(150deg,#F7F0E2,#FBE9E4)">' +
+        '<b>⚡ 1초 퀴즈로 확인하기</b><p>방금 본 문장이 문제로 나와요.</p>' +
+        '<button class="btn primary" type="button" data-act="quiz-start">퀴즈 시작</button></div>' +
+    '</div>';
+  }
+
+  /* ---------- 1초 퀴즈 ---------- */
+  function startQuiz() {
+    var pool = studyPool();
+    if (pool.length < 8) { toast('퀴즈를 만들 문장이 부족해요.'); return; }
+    var picks = shuffle(pool).slice(0, Math.min(10, pool.length));
+    var qs = picks.map(function (p, i) {
+      var others = shuffle(pool.filter(function (x) { return x !== p; })).slice(0, 3);
+      var opts = shuffle([p].concat(others));
+      return { item: p, dir: i % 2 === 0 ? 'kr2t' : 't2kr', options: opts, answer: opts.indexOf(p) };
+    });
+    S.study.mode = 'quiz';
+    S.study.quiz = { qs: qs, idx: 0, right: 0, pick: -1 };
+    render();
+  }
+  function renderQuiz() {
+    var q = S.study.quiz;
+    if (!q) return renderStudyHome();
+    if (q.idx >= q.qs.length) return renderQuizResult();
+    var cur = q.qs[q.idx];
+    var it = cur.item;
+    var askText = cur.dir === 'kr2t' ? it.kr : (S.lang === 'en' ? it.en : it.ja);
+    var askSub = cur.dir === 'kr2t' ? '이 뜻에 맞는 ' + langName() + ' 표현은?' : '이 문장의 뜻은?';
+    var opts = cur.options.map(function (o, i) {
+      var txt = cur.dir === 'kr2t' ? (S.lang === 'en' ? o.en : o.ja) : o.kr;
+      var cls = 'qopt';
+      if (q.pick >= 0) {
+        if (i === cur.answer) cls += ' right';
+        else if (i === q.pick) cls += ' wrong';
+      }
+      return '<button class="' + cls + '" type="button" data-act="quiz-answer" data-i="' + i + '">' + esc(txt) + '</button>';
+    }).join('');
+    var fb = '';
+    if (q.pick >= 0) {
+      var ok = q.pick === cur.answer;
+      fb = '<div class="qfb ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? '⭕ 정답!' : '❌ 아쉬워요') + '</b>' +
+        '<span>' + esc(S.lang === 'en' ? it.en : it.ja) + (S.lang === 'ja' && it.jaR ? ' · ' + esc(it.jaR) : '') + ' — ' + esc(it.kr) + '</span>' +
+        '<button type="button" data-act="quiz-play">🔊 듣기</button></div>';
+    }
+    return '<div class="wrap">' +
+      '<div class="sh-row" style="display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px">' +
+        '<button class="link-btn" type="button" data-act="study-home">← 그만두기</button>' +
+        '<span class="pill">' + (q.idx + 1) + ' / ' + q.qs.length + ' · 정답 ' + q.right + '</span></div>' +
+      '<div class="qbar"><i style="width:' + Math.round((q.idx / q.qs.length) * 100) + '%"></i></div>' +
+      '<div class="qcard">' +
+        '<span class="qsub">' + askSub + '</span>' +
+        '<p class="qask' + (cur.dir === 'kr2t' ? '' : (S.lang === 'ja' ? ' ja' : '')) + '">' + esc(askText) + '</p>' +
+        (cur.dir === 't2kr' && S.lang === 'ja' && it.jaR && S.settings.showReading ? '<p class="reading">' + esc(it.jaR) + '</p>' : '') +
+        '<button class="btn soft" type="button" data-act="quiz-play">🔊 문제 듣기</button>' +
+        '<div class="qopts">' + opts + '</div>' +
+        fb +
+        (q.pick >= 0 ? '<button class="btn primary qnext" type="button" data-act="quiz-next">' + (q.idx + 1 >= q.qs.length ? '결과 보기 →' : '다음 문제 →') + '</button>' : '') +
+      '</div>' +
+    '</div>';
+  }
+  function renderQuizResult() {
+    var q = S.study.quiz;
+    var pct = Math.round((q.right / q.qs.length) * 100);
+    var face = pct >= 90 ? '🤩' : pct >= 70 ? '😄' : pct >= 50 ? '🙂' : '💪';
+    var msg = pct >= 90 ? '거의 다 익혔어요! 이제 실전 대화로 가 볼까요?' : pct >= 70 ? '좋아요. 틀린 문장만 한 번 더 들어 보세요.' : pct >= 50 ? '절반은 잡았어요. 뭉치를 다시 훑어봐요.' : '천천히 가도 괜찮아요. 듣기부터 다시 해 봐요.';
+    return '<div class="wrap">' +
+      '<div class="qresult"><span class="qr-face">' + face + '</span>' +
+        '<b>' + q.right + ' / ' + q.qs.length + ' 정답 · ' + pct + '%</b>' +
+        '<p>' + msg + '</p>' +
+        '<div class="qr-actions"><button class="btn primary" type="button" data-act="quiz-start">한 번 더</button>' +
+        '<button class="btn ghost" type="button" data-act="study-home">공부 홈</button></div></div>' +
+      '<div class="h-title"><div><h2>이번 퀴즈 문장</h2><p>틀린 문장은 🔴로 표시했어요</p></div></div>' +
+      '<div class="phr-list">' + q.qs.map(function (x) {
+        return '<div class="phr"><div class="phr-head"><span class="phr-no">' + (x.rightWas ? '⭕' : '🔴') + '</span>' +
+          '<div class="phr-txt"><b class="' + (S.lang === 'ja' ? 'ja' : 'en') + '">' + esc(S.lang === 'en' ? x.item.en : x.item.ja) + '</b>' +
+          '<i>' + esc(x.item.kr) + '</i></div></div></div>';
+      }).join('') + '</div>' +
+    '</div>';
+  }
+
   function scoreInner(sc) {
     if (!sc) return '';
     var face = sc.pct >= 80 ? '🤩' : sc.pct >= 55 ? '😄' : sc.pct >= 30 ? '🙂' : '💪';
@@ -1035,7 +1237,7 @@
       }).join('') + '</div>' +
       '<div class="kid-stage" id="kidStage">' +
         '<div class="kid-progress">' + cat.name + ' · ' + (S.kids.idx + 1) + ' / ' + cat.items.length + '</div>' +
-        '<div class="kid-art-wrap">' + (ART.kids[item.id] || ART.kids.happy) + '</div>' +
+        '<div class="kid-art-wrap">' + (ART.kids[item.id] || (item.em && ART.emo ? ART.emo(item.em, S.kids.idx) : ART.kids.happy)) + '</div>' +
         '<div class="kid-sentence' + (S.lang === 'ja' ? ' ja' : '') + '">' + esc(txt) + '</div>' +
         (rd && S.settings.showReading ? '<p class="kid-reading">' + esc(rd) + '</p>' : '') +
         '<p class="kid-kr">' + esc(item.kr) + '</p>' +
@@ -1792,13 +1994,14 @@
     if (act === 'scroll-topics') { var g = $('topicGrid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (act === 'leave') { S.session = null; stopSpeak(); render(); return; }
     if (act === 'to-study') {
+      S.study.mode = '';
       if (S.session) {
         S.study.topicId = S.session.topicId;
         if (S.session.custom) S.study.topicId = null;
       }
       S.view = 'study'; render(); return;
     }
-    if (act === 'go-study') { S.view = 'study'; render(); return; }
+    if (act === 'go-study') { if (S.view !== 'study') { S.study.mode = ''; S.study.topicId = null; S.study.quiz = null; } S.view = 'study'; render(); return; }
     if (act === 'go-exam') { S.view = 'exam'; render(); return; }
     if (act === 'go-kids') { S.view = 'kids'; render(); return; }
     if (act === 'go-talk') { S.view = 'talk'; render(); return; }
@@ -1864,8 +2067,68 @@
       return;
     }
 
-    if (act === 'study-topic') { S.study.topicId = el.dataset.id; S.study.practiced = {}; S.study.score = {}; render(); return; }
-    if (act === 'study-back') { S.study.topicId = null; render(); return; }
+    if (act === 'say') { speak(el.dataset.t); return; }
+    if (act === 'study-home') { S.study.mode = ''; S.study.topicId = null; S.study.quiz = null; S.study.cur = null; S.study.practiced = {}; S.study.score = {}; render(); return; }
+    if (act === 'study-topics') {
+      S.study.mode = ''; S.study.topicId = null; render();
+      var tg = document.querySelector('.topic-grid');
+      if (tg) tg.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (act === 'study-pattern') { S.study.mode = 'pattern'; S.study.quiz = null; S.study.cur = null; S.study.practiced = {}; S.study.score = {}; render(); return; }
+    if (act === 'study-bundle') { S.study.mode = 'bundle'; S.study.quiz = null; S.study.cur = null; S.study.practiced = {}; S.study.score = {}; render(); return; }
+    if (act === 'uni-cat') { S.study.uCat = Number(el.dataset.i) || 0; S.study.practiced = {}; S.study.score = {}; render(); return; }
+    if (act === 'bundle-pick') { S.study.bundleId = el.dataset.id; S.study.practiced = {}; S.study.score = {}; render(); return; }
+    if (act === 'phr-play') {
+      var pl = (S.study.cur || [])[Number(el.dataset.i)]; if (!pl) return;
+      speak(S.lang === 'en' ? pl.en : pl.ja, { btn: el });
+      return;
+    }
+    if (act === 'phr-mic') {
+      var pm = (S.study.cur || [])[Number(el.dataset.i)]; if (!pm) return;
+      var pidx = Number(el.dataset.i);
+      var pcard = document.querySelector('.phr[data-p="' + pidx + '"]');
+      if (pcard) pcard.classList.add('practicing');
+      practice(S.lang === 'en' ? pm.en : pm.ja, pm.jaR, S.lang, function (res) {
+        if (pcard) { pcard.classList.remove('practicing'); if (res.pct >= 45) pcard.classList.add('done'); }
+        var sb = document.getElementById('phrscore-' + pidx);
+        if (sb) { sb.innerHTML = scoreInner(res); sb.classList.add('show'); }
+        if (res.pct >= 45) confetti(el, 8);
+        toast(res.pct >= 80 ? '🤩 ' + res.pct + '% · 완벽해요!' : res.pct >= 55 ? '😄 ' + res.pct + '% · 좋아요!' : '💪 ' + res.pct + '% · 한 번 더!', res.pct >= 55 ? 'ok' : '');
+      });
+      return;
+    }
+    if (act === 'phr-save') {
+      var ps = (S.study.cur || [])[Number(el.dataset.i)]; if (!ps) return;
+      savePhrase({ text: S.lang === 'en' ? ps.en : ps.ja, reading: ps.jaR, kr: ps.kr, lang: S.lang, topicId: S.study.topicId || '' });
+      el.classList.add('on');
+      return;
+    }
+    if (act === 'quiz-start') { startQuiz(); return; }
+    if (act === 'quiz-answer') {
+      var qz = S.study.quiz; if (!qz || qz.pick >= 0) return;
+      var cq = qz.qs[qz.idx]; if (!cq) return;
+      qz.pick = Number(el.dataset.i);
+      cq.rightWas = qz.pick === cq.answer;
+      if (cq.rightWas) { qz.right++; speak(S.lang === 'en' ? cq.item.en : cq.item.ja); }
+      render();
+      return;
+    }
+    if (act === 'quiz-play') {
+      var qp = S.study.quiz; if (!qp) return;
+      var qc = qp.qs[qp.idx]; if (!qc) return;
+      var sayWhat = qp.pick >= 0 ? (S.lang === 'en' ? qc.item.en : qc.item.ja) : (qc.dir === 'kr2t' ? qc.item.kr : (S.lang === 'en' ? qc.item.en : qc.item.ja));
+      speak(sayWhat);
+      return;
+    }
+    if (act === 'quiz-next') {
+      var qn = S.study.quiz; if (!qn) return;
+      qn.idx++; qn.pick = -1; render();
+      return;
+    }
+
+    if (act === 'study-topic') { S.study.mode = ''; S.study.topicId = el.dataset.id; S.study.practiced = {}; S.study.score = {}; render(); return; }
+    if (act === 'study-back') { S.study.topicId = null; S.study.mode = ''; render(); return; }
     if (act === 'study-start') { if (S.study.topicId) startSession({ topicId: S.study.topicId }); return; }
     if (act === 'pat-play') {
       var t = topicById(S.study.topicId); if (!t) return;

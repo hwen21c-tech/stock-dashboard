@@ -569,5 +569,39 @@
     }
   };
 
+  /* ================= 확장 콘텐츠(content-ext.js) 병합
+     - 새 주제·주제별 이어가기 풀(more)·스크립트 추가분·키즈 코스·내장 엔진 풀
+     - 원본 데이터는 그대로 두고 뒤에 덧붙이기만 한다 (오프라인 동작 유지) */
+  if (window.FT_EXT) {
+    (function (EXT) {
+      function find(id) {
+        for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i].id === id) return TOPICS[i];
+        return null;
+      }
+      (EXT.topics || []).forEach(function (t) { if (t && t.id && !find(t.id)) TOPICS.push(t); });
+      if (EXT.scriptAdd) Object.keys(EXT.scriptAdd).forEach(function (id) {
+        var tp = find(id);
+        if (tp && tp.script && EXT.scriptAdd[id]) tp.script = tp.script.concat(EXT.scriptAdd[id]);
+      });
+      if (EXT.more) Object.keys(EXT.more).forEach(function (id) {
+        var tp = find(id);
+        if (tp && EXT.more[id] && EXT.more[id].length) tp.more = EXT.more[id];
+      });
+      (EXT.kids || []).forEach(function (c) {
+        if (!c || !c.id) return;
+        var hit = null;
+        for (var i = 0; i < KIDS.length; i++) if (KIDS[i].id === c.id) hit = KIDS[i];
+        if (hit) hit.items = hit.items.concat(c.items || []);
+        else KIDS.push(c);
+      });
+      if (EXT.demo) ['en', 'ja'].forEach(function (lg) {
+        var src = EXT.demo[lg] || {};
+        ['turns', 'generic', 'scene'].forEach(function (k) {
+          if (src[k] && src[k].length) DEMO[lg][k] = (DEMO[lg][k] || []).concat(src[k]);
+        });
+      });
+    })(window.FT_EXT);
+  }
+
   window.FT_DATA = { topics: TOPICS, kids: KIDS, demo: DEMO };
 })();

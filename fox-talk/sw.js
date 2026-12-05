@@ -1,16 +1,19 @@
 /* Fox Talk service worker */
-var CACHE = 'foxtalk-v12';
+var CACHE = 'foxtalk-v13';
 var SHELL = [
   './',
   './index.html',
-  './assets/styles.css?v=1205l',
-  './assets/content.js?v=1205l',
-  './assets/scenes.js?v=1205l',
-  './assets/art.js?v=1205l',
-  './assets/exam.css?v=1205l',
-  './assets/exam-opic.js?v=1205l',
-  './assets/exam-sjpt.js?v=1205l',
-  './assets/app.js?v=1205l',
+  './assets/styles.css?v=1205m',
+  './assets/content-ext.js?v=1205m',
+  './assets/content.js?v=1205m',
+  './assets/study.js?v=1205m',
+  './assets/scenes.js?v=1205m',
+  './assets/art.js?v=1205m',
+  './assets/exam.css?v=1205m',
+  './assets/exam-opic.js?v=1205m',
+  './assets/exam-sjpt.js?v=1205m',
+  './assets/exam-ext.js?v=1205m',
+  './assets/app.js?v=1205m',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png'

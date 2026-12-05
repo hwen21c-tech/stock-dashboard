@@ -61,7 +61,13 @@
     briefcase: '<path d="M3 8h18v11H3zM9 8V5h6v3M3 13h18"/>',
     chat: '<path d="M4 5h16v11H9l-5 4V5zM8 9h8M8 12h5"/>',
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-    spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>'
+    spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>',
+    cross: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+    car: '<path d="M4 16h16M6 16v2m12-2v2M5 16l1.6-5.4A3 3 0 019.5 8h5a3 3 0 012.9 2.6L19 16M7.5 12h9M8 19h.01M16 19h.01"/>',
+    phone: '<path d="M6 3h4l2 5-3 2a12 12 0 005 5l2-3 5 2v4a2 2 0 01-2 2A18 18 0 014 5a2 2 0 012-2z"/>',
+    tree: '<path d="M12 3l5 7h-3l4 6H6l4-6H7l5-7zM12 16v5"/>',
+    help: '<path d="M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9a2.5 2.5 0 013.9-2 2.4 2.4 0 01-.6 3.6c-.6.4-.9.8-.9 1.6v.3M12 16.5h.01"/>',
+    bolt: '<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/>'
   };
   function icon(name, size) {
     return '<svg class="ic" viewBox="0 0 24 24" width="' + (size || 22) + '" height="' + (size || 22) + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.spark) + '</svg>';
@@ -240,5 +246,15 @@
     )
   };
 
-  window.FT_ART = { logo: LOGO, tutor: tutor, icon: icon, kids: ART };
+  /* ---------- 키즈: 그림이 없는 항목은 큰 이모지 카드로 ---------- */
+  var EMO_BG = ['#FFF0D6', '#E8F1EA', '#F3E7F1', '#E9EFF7', '#FBEDE2', '#F4EFD8', '#FDECEC', '#E7F2F2'];
+  function emoArt(em, seed) {
+    var bg = EMO_BG[Math.abs(Number(seed) || 0) % EMO_BG.length];
+    return kid(bg,
+      '<circle cx="100" cy="102" r="72" fill="#FFFDF7" opacity=".55"/>' +
+      '<text x="100" y="142" font-size="98" text-anchor="middle" font-family="Apple Color Emoji,Noto Color Emoji,Segoe UI Emoji,sans-serif">' + (em || '🙂') + '</text>' +
+      '<g fill="#FFF6EA" opacity=".9"><path d="M40 52 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z"/><path d="M160 58 l2.5 6.5 l6.5 2.5 l-6.5 2.5 l-2.5 6.5 l-2.5 -6.5 l-6.5 -2.5 l6.5 -2.5z"/></g>');
+  }
+
+  window.FT_ART = { logo: LOGO, tutor: tutor, icon: icon, kids: ART, emo: emoArt };
 })();
