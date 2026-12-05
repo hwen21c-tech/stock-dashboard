@@ -356,7 +356,12 @@
     ]
   };
 
-  function demoRespond(userText) {
+    var GENERIC_OPENER = {
+      en: { text: 'Hi! I’m Emma. What would you like to talk about today?', kr: '안녕하세요! 저는 Emma예요. 오늘은 어떤 이야기를 해 볼까요?', reading: '', hints: [{ text: 'I’d like to talk about my trip.', korean: '제 여행에 대해 이야기하고 싶어요.' }, { text: 'Can we start with something easy?', korean: '쉬운 것부터 시작할까요?' }] },
+      ja: { text: 'こんにちは、みかです。今日は何について話しましょうか？', kr: '안녕하세요, 미카예요. 오늘은 무엇에 대해 이야기할까요?', reading: 'こんにちは、みかです。きょうはなにについてはなしましょうか (konnichiwa, Mika desu. kyō wa nani ni tsuite hanashimashō ka)', hints: [{ text: '旅行について話したいです。', korean: '여행에 대해 이야기하고 싶어요.' }, { text: '簡単なことから始めましょう。', korean: '쉬운 것부터 시작해요.' }] }
+    };
+
+    function demoRespond(userText) {
     var topic = topicById(S.session.topicId);
     var script = topic && !S.session.custom ? topic.script : null;
     var isKo = /[가-힣]/.test(userText || '');
@@ -393,7 +398,11 @@
       out.reply = turnG.text; out.reply_kr = turnG.kr; out.reply_reading = turnG.reading;
       out.hints = turnG.hints;
       if (isKo) {
-        out.coach = {
+        var gp = bestPatternCoachGlobal(userText);
+        out.coach = gp ? {
+          kind: 'translate', expression: gp[S.lang], reading: S.lang === 'ja' ? gp.jaR : '', korean: gp.kr,
+          why: '비슷한 상황에서 쓰는 표현이에요. 이 문장으로 말해 보세요.'
+        } : {
           kind: 'translate', expression: '', reading: '', korean: '',
           why: 'AI 키를 넣으면 이 문장을 정확히 ' + langName() + '로 바꿔 드려요. 아래 추천 표현부터 말해 보세요.'
         };
@@ -405,21 +414,31 @@
   /* 데모 모드: 한글 질문과 가장 비슷한 주제 패턴 찾기 */
   function bestPatternCoach(text, topic) {
     if (!topic || !topic.patterns) return null;
+    var r = scorePatterns(text, topic.patterns);
+    return r.score >= 0.24 ? r.p : null;
+  }
+  function bestPatternCoachGlobal(text) {
+    var best = null, bs = 0;
+    D.topics.forEach(function (t) {
+      var r = scorePatterns(text, t.patterns);
+      if (r.score > bs) { bs = r.score; best = r.p; }
+    });
+    return bs >= 0.24 ? best : null;
+  }
+  function scorePatterns(text, patterns) {
     var q = String(text).toLowerCase().replace(/[^가-힣a-z0-9]/g, '');
-    if (!q) return null;
     var best = null, bestScore = 0;
-    topic.patterns.forEach(function (p) {
+    (patterns || []).forEach(function (p) {
       var t = String(p.kr || '').toLowerCase().replace(/[^가-힣a-z0-9]/g, '');
       if (!t) return;
       var s = lcsRatio(q, t);
-      // 핵심 단어가 겹치면 가산
-      var words = ['짐', '수하물', '체크인', '예약', '조식', '추천', '계산', '메뉴', '사이즈', '입어', '환불', '카드', '현금', '택시', '역', '주차', '회의', '자료', '날씨', '주식', '커피', '화장실', '물', '봉투', '데워', '창가', '자리', '늦', '일찍'];
+      var words = ['짐', '수하물', '체크인', '예약', '조식', '추천', '계산', '메뉴', '사이즈', '입어', '환불', '카드', '현금', '택시', '역', '주차', '회의', '자료', '날씨', '주식', '커피', '화장실', '물', '봉투', '데워', '창가', '자리', '늦', '일찍', '렌터카', '차', '빌리', '공항', '호텔'];
       var bonus = 0;
       words.forEach(function (w) { if (q.indexOf(w) >= 0 && t.indexOf(w) >= 0) bonus += 0.06; });
       var score = s + bonus;
       if (score > bestScore) { bestScore = score; best = p; }
     });
-    return bestScore >= 0.24 ? best : null;
+    return { p: best, score: bestScore };
   }
 
   /* ================= render: home ================= */
@@ -655,14 +674,14 @@
       var first = topic.script[0];
       openWith({ text: first.ai[S.lang], kr: first.ai.kr, reading: first.ai.jaR, hints: first.say.map(function (x) { return { text: x[S.lang === 'en' ? 0 : 1], korean: x[2] }; }) });
     } else if (!apiKey()) {
-      var g = GENERIC[S.lang][0];
+      var g = GENERIC_OPENER[S.lang];
       openWith({ text: g.text, kr: g.kr, reading: g.reading, hints: g.hints });
     } else {
       typingOn();
       S.session.busy = true;
       callGemini([{ role: 'user', text: '(Start the conversation naturally in character, as if we just met in this situation. Greet briefly and ask one easy question.)' }], ctx)
         .then(function (d) { typingOff(); busy(false); openWith({ text: d.reply, kr: d.reply_kr, reading: d.reply_reading || '', hints: d.hints || [] }); })
-        .catch(function (e) { typingOff(); busy(false); var g2 = GENERIC[S.lang][0]; openWith({ text: g2.text, kr: g2.kr, reading: g2.reading, hints: g2.hints }); toast(errMsg(e), 'err'); });
+        .catch(function (e) { typingOff(); busy(false); var g2 = GENERIC_OPENER[S.lang]; openWith({ text: g2.text, kr: g2.kr, reading: g2.reading, hints: g2.hints }); toast(errMsg(e), 'err'); });
     }
   }
   function openWith(d) {
