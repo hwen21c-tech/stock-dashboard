@@ -1096,6 +1096,13 @@
   }
 
   function startExam(type, mode) {
+    var lang = type === 'sjpt' ? 'ja' : 'en';
+    if (S.lang !== lang) {
+      S.lang = lang;
+      if (S.session) S.session = null;
+      document.querySelectorAll('#langSwitch button').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === lang); });
+      toast((lang === 'ja' ? 'SJPT는 일본어로' : 'OPIc는 영어로') + ' 진행돼요');
+    }
     var qs = type === 'sjpt' ? buildSjptQuestions() : buildOpicQuestions(mode);
     S.exam = {
       type: type, mode: mode, qs: qs, idx: 0, answers: [], drafts: {}, audio: {},
@@ -1860,6 +1867,7 @@
   $('langSwitch').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-lang]');
     if (!b) return;
+    if (S.exam && S.exam.phase === 'run') { toast('시험 중에는 언어를 바꿀 수 없어요. 시험을 마치거나 나간 뒤 바꿔 주세요.'); return; }
     var lang = b.dataset.lang;
     if (lang === S.lang) return;
     S.lang = lang;
