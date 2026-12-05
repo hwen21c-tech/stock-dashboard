@@ -96,7 +96,7 @@
       patterns: [
         FTX.P('Could you take me to this address?', 'この住所までお願いします。', 'このじゅうしょまでおねがいします (kono jūsho made onegai shimasu)', '이 주소까지 가 주세요.'),
         FTX.P('How long does it take to the station?', '駅までどのくらいかかりますか？', 'えきまでどのくらいかかりますか (eki made dono kurai kakarimasu ka)', '역까지 얼마나 걸려요?'),
-        FTX.P('Which line goes to Shinjuku?', '新宿へは何線ですか？', 'しんじゅくへはなにせんですか (Shinjuku e wa nanisen desu ka)', '신주쿠는 몇 호선이에요?'),
+        FTX.P('Which line goes to Shinjuku?', '新宿へは何線ですか？', 'しんじゅくへはなんせんですか (Shinjuku e wa nansen desu ka)', '신주쿠는 몇 호선이에요?'),
         FTX.P('Do I need to transfer?', '乗り換えは必要ですか？', 'のりかえはひつようですか (norikae wa hitsuyō desu ka)', '환승해야 하나요?'),
         FTX.P('Please stop here, in front of the shop.', 'この店の前で止めてください。', 'このみせのまえでとめてください (kono mise no mae de tomete kudasai)', '이 가게 앞에서 세워 주세요.'),
         FTX.P('Can I pay by card?', 'カードで払えますか？', 'かーどではらえますか (kādo de haraemasu ka)', '카드로 계산할 수 있나요?')
@@ -183,7 +183,7 @@
         S('I can offer an exchange or a refund. Which would you prefer?', '交換か返金ができます。どちらになさいますか？', 'こうかんかへんきんができます。どちらになさいますか (kōkan ka henkin ga dekimasu. dochira ni nasaimasu ka)', '교환이나 환불이 가능해요. 어느 쪽이 좋으세요?',
           ['I would like to exchange it for a bigger size.', '大きいサイズと交換したいです。', '더 큰 사이즈로 교환하고 싶어요.'],
           ['Could I get a refund, please?', '返金してもらえますか？', '환불해 주시겠어요?']),
-        S('Sure. It will be refunded to your card in three days.', 'はい。三日以内にカードに返金されます。', 'はい。みっか以内にカードにへんきんされます (hai. mikka inai ni kādo ni henkin saremitsu)', '네. 3일 안에 카드로 환불돼요.',
+        S('Sure. It will be refunded to your card in three days.', 'はい。三日以内にカードに返金されます。', 'はい。みっかないないにカードにへんきんされます (hai. mikka inai ni kādo ni henkin saremasu)', '네. 3일 안에 카드로 환불돼요.',
           ['That is fine. Thank you.', 'わかりました。ありがとうございます。', '괜찮아요. 감사합니다.'],
           ['Will I get a confirmation email?', '確認メールは届きますか？', '확인 메일이 오나요?']),
         S('Please sign here. Would you like a bag?', 'ここにサインをお願いします。袋はご入用ですか？', 'ここにさいんをおねがいします。ふくろはごにゅうようですか (koko ni sain o onegai shimasu. fukuro wa gonyūyō desu ka)', '여기 서명해 주세요. 봉투 필요하세요?',
@@ -424,7 +424,7 @@
         P('I am planning a short trip next month.', '来月小さな旅行を計画しています。', 'らいげつちいさなりょこうをけいかくしています (raigetsu chiisana ryokō o keikaku shite imasu)', '다음 달에 짧은 여행을 계획하고 있어요.')
       ],
       script: [
-        S('It is really nice weather today, isn’t it?', '今日は本当にいい天気ですね。', 'きょうはほんとうにいいきょうきですね (kyō wa hontō ni ii tenki desu ne)', '오늘 날씨 정말 좋네요, 그죠?',
+        S('It is really nice weather today, isn’t it?', '今日は本当にいい天気ですね。', 'きょうはほんとうにいいてんきですね (kyō wa hontō ni ii tenki desu ne)', '오늘 날씨 정말 좋네요, 그죠?',
           ['Yes, it is perfect for a walk.', 'はい、散歩にちょうどいいですね。', '네, 산책하기 딱 좋아요.'],
           ['It is a little hot for me.', '私には少し暑いです。', '저한테는 조금 더워요.']),
         S('Do you often go out on weekends?', '週末はよく出かけますか？', 'しゅうまつはよくでかけますか (shūmatsu wa yoku dekakemasu ka)', '주말에 자주 나가세요?',
