@@ -977,7 +977,7 @@
 
       '<div class="set-card"><h3>🔑 Gemini API 키</h3>' +
         '<p class="hint">키는 이 브라우저(localStorage)에만 저장되고 서버로 보내지 않아요. 없어도 내장 시나리오로 연습할 수 있어요.</p>' +
-        '<div class="keybox"><input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza… 로 시작하는 키" value="' + esc(S.settings.key) + '" />' +
+        '<div class="keybox"><input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Gemini API 키 붙여넣기" value="' + esc(S.settings.key) + '" />' +
           '<button class="btn sm soft" type="button" data-act="key-toggle" id="keyToggle">보기</button></div>' +
         '<div class="set-actions">' +
           '<button class="btn sm primary" type="button" data-act="key-save">저장</button>' +
@@ -985,7 +985,7 @@
           '<button class="btn sm soft" type="button" data-act="key-clear">삭제</button>' +
         '</div>' +
         '<div class="key-status" id="keyStatus">' + (apiKey() ? '키가 저장되어 있어요 · 자유 대화가 켜집니다' : '아직 키가 없어요 · 내장 시나리오 모드로 연습 중') + '</div>' +
-        '<div class="set-row"><div class="sr-t"><b>모델</b><i>기본 gemini-2.5-flash</i></div>' +
+        '<div class="set-row"><div class="sr-t"><b>모델</b><i>기본 gemini-3.5-flash-lite · 회화에 충분히 빠르고 가벼워요</i></div>' +
           '<select class="mini" data-act="model">' +
             ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest'].map(function (m) {
               return '<option value="' + m + '"' + (S.settings.model === m ? ' selected' : '') + '>' + m + '</option>';
